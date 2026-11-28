@@ -1,16 +1,5 @@
-# Service-area photo gaps
+# Service-area photo notes
 
-The six area pages each use a different authentic Restore Theory portfolio photo. The location of these photographed jobs is not documented, so the pages do not describe them as work performed in the named neighborhood.
+The owner confirmed the neighborhood order of the six before-and-after comparisons and the existing exterior and interior galleries on November 28, 2026. Homepage captions and six existing area-page hero photos now use those associations. The new GMC portfolio photo has no confirmed neighborhood and is labeled without one.
 
-For stronger local proof, add one verified job photo and one process or before/after photo from each area when available:
-
-| Page | Portfolio photo used now | Useful future photos |
-| --- | --- | --- |
-| Poway | Tesla mobile equipment | Verified Poway vehicle and matching before/after |
-| Mira Mesa | Tesla interior | Verified Mira Mesa vehicle and process shot |
-| Scripps Ranch | Range Rover exterior result | Verified Scripps Ranch vehicle and before/after |
-| Rancho Bernardo | Ford interior | Verified Rancho Bernardo vehicle and process shot |
-| 4S Ranch | Cadillac exterior | Verified 4S Ranch vehicle and before/after |
-| Miramar | Mercedes cabin | Verified Miramar vehicle and process shot |
-
-Record the neighborhood and work performed before adding a location-specific caption or alt text. No customer address is needed.
+More local process or before-and-after photos could strengthen the area pages later; no additional photos are required for this update.
