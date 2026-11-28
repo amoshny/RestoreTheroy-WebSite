@@ -25,6 +25,8 @@ for file in pages:
         crumbs=[{'@type':'ListItem','position':1,'name':'Home','item':'https://restoretheory.net/'}]
         if path.startswith('results/') and path!='results/':
             crumbs.append({'@type':'ListItem','position':2,'name':'Real results','item':'https://restoretheory.net/results/'})
+        if path.startswith('mobile-detailing-'):
+            crumbs.append({'@type':'ListItem','position':2,'name':'Service Areas','item':'https://restoretheory.net/service-areas/'})
         crumbs.append({'@type':'ListItem','position':len(crumbs)+1,'name':name,'item':url})
         nodes=[{'@type':'BreadcrumbList','itemListElement':crumbs}]
     markup='    <script type="application/ld+json" data-site-metadata>\n    '+json.dumps({'@context':'https://schema.org','@graph':nodes},ensure_ascii=False)+'\n    </script>'

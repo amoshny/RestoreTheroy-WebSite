@@ -1,5 +1,47 @@
 [
   {
+    "slug": "mercedes-cabin-detail",
+    "title": "Mercedes cabin before and after",
+    "combined": "/images/results/pgh-5.webp",
+    "summary": "A paired photograph documents this Mercedes interior before and after Ace's detailing work.",
+    "before": "The left half records the cabin before the detail.",
+    "after": "The right half records the visible finish after the detail. The images are presented as one original paired photograph.",
+    "focus": "Compare the same cabin areas across the left and right halves. This photograph does not establish exact products, treatment duration or the vehicle's location.",
+    "decision": "Interior Detail covers vacuuming and interior surface cleaning. A vehicle with heavy stains or embedded dirt needs an individual assessment and quote.",
+    "service": "interior-only",
+    "servicePath": "interior-detailing",
+    "serviceName": "Interior Detail",
+    "note": "The paired image documents a visible result, not a guarantee that every stain or mark can be removed."
+  },
+  {
+    "slug": "bmw-interior-detail",
+    "title": "BMW interior before and after",
+    "combined": "/images/results/pgh-6.webp",
+    "summary": "One original paired image shows the BMW cabin before and after Ace's detailing work.",
+    "before": "The left side shows the interior before work.",
+    "after": "The right side shows the same photographed comparison after work.",
+    "focus": "Use the paired photograph to compare visible interior surfaces. The image alone does not establish a specific cleaning method or neighborhood.",
+    "decision": "For ordinary cabin buildup, Interior Detail is the starting option. Extensive stains and extraction are quoted after assessment.",
+    "service": "interior-only",
+    "servicePath": "interior-detailing",
+    "serviceName": "Interior Detail",
+    "note": "Lighting and camera position can affect apparent color. No upholstery repair or guaranteed stain removal is claimed."
+  },
+  {
+    "slug": "brown-leather-cabin-detail",
+    "title": "Brown leather cabin before and after",
+    "combined": "/images/results/pgh-3.webp",
+    "summary": "A side-by-side photograph shows a brown leather cabin before and after Ace's detailing work.",
+    "before": "The left side records the cabin before the detail.",
+    "after": "The right side records the finished cabin in the original paired image.",
+    "focus": "Compare the photographed seating and nearby cabin surfaces without assuming a restoration treatment from appearance alone.",
+    "decision": "Interior Detail includes cabin vacuuming and surface care. Leather conditioning or extensive treatment is considered separately when needed.",
+    "service": "interior-only",
+    "servicePath": "interior-detailing",
+    "serviceName": "Interior Detail",
+    "note": "The photographs do not establish recoloring, leather repair or a particular protective product."
+  },
+  {
     "slug": "lincoln-rear-seat-deep-clean",
     "title": "Lincoln rear seat and floor deep clean",
     "photo": "lincoln-rear",

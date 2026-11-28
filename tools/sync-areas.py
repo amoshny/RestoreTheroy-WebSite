@@ -7,8 +7,8 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check',action='store_true')
 args=parser.parse_args()
 areas=json.loads((root/'service-areas.json').read_text())
-primary={'poway','mira-mesa','scripps-ranch','rancho-bernardo','rancho-penasquitos'}
-dedicated={'poway':'/mobile-detailing-poway/','mira-mesa':'/mobile-detailing-mira-mesa/'}
+primary={'poway','mira-mesa','scripps-ranch','rancho-bernardo','4s-ranch','miramar','rancho-penasquitos'}
+dedicated={slug:f'/mobile-detailing-{slug}/' for slug in primary if slug!='rancho-penasquitos'}
 items=[]
 cards=[]
 for area in areas:
