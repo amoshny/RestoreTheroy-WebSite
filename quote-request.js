@@ -2,6 +2,9 @@ const quoteForm = document.getElementById('rt-quote-form');
 const fields = document.getElementById('rt-quote-fields');
 const booking = quoteForm.elements;
 const draftLink = document.getElementById('rt-quote-draft');
+const desktopDraft = document.getElementById('rt-text-desktop-fallback');
+const draftSummary = document.getElementById('rt-text-summary');
+const copyStatus = document.getElementById('rt-copy-status');
 const status = document.getElementById('rt-quote-status');
 const submit = document.getElementById('rt-booking-submit');
 const estimateAmount = document.getElementById('rt-estimate-amount');
@@ -89,6 +92,9 @@ quoteForm.addEventListener('input', event => {
     retryRequest = undefined;
     draftLink.hidden = true;
     draftLink.removeAttribute('href');
+    desktopDraft.hidden = true;
+    draftSummary.textContent = '';
+    copyStatus.textContent = '';
     status.textContent = '';
     showEstimate();
 });
@@ -152,10 +158,17 @@ quoteForm.addEventListener('submit', async event => {
         if (request.email) message.push('Email: ' + request.email);
         if (request.notes) message.push('Notes: ' + request.notes);
         lastDraft = performance.now();
-        draftLink.href = rtSmsHref(message.join('\n'));
-        draftLink.hidden = false;
-        status.textContent = 'Your text draft is ready. Add photos if you like and tap Send in your messaging app. If it doesn’t open, use Reopen the text draft or call Ace.';
-        draftLink.click();
+        const text = message.join('\n');
+        draftLink.href = rtSmsHref(text);
+        draftSummary.textContent = text;
+        desktopDraft.hidden = false;
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            draftLink.hidden = false;
+            status.textContent = 'Your text draft is ready. Add photos if you like and tap Send in your messaging app. The request is not sent until you do.';
+            draftLink.click();
+        } else {
+            status.textContent = 'Your booking details are ready to copy. Send them to Ace at (858) 888-2707; this has not submitted a request.';
+        }
         return;
     }
 
@@ -212,5 +225,13 @@ quoteForm.addEventListener('submit', async event => {
     status.focus({preventScroll: true});
     if (window.rtLeadTracking.accept(requestId)) {
         window.rtTrack?.('booking_request_submitted', {service: request.service, lead_id: requestId});
+    }
+});
+document.getElementById('rt-copy-summary')?.addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText(draftSummary.textContent);
+        copyStatus.textContent = 'Copied. Send the message to Ace at (858) 888-2707.';
+    } catch {
+        copyStatus.textContent = 'Select the details above and copy them manually.';
     }
 });

@@ -1,11 +1,11 @@
-// Real photographs; edit category arrays to change display order.
+// Real photographs; category order and owner-confirmed neighborhoods.
 window.restoreGalleryData = {
   "exterior": {
     "label": "Exterior",
     "photos": [
       {
         "id": "tesla-white-coastal",
-        "label": "Tesla — exterior finish",
+        "label": "Tesla — exterior finish · Torrey Highlands",
         "source": "Restore Theory Best Photos/4EEECB28-19FA-4ED5-AA34-7040AD020403.PNG",
         "preview": "images/results/categories/tesla-white-coastal-preview.webp",
         "large": "images/results/categories/tesla-white-coastal-large.webp",
@@ -23,7 +23,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "camry-exterior",
-        "label": "Toyota Camry — exterior finish",
+        "label": "Toyota Camry — exterior finish · Miramar",
         "source": "Restore Theory Best Photos/72971506-6D6E-4DD0-B09E-686A5A8EBB0D.PNG",
         "preview": "images/results/categories/camry-exterior-preview.webp",
         "large": "images/results/categories/camry-exterior-large.webp",
@@ -41,7 +41,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "cadillac-driveway",
-        "label": "Cadillac — exterior finish",
+        "label": "Cadillac — exterior finish · Rancho Bernardo",
         "source": "Restore Theory Best Photos/36D17A55-3A84-4CE1-812E-2EB017E3C793.PNG",
         "preview": "images/results/categories/cadillac-driveway-preview.webp",
         "large": "images/results/categories/cadillac-driveway-large.webp",
@@ -59,7 +59,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "kia-exterior",
-        "label": "Kia — exterior finish",
+        "label": "Kia — exterior finish · Rancho Peñasquitos",
         "source": "Restore Theory Best Photos/CCB4480D-6EE0-4176-ADC8-F9D07CB65032.PNG",
         "preview": "images/results/categories/kia-exterior-preview.webp",
         "large": "images/results/categories/kia-exterior-large.webp",
@@ -77,7 +77,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "honda-exterior",
-        "label": "Honda — exterior finish",
+        "label": "Honda — exterior finish · Scripps Ranch",
         "source": "Restore Theory Best Photos/C6E2C1D4-D55C-4EA4-BC90-652EC1005BCA.PNG",
         "preview": "images/results/categories/honda-exterior-preview.webp",
         "large": "images/results/categories/honda-exterior-large.webp",
@@ -89,7 +89,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "tesla-black-sunlight",
-        "label": "Tesla — exterior finish",
+        "label": "Tesla — exterior finish · Sabre Springs",
         "source": "Restore Theory Best Photos/7FA99A73-794A-4072-8799-36921256B3DD.PNG",
         "preview": "images/results/categories/tesla-black-sunlight-preview.webp",
         "large": "images/results/categories/tesla-black-sunlight-large.webp",
@@ -107,7 +107,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "gmc-paint-detail",
-        "label": "GMC · Paint detail",
+        "label": "GMC · Paint detail · Miramar",
         "source": "Restore Theory Best Photos/55319EF4-2424-47B1-B3E3-AFC3FFB84936.PNG",
         "preview": "images/results/categories/gmc-paint-detail-preview.webp",
         "large": "images/results/categories/gmc-paint-detail-large.webp",
@@ -125,7 +125,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "ford-front-detail",
-        "label": "Ford · Front detail",
+        "label": "Ford · Front detail · Carmel Mountain Ranch",
         "source": "Restore Theory Best Photos/50CE420E-0FFF-4519-9699-69321FB5955C.PNG",
         "preview": "images/results/categories/ford-front-detail-preview.webp",
         "large": "images/results/categories/ford-front-detail-large.webp",
@@ -143,7 +143,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "tesla-gray",
-        "label": "Tesla — exterior finish",
+        "label": "Tesla — exterior finish · 4S Ranch",
         "source": "Restore Theory Best Photos/IMG_6481.PNG",
         "preview": "images/results/categories/tesla-gray-preview.webp",
         "large": "images/results/categories/tesla-gray-large.webp",
@@ -155,7 +155,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "tesla-white-side",
-        "label": "Tesla — side paint finish",
+        "label": "Tesla — side paint finish · Black Mountain Ranch",
         "source": "Restore Theory Best Photos/36DD5E09-4522-45B3-9331-D5C975FA9862.PNG",
         "preview": "images/results/categories/tesla-white-side-preview.webp",
         "large": "images/results/categories/tesla-white-side-large.webp",
@@ -170,6 +170,16 @@ window.restoreGalleryData = {
           1122,
           1402
         ]
+      },
+      {
+        "id": "gmc-green-exterior",
+        "label": "GMC — exterior finish",
+        "source": "Restore Theory Best Photos/IMG_7119.jpg",
+        "preview": "images/results/categories/gmc-green-exterior.jpg",
+        "large": "images/results/categories/gmc-green-exterior.jpg",
+        "width": 1206,
+        "height": 2102,
+        "position": "50% 50%"
       }
     ]
   },
@@ -178,7 +188,7 @@ window.restoreGalleryData = {
     "photos": [
       {
         "id": "bmw-interior",
-        "label": "BMW — cabin finish",
+        "label": "BMW — cabin finish · Torrey Highlands",
         "source": "Restore Theory Best Photos/95F9D1C7-F471-4C3B-B6E4-94A32D2CFC1B.PNG",
         "preview": "images/results/categories/bmw-interior-preview.webp",
         "large": "images/results/categories/bmw-interior-large.webp",
@@ -196,7 +206,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "rear-interior",
-        "label": "Rear cabin",
+        "label": "Rear cabin · Miramar",
         "source": "Restore Theory Best Photos/EE723EED-AF5D-47A7-99CF-C3A7D89FE788.PNG",
         "preview": "images/results/categories/rear-interior-preview.webp",
         "large": "images/results/categories/rear-interior-large.webp",
@@ -209,7 +219,7 @@ window.restoreGalleryData = {
       {
         "source": "Restore Thery Photos ADS Campaign/unnamed-9.png",
         "id": "maserati-cognac",
-        "label": "Maserati — cognac interior",
+        "label": "Maserati — cognac interior · Rancho Bernardo",
         "width": 604,
         "height": 1024,
         "preview": "images/results/categories/maserati-cognac-preview.webp",
@@ -219,7 +229,7 @@ window.restoreGalleryData = {
       {
         "source": "Restore Thery Photos ADS Campaign/unnamed-17.png",
         "id": "mercedes-cabin",
-        "label": "Mercedes — front cabin",
+        "label": "Mercedes — front cabin · Rancho Peñasquitos",
         "width": 768,
         "height": 1024,
         "preview": "images/results/categories/mercedes-cabin-preview.webp",
@@ -228,7 +238,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "tesla-interior",
-        "label": "Tesla — cabin finish",
+        "label": "Tesla — cabin finish · Scripps Ranch",
         "source": "Restore Theory Best Photos/IMG_6483.PNG",
         "preview": "images/results/categories/tesla-interior-preview.webp",
         "large": "images/results/categories/tesla-interior-large.webp",
@@ -240,7 +250,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "lexus-interior",
-        "label": "Lexus — cabin finish",
+        "label": "Lexus — cabin finish · Sabre Springs",
         "source": "Restore Theory Best Photos/IMG_7110.jpg",
         "preview": "images/results/categories/lexus-interior-preview.webp",
         "large": "images/results/categories/lexus-interior-large.webp",
@@ -252,7 +262,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "ford-interior",
-        "label": "Ford — cabin finish",
+        "label": "Ford — cabin finish · Miramar",
         "source": "Restore Theory Best Photos/8F472311-16A5-45B2-838B-D22FF02039A0.PNG",
         "preview": "images/results/categories/ford-interior-preview.webp",
         "large": "images/results/categories/ford-interior-large.webp",
@@ -264,7 +274,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "kia-interior",
-        "label": "Kia — cabin finish",
+        "label": "Kia — cabin finish · Carmel Mountain Ranch",
         "source": "Restore Theory Best Photos/CD118C35-A7CE-4F77-ADE9-4055CBF67378.PNG",
         "preview": "images/results/categories/kia-interior-preview.webp",
         "large": "images/results/categories/kia-interior-large.webp",
@@ -282,7 +292,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "suv-interior",
-        "label": "SUV cabin",
+        "label": "SUV cabin · 4S Ranch",
         "source": "Restore Theory Best Photos/IMG_7121.jpg",
         "preview": "images/results/categories/suv-interior-preview.webp",
         "large": "images/results/categories/suv-interior-large.webp",
@@ -300,7 +310,7 @@ window.restoreGalleryData = {
       },
       {
         "id": "mini-interior",
-        "label": "MINI — cabin finish",
+        "label": "MINI — cabin finish · Black Mountain Ranch",
         "source": "Restore Theory Best Photos/IMG_7124.jpg",
         "preview": "images/results/categories/mini-interior-preview.webp",
         "large": "images/results/categories/mini-interior-large.webp",
