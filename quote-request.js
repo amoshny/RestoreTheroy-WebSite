@@ -60,7 +60,9 @@ function showEstimate() {
     const amount = rtStartingPrice(booking.service.value, booking.size.value);
     estimateAmount.textContent = !ready ? 'Choose a service, size and condition'
         : amount === null ? 'Individual quote required' : '$' + amount;
-    estimateDetail.textContent = Number(booking.condition.value) >= 4
+    estimateDetail.textContent = booking.condition.value === '0'
+        ? 'This is a starting estimate. Ace will assess the condition and confirm the final quote before work begins.'
+        : Number(booking.condition.value) >= 4
         ? 'Heavy buildup, stains or pet hair may need extra treatment. Ace will review your vehicle and agree any extra charge with you first.'
         : 'Starting estimate. Ace confirms the final price before work begins.';
     const zip = booking.zip.value;
