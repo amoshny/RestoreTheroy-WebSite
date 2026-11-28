@@ -131,7 +131,9 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-hero-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 .rt-pgh-site .rt-hero-media {min-width:0;width:100%}
 .rt-pgh-site .rt-hero-visual {max-width:none;width:100%;transform:none}
-.rt-pgh-site .rt-hero-photo {aspect-ratio:5/4;max-height:620px;object-fit:cover;object-position:center 82%;transform:scale(1.015)}
+.rt-pgh-site .rt-hero-image-frame {position:relative;background:#0b1712;isolation:isolate}
+.rt-pgh-site .rt-hero-image-frame::before {content:"";position:absolute;inset:-24px;background:url('/images/results/categories/tesla-white-side-large.webp') center/cover;filter:blur(28px) brightness(.36);z-index:0}
+.rt-pgh-site .rt-hero-photo {position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:5/4;max-height:620px;object-fit:contain;object-position:center;transform:none}
 .rt-pgh-site .rt-hero-owner-evidence {margin-top:15px;scroll-margin-top:var(--rt-header-offset,90px)}
 .rt-pgh-site .rt-hero-owner-evidence>p {font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:#f5f6f3}
 .rt-pgh-site .rt-hero-owner-photos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -184,3 +186,4 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 @media (max-width:900px){.rt-pgh-site .rt-about-compact {grid-template-columns:1fr}.rt-pgh-site .rt-about-photo {max-width:330px}}
 @media (max-width:700px){.rt-pgh-site .rt-hero-photo {aspect-ratio:5/4;max-height:400px}.rt-pgh-site .section {padding-block:48px}.rt-pgh-site .rt-areas-layout {display:block;width:100%;max-width:100%;box-sizing:border-box}.rt-pgh-site .rt-neighborhoods {grid-template-columns:repeat(2,minmax(0,1fr))}.rt-pgh-site .rt-neighborhoods li {min-width:0;overflow-wrap:anywhere}.rt-pgh-site .rt-about-photo {max-width:100%}.rt-pgh-site .rt-about-photo img {max-height:360px}.rt-pgh-site .rt-pgh-compare-wrap {margin-bottom:36px}.rt-pgh-site.rt-enhanced .rt-pgh-compare-grid:not(.is-expanded) .rt-pgh-project-card:nth-child(n+4){display:none}.rt-pgh-site.rt-enhanced .rt-compare-more{display:block}.rt-pgh-site .rt-service-review-grid{grid-template-columns:1fr}}
 @media (max-width:360px){.rt-pgh-site .rt-pgh-compare-head h2,.rt-pgh-site .rt-results-heading h2{overflow-wrap:anywhere}}
+@media (max-width:700px){.rt-pgh-site .rt-hero-photo{aspect-ratio:4/5;max-height:none}}
