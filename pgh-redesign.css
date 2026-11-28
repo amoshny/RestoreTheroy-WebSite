@@ -6,6 +6,7 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-nav {background:rgba(8,11,9,.94);border-bottom:1px solid var(--pgh-line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);max-width:none;padding-inline:clamp(20px,3vw,56px)}
 .rt-pgh-site .rt-brand>span {font-size:22px;letter-spacing:.075em}
 .rt-pgh-site .rt-links a {font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.rt-pgh-site .rt-links .rt-nav-phone {letter-spacing:0;white-space:nowrap;font-weight:700}
 .rt-pgh-site .rt-nav-cta,.rt-pgh-site .rt-primary {background:var(--pgh-green);color:#fff;border-radius:999px;box-shadow:0 0 35px #004b3b55;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
 .rt-pgh-site .rt-nav-cta:hover,.rt-pgh-site .rt-primary:hover {transform:translateY(-3px);box-shadow:0 12px 35px #004b3b66;background:#0b3d2e}
 .rt-pgh-site .rt-quote-secondary {border-radius:999px;border:1px solid #6a816c;background:#141d16}
@@ -156,5 +157,29 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-about-evidence img {display:block;width:100%;height:130px;object-fit:cover;border-radius:10px}
 .rt-pgh-site .rt-about-evidence figcaption {font-size:12px;color:var(--pgh-muted);margin-top:5px}
 .rt-pgh-site .rt-areas-layout,.rt-pgh-site .rt-areas-copy,.rt-pgh-site .rt-neighborhoods {min-width:0}
+.rt-pgh-site .rt-about-compact > * {min-width:0}
+.rt-pgh-site .rt-about-compact h2 {overflow-wrap:anywhere}
+.rt-pgh-site .rt-service-review-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.rt-pgh-site .rt-service-review-grid blockquote {min-width:0;margin:0;padding:25px;background:#102018;border:1px solid #315948;border-radius:14px;color:#f1f5ee}
+.rt-pgh-site .rt-service-review-grid blockquote p {line-height:1.65}
+.rt-pgh-site .rt-service-review-grid footer {margin-top:14px;color:#b7d2bc;font-size:13px}
+.rt-pgh-site .rt-detail-secondary-actions {margin:16px 0 0;color:#bdd5c3}
+.rt-pgh-site .rt-detail-secondary-actions a {color:#d7eede;text-underline-offset:4px}
+.rt-pgh-site .rt-detail-secondary-actions a:visited {color:#d8cbe9}
+.rt-text-desktop-fallback {margin-top:18px;padding:18px;background:#13241a;border:1px solid #416a4c;border-radius:12px}
+.rt-text-desktop-fallback[hidden] {display:none}
+.rt-text-desktop-fallback pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;padding:12px;background:#08110b;color:#f1f5ee;border-radius:8px;font:13px/1.6 Manrope,Inter,sans-serif;max-height:320px;overflow:auto;user-select:text}
+.rt-text-desktop-fallback button {border:1px solid #b4d8be;border-radius:999px;background:#0b3d2e;color:#fff;padding:10px 18px;cursor:pointer}
+.rt-text-desktop-fallback button:focus-visible {outline:3px solid #f1f5ee;outline-offset:3px}
+.rt-pgh-site .rt-hero-trust-strip {color:#e9b84a;font-weight:700;font-size:13px;letter-spacing:.06em;margin:14px 0 0}
+.rt-pgh-site .rt-hero-trust-strip span {color:#e7eee7;letter-spacing:0;font-weight:600}
+.rt-pgh-site .rt-local-review {margin:24px 0 0;padding:20px 24px;border-left:3px solid #8dbf9c;background:#ffffff0a;border-radius:0 12px 12px 0}
+.rt-pgh-site .rt-local-review p {margin:0 0 12px}
+.rt-pgh-site .rt-local-review footer {color:#b4c9ba;font-size:14px}
+.rt-pgh-site #full-detail-panel > .rt-package-featured {border-color:#b0d8b9;box-shadow:0 0 0 1px #b0d8b950,0 20px 45px #0005}
+.rt-pgh-site .rt-package-popular {align-self:flex-start;margin:0 0 16px;padding:5px 12px;border:1px solid #a6d7b4;border-radius:999px;color:#e6f5e8;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.rt-pgh-site .rt-card-book-secondary {background:transparent!important;border:1px solid #b1d3b8;color:#f5f6f3!important;box-shadow:none!important}
+.rt-pgh-site .rt-compare-more {display:none;border:1px solid #9fc8a9;background:#0b3d2e;color:#fff;border-radius:999px;padding:12px 18px;font:700 13px Manrope,Inter,sans-serif;cursor:pointer;margin:20px auto 0}
+.rt-pgh-site .rt-compare-more:focus-visible {outline:3px solid #d8eedb;outline-offset:3px}
 @media (max-width:900px){.rt-pgh-site .rt-about-compact {grid-template-columns:1fr}.rt-pgh-site .rt-about-photo {max-width:330px}}
-@media (max-width:700px){.rt-pgh-site .rt-hero-photo {aspect-ratio:5/4;max-height:400px}.rt-pgh-site .section {padding-block:48px}.rt-pgh-site .rt-areas-layout {display:block;width:100%;max-width:100%;box-sizing:border-box}.rt-pgh-site .rt-neighborhoods {grid-template-columns:repeat(2,minmax(0,1fr))}.rt-pgh-site .rt-neighborhoods li {min-width:0;overflow-wrap:anywhere}.rt-pgh-site .rt-about-photo {max-width:100%}.rt-pgh-site .rt-about-photo img {max-height:360px}.rt-pgh-site .rt-pgh-compare-wrap {margin-bottom:36px}}
+@media (max-width:700px){.rt-pgh-site .rt-hero-photo {aspect-ratio:5/4;max-height:400px}.rt-pgh-site .section {padding-block:48px}.rt-pgh-site .rt-areas-layout {display:block;width:100%;max-width:100%;box-sizing:border-box}.rt-pgh-site .rt-neighborhoods {grid-template-columns:repeat(2,minmax(0,1fr))}.rt-pgh-site .rt-neighborhoods li {min-width:0;overflow-wrap:anywhere}.rt-pgh-site .rt-about-photo {max-width:100%}.rt-pgh-site .rt-about-photo img {max-height:360px}.rt-pgh-site .rt-pgh-compare-wrap {margin-bottom:36px}.rt-pgh-site.rt-enhanced .rt-pgh-compare-grid:not(.is-expanded) .rt-pgh-project-card:nth-child(n+4){display:none}.rt-pgh-site.rt-enhanced .rt-compare-more{display:block}.rt-pgh-site .rt-service-review-grid{grid-template-columns:1fr}}

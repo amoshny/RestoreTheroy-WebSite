@@ -29,6 +29,16 @@ for file in pages:
             crumbs.append({'@type':'ListItem','position':2,'name':'Service Areas','item':'https://restoretheory.net/service-areas/'})
         crumbs.append({'@type':'ListItem','position':len(crumbs)+1,'name':name,'item':url})
         nodes=[{'@type':'BreadcrumbList','itemListElement':crumbs}]
+        if path.startswith('mobile-detailing-'):
+            area_slug=path.removeprefix('mobile-detailing-').strip('/')
+            area=next((item for item in areas if item['slug']==area_slug),None)
+            if area:
+                nodes.append({'@type':'Service','@id':url+'#service',
+                              'name':'Mobile auto detailing in '+area['name'],
+                              'serviceType':'Mobile auto detailing',
+                              'provider':{'@id':'https://restoretheory.net/#business'},
+                              'areaServed':{'@type':'Place','name':area['name']+', California'},
+                              'url':url})
     markup='    <script type="application/ld+json" data-site-metadata>\n    '+json.dumps({'@context':'https://schema.org','@graph':nodes},ensure_ascii=False)+'\n    </script>'
     if 'data-site-metadata' in old:
         new=re.sub(r'    <script type="application/ld\+json" data-site-metadata>.*?</script>',lambda m:markup,old,count=1,flags=re.S)

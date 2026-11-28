@@ -26,8 +26,8 @@
     </script>
     <script defer src="/tracking-config.js?v=activation-20261122"></script>
     <script defer src="/lead-tracking.js?v=attribution-20261120"></script>
-    <link rel="stylesheet" href="/pgh-redesign.css?v=20261128a">
-    <script defer src="/pgh-redesign.js?v=20261128a"></script>
+    <link rel="stylesheet" href="/pgh-redesign.css?v=20261128b">
+    <script defer src="/pgh-redesign.js?v=20261128b"></script>
 </head>
 <body class="rt-pgh-site rt-detail-page rt-quote-body">
     <a class="rt-skip-link" href="#main-content">Skip to content</a>
@@ -38,7 +38,7 @@
     <nav class="navbar rt-nav" aria-label="Main navigation">
         <a class="rt-brand" href="/" aria-label="Restore Theory home"><span>RESTORE THEORY</span><small>MOBILE AUTO DETAILING</small></a>
         <div class="rt-links">
-            <a href="/#auto-detailing">Services</a><a href="/#gallery">Before &amp; After</a><a href="/#reviews">Reviews</a><a href="/service-areas/">Service Areas</a><a href="/#about">About</a>
+            <a href="/#auto-detailing">Services</a><a href="/#gallery">Before &amp; After</a><a href="/#reviews">Reviews</a><a href="/service-areas/">Service Areas</a><a href="/#about">About</a><a class="rt-nav-phone" href="tel:+18588882707">(858) 888-2707</a>
         </div>
         <a href="#rt-quote-form" class="rt-nav-cta">Request a Detail</a>
         <details class="rt-mobile-menu">
@@ -53,7 +53,7 @@
                 <a href="/service-areas/">Service Areas</a>
                 <a href="/#about">Meet Ace</a>
                 <a href="#rt-quote-form">Request a Detail</a>
-                <a href="tel:8588882707">Call Ace · (858) 888-2707</a>
+                <a href="tel:+18588882707">Call Ace · (858) 888-2707</a>
             </nav>
         </details>
     </nav>
@@ -70,7 +70,7 @@
             </div>
         </header>
         <div class="container rt-detail-reading">
-            <p class="rt-delivery-notice" id="rt-delivery-notice" role="status">Send your request online, or use Text Details to open an SMS draft.</p>
+                <p class="rt-delivery-notice" id="rt-delivery-notice" role="status">Send your request online, or prepare a pre-filled text to Ace.</p>
             <form id="rt-quote-form" class="rt-quote-form" method="post" autocomplete="on" aria-describedby="quote-intro quote-required-note">
                 <p id="quote-required-note">Fields marked * are required. Appointment times are requests until Ace confirms.</p>
                 <p class="rt-form-trap" aria-hidden="true"><label for="quote-website">Leave this field empty</label><input id="quote-website" name="website" tabindex="-1" autocomplete="off"></p>
@@ -144,22 +144,24 @@
             <aside class="rt-request-trust rt-quote-wide" aria-labelledby="request-trust-title">
                 <h2 id="request-trust-title">Your car is in good hands</h2>
                 <ul><li>Personally detailed by the owner.</li><li><a href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer"><span data-review-count>100+</span> Google Reviews</a></li><li>Final pricing confirmed before work begins.</li><li>Payment after service and final inspection.</li><li>Professional equipment, water and power included.</li></ul>
-                <p class="rt-response-note">Personally reviewed by Ace · Typically replies within 5–15 minutes when available.</p>
+                <p class="rt-response-note">Ace personally reviews requests and confirms the quote and appointment.</p>
             </aside>
                     <div class="rt-quote-wide">
                         <p class="rt-quote-help" id="quote-delivery-help"></p>
                         <div class="rt-booking-submit-actions">
                             <button class="rt-primary" type="submit" id="rt-booking-submit" disabled>Request a Detail</button>
-                            <button class="rt-quote-secondary" type="submit" name="delivery" value="sms">Text Details</button>
+                            <button class="rt-quote-secondary" type="submit" name="delivery" value="sms">Continue to Text</button>
                         </div>
+                        <p class="rt-quote-help">Continue to Text opens a pre-filled message on your phone. You must tap Send in your messaging app; on a computer you can copy the message instead. This does not submit the online form.</p>
                         <p class="rt-quote-help">By sending this request, you ask Ace to contact you about this detail. <a href="/privacy/">Privacy Policy</a></p>
                     </div>
                 </fieldset>
                 <p class="rt-quote-status" id="rt-quote-status" role="status" tabindex="-1"></p>
                 <a class="rt-inline-link" id="rt-quote-draft" hidden>Reopen the text draft</a>
-                <noscript><p>To request a booking, <a href="sms:8588882707">text Ace</a> or <a href="tel:8588882707">call (858) 888-2707</a>.</p></noscript>
+                <div class="rt-text-desktop-fallback" id="rt-text-desktop-fallback" hidden><p>Copy these details and text them to <a href="tel:+18588882707">(858) 888-2707</a>:</p><pre id="rt-text-summary"></pre><button type="button" id="rt-copy-summary">Copy booking details</button><p id="rt-copy-status" role="status"></p></div>
+                <noscript><p>To request a booking, <a href="sms:8588882707">text Ace</a> or <a href="tel:+18588882707">call (858) 888-2707</a>.</p></noscript>
             </form>
-            <p class="rt-quote-alternate">Prefer to talk? <a href="tel:8588882707">Call Ace at (858) 888-2707</a>.</p>
+            <p class="rt-quote-alternate">Prefer to talk? <a href="tel:+18588882707">Call Ace at (858) 888-2707</a>.</p>
         </div>
     </main>
     <footer class="rt-footer">
@@ -169,7 +171,7 @@
             <div class="rt-footer-directory">
                 <nav aria-label="Services"><h2>Services</h2><a href="/interior-detailing/">Interior Detail</a><a href="/essential-detail/">Full Detail</a></nav>
                 <nav aria-label="Areas We Serve"><h2>Areas We Serve</h2><a href="/service-areas/">All service areas</a><a href="/mobile-detailing-poway/">Poway</a><a href="/mobile-detailing-mira-mesa/">Mira Mesa</a><a href="/mobile-detailing-scripps-ranch/">Scripps Ranch</a><a href="/mobile-detailing-rancho-bernardo/">Rancho Bernardo</a><a href="/mobile-detailing-4s-ranch/">4S Ranch</a><a href="/mobile-detailing-miramar/">Miramar</a></nav>
-                <nav aria-label="About and contact"><h2>About &amp; Contact</h2><a href="/#about">Meet Ace</a><a href="/#gallery">Before &amp; After</a><a href="/#reviews">Customer reviews</a><a href="#rt-quote-form">Request a detail</a><a href="tel:8588882707">(858) 888-2707</a><a href="https://instagram.com/restoretheorysd" target="_blank" rel="noopener noreferrer">Instagram ↗</a></nav>
+                <nav aria-label="About and contact"><h2>About &amp; Contact</h2><a href="/#about">Meet Ace</a><a href="/#gallery">Before &amp; After</a><a href="/#reviews">Customer reviews</a><a href="#rt-quote-form">Request a detail</a><a href="tel:+18588882707">(858) 888-2707</a><a href="https://instagram.com/restoretheorysd" target="_blank" rel="noopener noreferrer">Instagram ↗</a></nav>
                 <nav aria-label="Legal"><h2>Legal</h2><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a></nav>
             </div>
             <div class="rt-footer-bottom"><p>&copy; <span id="year">2026</span> Restore Theory. All rights reserved.</p><a href="#top">Back to top ↑</a></div>
@@ -179,7 +181,7 @@
     <script defer src="/mobile.js?v=ops-20261118"></script>
     <script defer src="/pricing.js?v=two-packages-20261127e"></script>
     <script defer src="/integrations.js?v=reviews-20261119"></script>
-    <script defer src="/quote-request.js?v=audit-20261128"></script>
+    <script defer src="/quote-request.js?v=cro-20261128b"></script>
     <script defer src="/analytics.js?v=two-packages-20261127e"></script>
     <script defer src="/reviews-snapshot.js?v=cro-20261120"></script>
 </body>

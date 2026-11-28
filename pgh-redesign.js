@@ -1,4 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('rt-enhanced');
+  const more = document.querySelector('.rt-compare-more');
+  more?.addEventListener('click', () => {
+    const expanded = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', String(expanded));
+    more.textContent = expanded ? 'Show Fewer Results' : 'View More Results';
+    document.getElementById('rt-before-after-grid')?.classList.toggle('is-expanded', expanded);
+  });
   const ticker = document.querySelector('.rt-pgh-ticker');
   if (ticker) {
     const groups = [...ticker.querySelectorAll('.rt-pgh-ticker-group')];
