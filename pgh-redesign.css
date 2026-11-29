@@ -132,7 +132,7 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-hero-media {min-width:0;width:100%}
 .rt-pgh-site .rt-hero-visual {max-width:none;width:100%;transform:none}
 .rt-pgh-site .rt-hero-image-frame {background:#0b1712}
-.rt-pgh-site .rt-hero-photo {display:block;width:100%;height:auto;aspect-ratio:5/4;max-height:620px;object-fit:cover;object-position:center 82%;transform:scale(1.015)}
+.rt-pgh-site .rt-hero-photo {display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:620px;object-fit:cover;object-position:center;transform:none}
 .rt-pgh-site .rt-hero-owner-evidence {margin-top:15px;scroll-margin-top:var(--rt-header-offset,90px)}
 .rt-pgh-site .rt-hero-owner-evidence>p {font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:#f5f6f3}
 .rt-pgh-site .rt-hero-owner-photos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
