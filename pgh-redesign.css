@@ -4,7 +4,10 @@
 /* Premium forest styling shared by the published pages. */
 body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh-green:#004b3b;--pgh-text:#f5f6f3;--pgh-muted:#c4cec9;background:var(--pgh-ink);color:var(--pgh-text);font-family:Manrope,Inter,sans-serif;overflow-x:hidden}
 .rt-pgh-site h1,.rt-pgh-site h2,.rt-pgh-site h3,.rt-pgh-site .rt-brand>span {font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.015em}
-.rt-pgh-site .rt-nav {background:rgba(8,11,9,.94);border-bottom:1px solid var(--pgh-line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);max-width:none;padding-inline:clamp(20px,3vw,56px)}
+.rt-pgh-site .rt-nav {background:rgba(8,11,9,.97);border-bottom:1px solid var(--pgh-line);backdrop-filter:none;-webkit-backdrop-filter:none;max-width:none;padding-inline:clamp(20px,3vw,56px)}
+.rt-pgh-site .rt-map-toggle:not([hidden]) {display:block;min-height:44px;padding:10px 16px;border:1px solid #68795f;border-radius:7px;background:#253026;color:var(--pgh-text);font:inherit;cursor:pointer}
+.rt-pgh-site .rt-coverage-map:not(.rt-map-open) {display:none}
+.rt-pgh-site .rt-coverage-map.rt-map-open {display:block}
 .rt-pgh-site .rt-brand>span {font-size:22px;letter-spacing:.075em}
 .rt-pgh-site .rt-links a {font-size:12px;letter-spacing:.15em;text-transform:uppercase}
 .rt-pgh-site .rt-links .rt-nav-phone {letter-spacing:0;white-space:nowrap;font-weight:700}

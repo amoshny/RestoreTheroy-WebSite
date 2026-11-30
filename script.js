@@ -26,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('service-area-map');
     if (!container) return;
-    const mobile = matchMedia('(max-width: 700px)');
     const status = document.getElementById('map-status');
     const title = document.getElementById('rt-area-selection-title');
     const availability = document.querySelector('.rt-area-selection .rt-area-call');
@@ -130,18 +129,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('.rt-map-toggle');
     const mapFrame = document.getElementById('rt-coverage-map');
     let initialized = false;
-    const canShowMap = () => !mobile.matches || mapFrame.classList.contains('rt-map-open');
-    const observer = new IntersectionObserver(entries => {
-        if (canShowMap() && entries.some(entry => entry.isIntersecting)) {
+    let loading = false;
+    function loadMap() {
+        if (initialized || loading) return;
+        loading = true;
+        status.textContent = 'Loading the service area map…';
+        const stylesheet = document.createElement('link');
+        stylesheet.rel = 'stylesheet';
+        stylesheet.href = '/vendor/leaflet/leaflet.css';
+        document.head.append(stylesheet);
+        const script = document.createElement('script');
+        script.src = '/vendor/leaflet/leaflet.js';
+        script.onload = () => {
             initialized = true;
-            observer.disconnect();
+            loading = false;
             initMap();
-        }
-    }, { rootMargin: '250px' });
-    function observeMap() {
-        if (initialized) return;
-        if (canShowMap()) observer.observe(container);
-        else observer.unobserve(container);
+        };
+        script.onerror = () => {
+            loading = false;
+            status.textContent = 'Map unavailable. All service neighborhoods are listed here.';
+        };
+        document.body.append(script);
     }
     if (toggle) {
         toggle.hidden = false;
@@ -149,11 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const open = mapFrame.classList.toggle('rt-map-open');
             toggle.setAttribute('aria-expanded', String(open));
             toggle.textContent = open ? 'Hide service area map' : 'Show service area map';
-            observeMap();
+            if (open) loadMap();
         });
     }
-    mobile.addEventListener('change', observeMap);
-    observeMap();
 });
 
 // Close the mobile header menu after choosing a destination or pressing Escape.
