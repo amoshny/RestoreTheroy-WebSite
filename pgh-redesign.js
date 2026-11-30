@@ -7,30 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     more.textContent = expanded ? 'Show Fewer Results' : 'View More Results';
     document.getElementById('rt-before-after-grid')?.classList.toggle('is-expanded', expanded);
   });
-  const ticker = document.querySelector('.rt-pgh-ticker');
-  if (ticker) {
-    const groups = [...ticker.querySelectorAll('.rt-pgh-ticker-group')];
-    const base = groups[0]?.innerHTML;
-    const fill = () => {
-      if (!base || groups.length !== 2) return;
-      for (const group of groups) {
-        group.innerHTML = base;
-        group.style.minWidth = '0';
-        while (group.getBoundingClientRect().width < window.innerWidth + 100) group.innerHTML += base;
-        group.style.minWidth = '';
-      }
-    };
-    fill();
-    document.fonts?.ready.then(fill);
-    window.addEventListener('resize', fill, { passive: true });
-    const pause = ticker.querySelector('.rt-pgh-ticker-toggle');
-    pause?.addEventListener('click', () => {
-      const stopped = ticker.classList.toggle('is-paused');
-      pause.setAttribute('aria-pressed', String(stopped));
-      pause.textContent = stopped ? 'Play' : 'Pause';
-    });
-  }
-
   for (const slider of document.querySelectorAll('.rt-pgh-split[role="slider"]')) {
     let position = 50;
     const update = value => {

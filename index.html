@@ -15,17 +15,15 @@
     <meta property="og:url" content="https://restoretheory.net/">
     <meta property="og:image" content="https://restoretheory.net/images/results/categories/tesla-white-side-large.webp">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     <link rel="stylesheet" href="styles.css?v=seo-20261123">
     <link rel="stylesheet" href="mobile.css" media="(max-width: 700px)">
     <link rel="stylesheet" href="detail-pages.css">
     <link rel="stylesheet" href="/quote-flow.css?v=cro-20261120">
-    <link rel="stylesheet" href="/pgh-redesign.css?v=20261129a">
+    <link rel="stylesheet" href="/pgh-redesign.css?v=20261130a">
     <script type="application/ld+json" data-site-metadata>
     {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://restoretheory.net/#business", "name": "Restore Theory", "url": "https://restoretheory.net/", "telephone": "+18588882707", "areaServed": ["4S Ranch", "Black Mountain Ranch", "Carmel Mountain Ranch", "Mira Mesa", "Miramar", "Poway", "Rancho Bernardo", "Rancho Peñasquitos", "Sabre Springs", "Scripps Ranch", "Torrey Highlands"], "sameAs": ["https://maps.app.goo.gl/646HvqYnGiE1Yz1LA", "https://instagram.com/restoretheorysd"]}, {"@type": "WebSite", "@id": "https://restoretheory.net/#website", "url": "https://restoretheory.net/", "name": "Restore Theory", "publisher": {"@id": "https://restoretheory.net/#business"}}]}
     </script>
@@ -72,12 +70,6 @@
                 <h1>Mobile Auto Detailing <em>in San Diego</em></h1>
                 <p class="rt-hero-promise">Mobile detailing at your doorstep, personally done by Ace.</p>
                 <p class="rt-hero-description">Interior from $179 · Full Detail from $239 for standard sedans. I bring my own water, power and equipment to your home or permitted workplace parking, and confirm the price before work begins.</p>
-                <p class="rt-hero-trust-strip">★★★★★ <span>5.0 on Google · 100+ reviews as of Nov 19, 2026 · 300+ cars detailed</span></p>
-                <a class="rt-rating rt-review-proof" href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer">
-                    <img class="rt-review-google-logo" src="/images/google-g.png" alt="" width="32" height="32">
-                    <strong><span data-review-rating>5.0</span><span class="sr-only"> out of 5</span></strong>
-                    <span><b>Read reviews on Google <span aria-hidden="true">↗</span></b><small data-review-snapshot>100+ reviews as of Nov 19, 2026</small></span>
-                </a>
                 <div class="rt-hero-actions">
                     <a class="rt-primary rt-hero-text rt-book-primary" href="/request-a-quote/"><svg class="rt-contact-icon" aria-hidden="true"><use href="#rt-icon-calendar"></use></svg>Request a Detail</a>
                     <a href="sms:+18588882707" class="rt-quote-secondary"><svg class="rt-contact-icon" aria-hidden="true"><use href="#rt-icon-message"></use></svg>Text Ace</a>
@@ -99,7 +91,7 @@
         <div class="rt-pgh-ticker-viewport" aria-hidden="true"><div class="rt-pgh-ticker-track">
             <div class="rt-pgh-ticker-group"><span>OWNER-OPERATED</span><b>✦</b><span>INTERIOR DETAILING</span><b>✦</b><span>EXTERIOR HAND WASH</span><b>✦</b><span>WATER &amp; POWER INCLUDED</span><b>✦</b><span>PRICE CONFIRMED FIRST</span><b>✦</b><span>SAN DIEGO MOBILE DETAILING</span><b>✦</b></div>
             <div class="rt-pgh-ticker-group"><span>OWNER-OPERATED</span><b>✦</b><span>INTERIOR DETAILING</span><b>✦</b><span>EXTERIOR HAND WASH</span><b>✦</b><span>WATER &amp; POWER INCLUDED</span><b>✦</b><span>PRICE CONFIRMED FIRST</span><b>✦</b><span>SAN DIEGO MOBILE DETAILING</span><b>✦</b></div>
-        </div></div><button class="rt-pgh-ticker-toggle" type="button" aria-pressed="false">Pause</button>
+        </div></div>
     </div>
 
     <!-- Two primary packages. Intensive restoration is assessed separately. -->
@@ -167,7 +159,6 @@
                 <div id="exterior-panel" role="tabpanel" aria-labelledby="exterior-tab" data-category="exterior"></div>
                 <div id="interior-panel" role="tabpanel" aria-labelledby="interior-tab" data-category="interior" hidden></div>
             </div>
-            <p class="rt-gallery-case-link"><a class="rt-inline-link" href="/results/">Explore all detailing results</a><a class="rt-inline-link" href="/deep-clean-protect/">Learn about optional extra cleaning →</a><a class="rt-inline-link" href="/full-detail-polish/">What spray wax does →</a></p>
             <noscript><p>Explore <a href="/results/">real before-and-after cases</a>, including cabin and exterior cleaning.</p></noscript>
             <div class="rt-results-cta"><p>Ready for a fresh start?</p><a class="rt-primary" href="/request-a-quote/">Request a Detail</a></div>
         </div>
@@ -181,7 +172,7 @@
     <!-- Trustindex integration slot; genuine saved reviews remain the fallback. -->
     <section class="section rt-reviews" id="reviews" aria-labelledby="reviews-title">
         <div class="container">
-            <div class="rt-reviews-heading"><div><p class="rt-section-kicker">REVIEWS</p><h2 id="reviews-title">What local clients say.</h2></div><div class="rt-review-rating" id="rt-saved-review-rating"><strong><span data-review-rating>5.0</span> <span class="stars" aria-label="5 out of 5 stars">★★★★★</span></strong><span data-review-snapshot>100+ reviews as of Nov 19, 2026</span><a class="rt-rating-source" href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer">Google Reviews <span aria-hidden="true">↗</span></a></div></div>
+            <div class="rt-reviews-heading"><div><p class="rt-section-kicker">REVIEWS</p><h2 id="reviews-title">What local clients say.</h2></div></div>
             <div class="rt-trustindex-slot" id="rt-trustindex" aria-label="Google reviews from Trustindex" hidden></div>
             <div id="rt-reviews-fallback">
                 <p class="rt-pgh-review-status">A selection of customer reviews. Read all reviews on Google for the latest.</p>
@@ -320,6 +311,6 @@
     <script defer src="/promotion.js"></script>
     <script defer src="/analytics.js?v=two-packages-20261127e"></script>
     <script defer src="/reviews-snapshot.js?v=cro-20261120"></script>
-    <script defer src="/pgh-redesign.js?v=20261128b"></script>
+    <script defer src="/pgh-redesign.js?v=20261130a"></script>
 </body>
 </html>

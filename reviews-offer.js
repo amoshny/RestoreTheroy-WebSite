@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const showWidget = slot.dataset.state === 'ready';
             slot.hidden = !showWidget;
             fallback.hidden = showWidget;
-            savedRating.hidden = showWidget;
+            if (savedRating) savedRating.hidden = showWidget;
         };
         mobile.addEventListener('change', () => {
             if (slot.dataset.state !== 'loading') syncWidgetLayout();
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 slot.hidden = true;
                 slot.dataset.state = 'unavailable';
                 fallback.hidden = false;
-                savedRating.hidden = false;
+                if (savedRating) savedRating.hidden = false;
             };
             const monitor = new MutationObserver(() => {
                 // Hide the saved fallback only after real review content has been rendered.

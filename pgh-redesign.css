@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap');
+@font-face{font-family:Anton;src:url('/fonts/anton-latin.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url('/fonts/manrope-latin.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
 
 /* Premium forest styling shared by the published pages. */
 body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh-green:#004b3b;--pgh-text:#f5f6f3;--pgh-muted:#c4cec9;background:var(--pgh-ink);color:var(--pgh-text);font-family:Manrope,Inter,sans-serif;overflow-x:hidden}
