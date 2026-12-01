@@ -189,3 +189,21 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 @media (max-width:900px){.rt-pgh-site .rt-about-compact {grid-template-columns:1fr}.rt-pgh-site .rt-about-photo {max-width:330px}}
 @media (max-width:700px){.rt-pgh-site .rt-hero-photo {aspect-ratio:5/4;max-height:400px}.rt-pgh-site .section {padding-block:48px}.rt-pgh-site .rt-areas-layout {display:block;width:100%;max-width:100%;box-sizing:border-box}.rt-pgh-site .rt-neighborhoods {grid-template-columns:repeat(2,minmax(0,1fr))}.rt-pgh-site .rt-neighborhoods li {min-width:0;overflow-wrap:anywhere}.rt-pgh-site .rt-about-photo {max-width:100%}.rt-pgh-site .rt-about-photo img {max-height:360px}.rt-pgh-site .rt-pgh-compare-wrap {margin-bottom:36px}.rt-pgh-site.rt-enhanced .rt-pgh-compare-grid:not(.is-expanded) .rt-pgh-project-card:nth-child(n+4){display:none}.rt-pgh-site.rt-enhanced .rt-compare-more{display:block}.rt-pgh-site .rt-service-review-grid{grid-template-columns:1fr}}
 @media (max-width:360px){.rt-pgh-site .rt-pgh-compare-head h2,.rt-pgh-site .rt-results-heading h2{overflow-wrap:anywhere}}
+
+/* Service area cards: lightweight illustrations, loaded only when scrolled into view. */
+.rt-pgh-site .rt-areas{text-align:center}
+.rt-pgh-site .rt-areas .rt-section-kicker{color:#7db69b}
+.rt-pgh-site .rt-areas h2{font-size:clamp(44px,6vw,88px);line-height:1.02;margin:8px 0 16px}
+.rt-pgh-site .rt-area-intro{max-width:660px;margin:0 auto 30px;color:#c4cec9;line-height:1.6}
+.rt-pgh-site .rt-area-image-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;text-align:left}
+.rt-pgh-site .rt-area-image-card{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:18px;background:#14251e;color:#fff;text-decoration:none;isolation:isolate}
+.rt-pgh-site .rt-area-image-card::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.76));pointer-events:none}
+.rt-pgh-site .rt-area-image-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.rt-pgh-site .rt-area-image-card:hover img{transform:scale(1.04)}
+.rt-pgh-site .rt-area-image-card span{position:absolute;z-index:1;bottom:16px;left:18px;right:12px;font:600 clamp(17px,2vw,24px)/1.15 Manrope,Arial,sans-serif}
+.rt-pgh-site .rt-area-image-card:focus-visible{outline:3px solid #9bd9b5;outline-offset:4px}
+.rt-pgh-site .rt-area-image-note{color:#a8b7ad;font-size:13px;line-height:1.5;margin:18px auto 0}
+.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9){grid-column:2}
+@media(max-width:900px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9){grid-column:auto}}
+@media(max-width:600px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt-pgh-site .rt-area-image-card{border-radius:12px}.rt-pgh-site .rt-area-image-card span{left:10px;bottom:10px;font-size:15px}.rt-pgh-site .rt-areas h2{font-size:46px}}
+@media(prefers-reduced-motion:reduce){.rt-pgh-site .rt-area-image-card img{transition:none}}

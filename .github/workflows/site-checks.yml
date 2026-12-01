@@ -27,6 +27,7 @@ jobs:
           python3 tools/sync-results.py --check
           python3 tools/sync-pricing.py --check
           python3 tools/sync-metadata.py --check
+          python3 tools/sync-areas.py --check
           python3 tools/sync-sitemap.py --check
       - name: Install test-only dependencies
         run: |
