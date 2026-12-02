@@ -5,7 +5,7 @@ for(const width of [390,1440]){
 const ctx=await b.newContext({viewport:{width,height:880}}),p=await ctx.newPage(),errors=[],payloads=[];p.on('pageerror',e=>errors.push(e.message));
 await p.route('https://**/*',r=>{if(r.request().url().includes('formsubmit.co/ajax/')){payloads.push(r.request().postDataJSON());return r.fulfill({json:payloads.length===1?{success:false}:{success:true}})}return r.abort()});
 const base='http://127.0.0.1:8000';await p.goto(base+'/?gclid=TEST_ONLY_NOT_A_REAL_CLICK&utm_source=google&utm_medium=cpc');
-assert.equal(await p.evaluate(()=>rtLeadTracking.canMeasure()),false);await p.evaluate(()=>rtLeadTracking.setConsent(true));
+assert.equal(await p.evaluate(()=>rtLeadTracking.canMeasure()),true);
 await p.goto(base+'/essential-detail/');await p.goto(base+'/request-a-quote/?service=essential');
 const fill=async()=>{await p.locator('#quote-size').selectOption('mid-suv');await p.locator('#quote-condition').selectOption('3');await p.locator('#quote-zip').fill('92131');await p.locator('#quote-name').fill('LOCAL TEST ONLY');await p.locator('#quote-phone').fill('8585550101')};await fill();
 await p.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest('a[href^="sms:"]'))e.preventDefault()},true));

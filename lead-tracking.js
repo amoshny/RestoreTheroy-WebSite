@@ -1,4 +1,4 @@
-// Consent-gated attribution; no customer contact fields are stored here.
+// Default-on measurement with persistent opt-out; no customer contact fields are stored here.
 (() => {
     'use strict';
     const consentKey = 'rt.ads-consent.v1';
@@ -11,8 +11,8 @@
     const gpc = () => navigator.globalPrivacyControl === true;
     let savedConsent = read('localStorage', consentKey);
     const validConsent = () => typeof savedConsent?.granted === 'boolean' && Number.isFinite(savedConsent.at) && savedConsent.at <= Date.now() && Date.now() - savedConsent.at < 180 * 86400000;
-    let allowed = !gpc() && validConsent() && savedConsent.granted;
-    const consentState = () => gpc() ? 'gpc' : allowed ? 'granted' : validConsent() ? 'denied' : 'unknown';
+    let allowed = !gpc() && (!validConsent() || savedConsent.granted);
+    const consentState = () => gpc() ? 'gpc' : allowed ? 'granted' : 'denied';
     let attribution = null;
     let lead = read('sessionStorage', leadKey);
     let loaded = false;
@@ -43,7 +43,7 @@
         function enqueue() { (window.dataLayer ||= []).push(arguments); }
         enqueue('consent', command, state);
     }
-    googleConsent('default', false);
+    googleConsent('default', allowed);
     function loadTag() {
         const id = window.rtTrackingConfig?.gtmId;
         if (window.rtTrackingConfig?.gtmEnabled !== true || !allowed || gpc() || loaded || !/^GTM-[A-Z0-9]+$/.test(id || '')) return;
@@ -106,6 +106,6 @@
     }
     // Controls are local and independent of any external tag/container.
     const controls = document.createElement('script');
-    controls.src = '/consent-controls.js?v=pr28-review';
+    controls.src = '/consent-controls.js?v=default-on-20261201';
     document.head.append(controls);
 })();
