@@ -22,7 +22,7 @@
     openButton.textContent = 'Privacy choices';
     openButton.setAttribute('aria-controls', panel.id);
     openButton.setAttribute('aria-expanded', 'false');
-    (document.querySelector('footer') || document.body).append(openButton);
+    (document.querySelector('body > footer.rt-footer') || document.body).append(openButton);
     let returnFocus = null;
     const state = panel.querySelector('.rt-privacy-state');
     const allow = panel.querySelector('[data-choice="allow"]');
