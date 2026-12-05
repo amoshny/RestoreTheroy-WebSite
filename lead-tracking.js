@@ -106,6 +106,6 @@
     }
     // Controls are local and independent of any external tag/container.
     const controls = document.createElement('script');
-    controls.src = '/consent-controls.js?v=default-on-20261201';
+    controls.src = '/consent-controls.js?v=service-footer-20261205';
     document.head.append(controls);
 })();
