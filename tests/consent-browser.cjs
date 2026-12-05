@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.route('https://**/*',r=>r.abort());
   const base='http://127.0.0.1:8000';
   await page.goto(base+'/?gclid=TEST_LATE_ONLY&utm_source=google');
-  await page.locator('#rt-privacy-choices').waitFor(); assert.equal(await page.locator('#rt-privacy-choices').isHidden(),true);
+  await page.locator('#rt-privacy-choices').waitFor({state:'attached'}); assert.equal(await page.locator('#rt-privacy-choices').isHidden(),true);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rt.attribution.v1')).gclid),'TEST_LATE_ONLY');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,JSON.stringify(await page.evaluate(()=>({body:{scroll:document.body.scrollWidth,client:document.body.clientWidth},overscroll:[...document.querySelectorAll('body *')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.scrollWidth<600).map(e=>({tag:e.tagName,cls:e.className?.toString().slice(0,60),scroll:e.scrollWidth,client:e.clientWidth})).slice(-60),near:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className.slice(0,70):'',text:e.textContent?.trim().slice(0,30),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),scroll:e.scrollWidth,client:e.clientWidth,overflow:getComputedStyle(e).overflowX})).filter(x=>x.right>innerWidth+1&&x.left<innerWidth+50).slice(-80)}))));
   // Follow an ordinary link; attribution remains available by default.
