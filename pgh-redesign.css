@@ -218,3 +218,19 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-blog-card span{color:#c4cec9;line-height:1.55}
 .rt-pgh-site .rt-blog-card:hover,.rt-pgh-site .rt-blog-card:focus-visible{border-color:#9bd9b5}
 @media(max-width:700px){.rt-pgh-site .rt-blog-grid{grid-template-columns:1fr}.rt-pgh-site .rt-about-evidence img{height:240px}}
+
+/* Keep the direct-call number prominent without crowding the navigation. */
+.rt-pgh-site .rt-links .rt-nav-phone{font-size:26px;line-height:1.1;letter-spacing:0;color:#f5f6f3;font-weight:800;text-transform:none}
+.rt-pgh-site .rt-links .rt-nav-phone:hover{color:#b8e9c3}
+@media (max-width:1280px){
+  .rt-pgh-site .rt-mobile-menu{display:block;position:relative;flex-shrink:0}
+  .rt-pgh-site .rt-mobile-menu summary{cursor:pointer;list-style:none;display:grid;place-items:center;width:40px;min-height:44px;font-size:25px;color:#f5f6f3}
+  .rt-pgh-site .rt-mobile-menu summary::-webkit-details-marker{display:none}
+  .rt-pgh-site .rt-mobile-menu > nav{position:absolute;top:calc(100% + 12px);right:0;display:grid;min-width:260px;width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;padding:12px 20px;background:#101b15;border:1px solid #45604a;border-radius:14px;box-shadow:0 16px 40px #0009;z-index:101}
+  .rt-pgh-site .rt-mobile-menu > nav a{display:block;color:#f5f6f3;text-decoration:none;padding:11px 4px;font-size:15px}
+  .rt-pgh-site .rt-mobile-menu > nav a:hover{color:#b8e9c3}
+}
+@media (min-width:901px) and (max-width:1280px){
+  .rt-pgh-site .rt-links{gap:0}
+  .rt-pgh-site .rt-links > a:not(.rt-nav-phone){display:none}
+}
