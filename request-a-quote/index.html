@@ -72,26 +72,46 @@
         <div class="container rt-detail-reading">
                 <p class="rt-delivery-notice" id="rt-delivery-notice" role="status">Send your request online, or prepare a pre-filled text to Ace.</p>
             <form id="rt-quote-form" class="rt-quote-form" method="post" autocomplete="on" aria-describedby="quote-intro quote-required-note">
-                <p id="quote-required-note">Fields marked * are required. Appointment times are requests until Ace confirms.</p>
+                <p id="quote-required-note">Just four required fields. Vehicle details and appointment preferences are optional.</p>
                 <p class="rt-form-trap" aria-hidden="true"><label for="quote-website">Leave this field empty</label><input id="quote-website" name="website" tabindex="-1" autocomplete="off"></p>
                 <fieldset class="rt-quote-fields" id="rt-quote-fields" disabled>
                     <legend class="sr-only">Vehicle, appointment and contact details</legend>
-                    <h2 class="rt-quote-wide">Vehicle &amp; service</h2>
+                    <h2 class="rt-quote-wide">Request your detail</h2>
                     <div>
-                        <label for="quote-size">Vehicle size <span aria-hidden="true">*</span></label>
-                        <select id="quote-size" name="size" required><option value="">Choose a size</option></select>
+                        <label for="quote-name">First name <span aria-hidden="true">*</span></label>
+                        <input id="quote-name" name="customerName" autocomplete="given-name" maxlength="60" required>
+                    </div>
+                    <div>
+                        <label for="quote-phone">Phone number <span aria-hidden="true">*</span></label>
+                        <input id="quote-phone" name="phone" autocomplete="tel" type="tel" inputmode="tel" maxlength="24" required>
+                    </div>
+                    <div>
+                        <label for="quote-zip">Service ZIP code <span aria-hidden="true">*</span></label>
+                        <input id="quote-zip" name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" aria-describedby="rt-zip-status rt-location-help" required>
+                        <p class="rt-quote-help" id="rt-zip-status" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="quote-service">Service <span aria-hidden="true">*</span></label>
+                        <select id="quote-service" name="service" required><option value="">Choose a service</option></select>
+                    </div>
+                    <div class="rt-quote-estimate rt-quote-wide" role="status">
+                        <h3>Your Starting Estimate</h3>
+                        <strong id="rt-estimate-amount"></strong>
+                        <p id="rt-estimate-detail"></p>
+                    </div>
+                    <details class="rt-quote-extras rt-quote-wide" id="rt-optional-details">
+                        <summary>Add vehicle details or preferred appointment (optional)</summary>
+                    <div>
+                        <label for="quote-size">Vehicle size <span>(optional)</span></label>
+                        <select id="quote-size" name="size"><option value="">Choose a size</option></select>
                     </div>
                     <div>
                         <label for="quote-vehicle">Make and model <span>(optional)</span></label>
                         <input id="quote-vehicle" name="vehicle" placeholder="e.g. Toyota Camry" maxlength="70">
                     </div>
                     <div>
-                        <label for="quote-service">Service <span aria-hidden="true">*</span></label>
-                        <select id="quote-service" name="service" required><option value="">Choose a service</option></select>
-                    </div>
-                    <div>
-                        <label for="quote-condition">What does your car need? <span aria-hidden="true">*</span></label>
-                        <select id="quote-condition" name="condition" required>
+                        <label for="quote-condition">What does your car need? <span>(optional)</span></label>
+                        <select id="quote-condition" name="condition">
                             <option value="">Choose a description</option>
                             <option value="1">Mostly clean, needs a refresh</option>
                             <option value="2">Everyday dust and light dirt</option>
@@ -100,19 +120,6 @@
                             <option value="5">Extensive cleaning needed</option>
                             <option value="0">Not sure — Ace can assess it</option>
                         </select>
-                    </div>
-                    <div class="rt-quote-estimate rt-quote-wide" role="status">
-                        <h3>Your Starting Estimate</h3>
-                        <strong id="rt-estimate-amount"></strong>
-                        <p id="rt-estimate-detail"></p>
-                    </div>
-                    <h2 class="rt-quote-wide">Location &amp; appointment</h2>
-                    <p class="rt-quote-wide rt-quote-help" id="rt-location-help">Service requires a safe, accessible and permitted parking area. Ace will confirm location suitability before your appointment. <a href="/service-areas/">Check service areas</a>.</p>
-                    <p class="rt-quote-wide rt-quote-help" id="rt-requested-area" hidden></p>
-                    <div>
-                        <label for="quote-zip">Service ZIP code <span aria-hidden="true">*</span></label>
-                        <input id="quote-zip" name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" aria-describedby="rt-zip-status rt-location-help" required>
-                        <p class="rt-quote-help" id="rt-zip-status" aria-live="polite"></p>
                     </div>
                     <div>
                         <label for="quote-date">Preferred date <span>(optional)</span></label>
@@ -125,22 +132,13 @@
                             <option>Morning</option><option>Afternoon</option><option>Flexible</option>
                         </select>
                     </div>
-                    <h2 class="rt-quote-wide">Contact details</h2>
-                    <div>
-                        <label for="quote-name">First name <span aria-hidden="true">*</span></label>
-                        <input id="quote-name" name="customerName" autocomplete="given-name" maxlength="60" required>
-                    </div>
-                    <div>
-                        <label for="quote-phone">Phone number <span aria-hidden="true">*</span></label>
-                        <input id="quote-phone" name="phone" autocomplete="tel" type="tel" inputmode="tel" maxlength="24" required>
-                    </div>
-                    <details class="rt-quote-extras rt-quote-wide">
-                        <summary>Add email or notes (optional)</summary>
                         <label for="quote-email">Email</label>
                         <input id="quote-email" name="email" autocomplete="email" type="email" maxlength="120">
                         <label for="quote-notes">Notes</label>
                         <textarea id="quote-notes" name="notes" maxlength="320" rows="3" placeholder="Anything you’d like me to know about the vehicle?"></textarea>
                     </details>
+                    <p class="rt-quote-wide rt-quote-help" id="rt-location-help">Service requires a safe, accessible and permitted parking area. Ace will confirm location suitability before your appointment. <a href="/service-areas/">Check service areas</a>.</p>
+                    <p class="rt-quote-wide rt-quote-help" id="rt-requested-area" hidden></p>
             <aside class="rt-request-trust rt-quote-wide" aria-labelledby="request-trust-title">
                 <h2 id="request-trust-title">Your car is in good hands</h2>
                 <ul><li>Personally detailed by the owner.</li><li><a href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer"><span data-review-count>100+</span> Google Reviews</a></li><li>Final pricing confirmed before work begins.</li><li>Payment after service and final inspection.</li><li>Professional equipment, water and power included.</li></ul>
@@ -181,7 +179,7 @@
     <script defer src="/mobile.js?v=ops-20261118"></script>
     <script defer src="/pricing.js?v=two-packages-20261127e"></script>
     <script defer src="/integrations.js?v=reviews-20261119"></script>
-    <script defer src="/quote-request.js?v=cro-20261128b"></script>
+    <script defer src="/quote-request.js?v=short-form-20261213"></script>
     <script defer src="/analytics.js?v=two-packages-20261127e"></script>
     <script defer src="/reviews-snapshot.js?v=cro-20261120"></script>
 </body>
