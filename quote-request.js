@@ -243,7 +243,10 @@ quoteForm.addEventListener('submit', async event => {
             body: JSON.stringify(payload),
             signal: controller.signal,
         });
-        const result = response.ok ? await response.json() : null;
+        // Read a response body even on HTTP 4xx: FormSubmit can return an
+        // explicit rejection there. An unreadable body remains uncertain.
+        let result;
+        try { result = await response.json(); } catch { result = null; }
         const explicitRejection = provider === 'formsubmit'
             ? (result?.success === false || String(result?.success).trim().toLowerCase() === 'false')
             : result?.ok === false;
@@ -252,7 +255,9 @@ quoteForm.addEventListener('submit', async event => {
             ? (result?.success === true || String(result?.success).trim().toLowerCase() === 'true') && !activationRequired
             : result?.ok === true && result.requestId === requestId);
         if (!accepted) {
-            if (explicitRejection || activationRequired) {
+            // A 5xx response may follow an accepted request, so do not let
+            // its error body authorize an automatic resend.
+            if (response.status < 500 && (explicitRejection || activationRequired)) {
                 clearUncertain(requestId);
                 unlock();
                 window.rtTrack?.('booking_submission_failed', {service: request.service, delivery_provider: provider});
