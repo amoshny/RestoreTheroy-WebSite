@@ -26,6 +26,12 @@ assert.match(await p.locator('#rt-estimate-amount').textContent(),/From \$239/);
 await p.locator('#rt-booking-submit').click();await p.getByText('Request received!',{exact:false}).waitFor();
 assert.equal(payloads[3].size,'Not specified');
 const minimum=JSON.parse(Buffer.from(payloads[3].rt_envelope.slice(5),'base64').toString('utf8'));assert.equal(minimum.size,'');assert.equal(minimum.condition,'');
+// An explicit FormSubmit rejection in a 4xx JSON response is retryable.
+await p.reload();await p.locator('#quote-zip').fill('92129');await p.locator('#quote-name').fill('HTTP REJECTION LOCAL TEST');await p.locator('#quote-phone').fill('8585550101');
+await p.route('https://formsubmit.co/ajax/**',r=>{payloads.push(r.request().postDataJSON());return r.fulfill({status:422,json:{success:false,message:'Invalid request'}})});
+await p.locator('#rt-booking-submit').click();await p.getByText('The service did not accept the request.',{exact:false}).waitFor();
+assert.equal(await p.evaluate(()=>sessionStorage.getItem('rt.delivery-uncertain.v1')),null);
+await p.unroute('https://formsubmit.co/ajax/**');
 await p.reload();await p.locator('#quote-zip').fill('92129');await p.locator('#quote-name').fill('UNCERTAIN LOCAL TEST');await p.locator('#quote-phone').fill('8585550101');
 await p.route('https://formsubmit.co/ajax/**',r=>{payloads.push(r.request().postDataJSON());return r.abort()});
 await p.locator('#rt-booking-submit').click();await p.getByText('Your request may already have arrived.',{exact:false}).waitFor();const attempts=payloads.length;
