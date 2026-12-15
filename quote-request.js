@@ -122,6 +122,7 @@ quoteForm.addEventListener('input', event => {
     showEstimate();
 });
 showEstimate();
+if (uncertainRef) showUncertain(uncertainRef);
 
 quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -196,9 +197,10 @@ quoteForm.addEventListener('submit', async event => {
         return;
     }
 
-    if (uncertainRef === requestId) {
+    // Changing a field must not bypass an unresolved delivery attempt.
+    if (uncertainRef) {
         unlock();
-        showUncertain(requestId);
+        showUncertain(uncertainRef);
         return;
     }
     phase = 'sending';
@@ -233,6 +235,7 @@ quoteForm.addEventListener('submit', async event => {
     const timeout = setTimeout(() => controller.abort(), 90000);
     // Mark the attempt before network I/O so refreshing during delivery cannot resend it.
     rememberUncertain(requestId);
+    window.rtTrack?.('booking_submission_attempt', {service: request.service, delivery_provider: provider});
     try {
         const response = await fetch(endpoint, {
             method: 'POST',
@@ -252,6 +255,7 @@ quoteForm.addEventListener('submit', async event => {
             if (explicitRejection || activationRequired) {
                 clearUncertain(requestId);
                 unlock();
+                window.rtTrack?.('booking_submission_failed', {service: request.service, delivery_provider: provider});
                 status.textContent = 'Delivery could not be confirmed. The service did not accept the request. Please retry, text these details, or call Ace.';
                 status.focus({preventScroll: true});
                 return;
@@ -260,6 +264,7 @@ quoteForm.addEventListener('submit', async event => {
         }
     } catch {
         unlock();
+        window.rtTrack?.('booking_delivery_uncertain', {service: request.service, delivery_provider: provider});
         showUncertain(requestId);
         return;
     } finally {
