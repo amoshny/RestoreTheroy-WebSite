@@ -30,6 +30,8 @@ await p.reload();await p.locator('#quote-zip').fill('92129');await p.locator('#q
 await p.route('https://formsubmit.co/ajax/**',r=>{payloads.push(r.request().postDataJSON());return r.abort()});
 await p.locator('#rt-booking-submit').click();await p.getByText('Your request may already have arrived.',{exact:false}).waitFor();const attempts=payloads.length;
 await p.locator('#rt-booking-submit').click();await p.getByText('Your request may already have arrived.',{exact:false}).waitFor();assert.equal(payloads.length,attempts);
+await p.locator('#quote-name').fill('CHANGED AFTER UNCERTAIN');await p.locator('#rt-booking-submit').click();await p.getByText('Your request may already have arrived.',{exact:false}).waitFor();assert.equal(payloads.length,attempts);
+await p.reload();await p.getByText('Your request may already have arrived.',{exact:false}).waitFor();assert.equal(payloads.length,attempts);
 assert.deepEqual(errors,[]);
 console.log(width+'px passed: short form, optional details, consent, SMS, rejection retry, uncertain-delivery protection and accepted-only event');await ctx.close();
 }}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
