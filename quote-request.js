@@ -30,7 +30,10 @@ for (const [id, service] of Object.entries(rtPricing.services)) {
 const requestedService = new URLSearchParams(location.search).get('service');
 if (Object.hasOwn(rtPricing.services, requestedService)) booking.service.value = requestedService;
 const requestedSize = new URLSearchParams(location.search).get('size');
-if (Object.hasOwn(rtPricing.vehicles, requestedSize)) booking.size.value = requestedSize;
+if (Object.hasOwn(rtPricing.vehicles, requestedSize)) {
+    booking.size.value = requestedSize;
+    document.getElementById('rt-optional-details').open = true;
+}
 if (requestedService === 'deep-clean' || new URLSearchParams(location.search).get('extra') === 'deep-clean') {
     booking.notes.value = 'Please quote deep cleaning or extraction as an extra treatment.';
 }
@@ -61,9 +64,10 @@ document.getElementById('quote-delivery-help').textContent =
 fields.disabled = false;
 
 function showEstimate() {
-    const ready = booking.service.value && booking.size.value && booking.condition.value;
+    const service = rtGetService(booking.service.value);
     const amount = rtStartingPrice(booking.service.value, booking.size.value);
-    estimateAmount.textContent = !ready ? 'Choose a service, size and condition'
+    estimateAmount.textContent = !service ? 'Choose a service'
+        : !booking.size.value ? 'From $' + service.base + ' (standard sedan)'
         : amount === null ? 'Individual quote required' : '$' + amount;
     estimateDetail.textContent = booking.condition.value === '0'
         ? 'This is a starting estimate. Ace will assess the condition and confirm the final quote before work begins.'
@@ -80,6 +84,23 @@ let phase = 'editing';
 let lastDraft = -Infinity;
 let requestId;
 let retryRequest;
+// A lost response does not prove delivery failed. Keep the reference, not contact data.
+const uncertainKey = 'rt.delivery-uncertain.v1';
+let uncertainRef = '';
+try { uncertainRef = sessionStorage.getItem(uncertainKey) || ''; } catch { /* Storage is optional. */ }
+function rememberUncertain(id) {
+    uncertainRef = id;
+    try { sessionStorage.setItem(uncertainKey, id); } catch { /* In-memory guard still works. */ }
+}
+function clearUncertain(id) {
+    if (uncertainRef !== id) return;
+    uncertainRef = '';
+    try { sessionStorage.removeItem(uncertainKey); } catch { /* Storage is optional. */ }
+}
+function showUncertain(id) {
+    status.textContent = 'Your request may already have arrived. We could not verify delivery. To avoid sending it twice, please call or use Continue to Text and mention reference ' + id + '.';
+    status.focus({preventScroll: true});
+}
 const unlock = () => {
     phase = 'editing';
     fields.disabled = false;
@@ -101,6 +122,7 @@ quoteForm.addEventListener('input', event => {
     showEstimate();
 });
 showEstimate();
+if (uncertainRef) showUncertain(uncertainRef);
 
 quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -123,7 +145,8 @@ quoteForm.addEventListener('submit', async event => {
     delete request.delivery;
     if (requestedAreaName) request.requestedArea = requestedAreaName;
     const selectedService = rtGetService(request.service);
-    if (!selectedService || !Object.hasOwn(rtPricing.vehicles, request.size)) return;
+    if (!selectedService || (request.size && !Object.hasOwn(rtPricing.vehicles, request.size))) return;
+    const sizeName = rtPricing.vehicles[request.size]?.name || 'Not specified';
 
     phase = 'preparing';
     fields.disabled = true;
@@ -149,9 +172,9 @@ quoteForm.addEventListener('submit', async event => {
             'Reference: ' + requestId,
             'Name: ' + request.customerName,
             'Phone: ' + request.phone,
-            'Vehicle size: ' + rtPricing.vehicles[request.size].name,
+            'Vehicle size: ' + sizeName,
             'Service: ' + selectedService.name,
-            'Condition: ' + request.condition,
+            'Condition: ' + (request.condition || 'Not specified'),
             'ZIP: ' + request.zip,
             'Preferred appointment: ' + (request.date || 'Date flexible') + ' · ' + (request.time || 'Time flexible'),
         ];
@@ -174,6 +197,12 @@ quoteForm.addEventListener('submit', async event => {
         return;
     }
 
+    // Changing a field must not bypass an unresolved delivery attempt.
+    if (uncertainRef) {
+        unlock();
+        showUncertain(uncertainRef);
+        return;
+    }
     phase = 'sending';
     fields.disabled = true;
     quoteForm.setAttribute('aria-busy', 'true');
@@ -194,32 +223,59 @@ quoteForm.addEventListener('submit', async event => {
                 ...retryRequest, version: 1, measurementAllowed: window.rtLeadTracking.canMeasure()
             })), byte => String.fromCharCode(byte)).join('')),
             service: selectedService.name,
-            size: rtPricing.vehicles[request.size].name,
-            starting_estimate: amount === null ? 'Individual quote required' : '$' + amount,
+            size: sizeName,
+            starting_estimate: !request.size ? 'From $' + selectedService.base + ' (standard sedan; size not specified)' : amount === null ? 'Individual quote required' : '$' + amount,
             _subject: 'Restore Theory · Booking request ' + requestId,
             _template: 'table',
             _url: 'https://restoretheory.net/request-a-quote/',
             _honey: '',
         };
     }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 90000);
+    // Mark the attempt before network I/O so refreshing during delivery cannot resend it.
+    rememberUncertain(requestId);
+    window.rtTrack?.('booking_submission_attempt', {service: request.service, delivery_provider: provider});
     try {
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(30000),
+            signal: controller.signal,
         });
-        const result = response.ok ? await response.json() : null;
-        const accepted = provider === 'formsubmit'
-            ? (result?.success === true || result?.success === 'true') && !/activat|confirm your email/i.test(result?.message || '')
-            : result?.ok === true && result.requestId === requestId;
-        if (!accepted) throw Error();
+        // Read a response body even on HTTP 4xx: FormSubmit can return an
+        // explicit rejection there. An unreadable body remains uncertain.
+        let result;
+        try { result = await response.json(); } catch { result = null; }
+        const explicitRejection = provider === 'formsubmit'
+            ? (result?.success === false || String(result?.success).trim().toLowerCase() === 'false')
+            : result?.ok === false;
+        const activationRequired = provider === 'formsubmit' && /needs? activation|activation required|activate (?:the|your|this) form|confirm your email/i.test(String(result?.message || ''));
+        const accepted = response.ok && (provider === 'formsubmit'
+            ? (result?.success === true || String(result?.success).trim().toLowerCase() === 'true') && !activationRequired
+            : result?.ok === true && result.requestId === requestId);
+        if (!accepted) {
+            // A 5xx response may follow an accepted request, so do not let
+            // its error body authorize an automatic resend.
+            if (response.status < 500 && (explicitRejection || activationRequired)) {
+                clearUncertain(requestId);
+                unlock();
+                window.rtTrack?.('booking_submission_failed', {service: request.service, delivery_provider: provider});
+                status.textContent = 'Delivery could not be confirmed. The service did not accept the request. Please retry, text these details, or call Ace.';
+                status.focus({preventScroll: true});
+                return;
+            }
+            throw Error('Delivery outcome unknown');
+        }
     } catch {
         unlock();
-        status.textContent = 'Delivery could not be confirmed. Your details are still here. Retry with the same request reference, text these details, or call Ace.';
-        status.focus({preventScroll: true});
+        window.rtTrack?.('booking_delivery_uncertain', {service: request.service, delivery_provider: provider});
+        showUncertain(requestId);
         return;
+    } finally {
+        clearTimeout(timeout);
     }
+    clearUncertain(requestId);
     phase = 'accepted';
     quoteForm.removeAttribute('aria-busy');
     submit.textContent = 'Request Received';
