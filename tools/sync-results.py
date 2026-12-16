@@ -13,6 +13,8 @@ def actions(c):
 def render(title,description,path,image,main):
  s=template
  for key,value in {'TITLE':title,'DESCRIPTION':description,'URL':'https://restoretheory.net/'+path,'IMAGE':'https://restoretheory.net'+image}.items():s=s.replace('{{'+key+'}}',esc(value,quote=True))
+ if path=='results/':
+  s=s.replace('<a href="/essential-detail/">Full Detail</a></nav>', '<a href="/essential-detail/">Full Detail</a><a href="/services/">All detailing services</a></nav>', 1)
  return s.replace('{{MAIN}}',main)
 def write(path,s):
  p=root/path
