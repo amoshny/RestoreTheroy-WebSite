@@ -10,8 +10,14 @@ class Document(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids=[];self.links=[];self.assets=[];self.h1=0;self.title='';self.in_title=False
         self.canonical=[];self.description=[];self.og={};self.jsons=[];self.script=None
+        self.nav_depth=0;self.details_depth=0;self.main_count=0
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=='main':
+            assert self.nav_depth==0 and self.details_depth==0,'Main content nested in navigation or disclosure'
+            self.main_count+=1
+        if tag=='nav':self.nav_depth+=1
+        if tag=='details':self.details_depth+=1
         if a.get('id'):self.ids.append(a['id'])
         if tag=='a' and a.get('href'):self.links.append(a['href'])
         if tag=='link' and a.get('rel')=='canonical':self.canonical.append(a['href'])
@@ -30,6 +36,8 @@ class Document(HTMLParser):
         if self.in_title:self.title+=data
         if self.script is not None:self.script+=data
     def handle_endtag(self,tag):
+        if tag=='nav':self.nav_depth-=1
+        if tag=='details':self.details_depth-=1
         if tag=='title':self.in_title=False
         if tag=='script' and self.script is not None:self.jsons.append(json.loads(self.script));self.script=None
 pages={}
@@ -41,6 +49,7 @@ for file,doc in pages.items():
     label=str(file.relative_to(root))
     expected='https://restoretheory.net/'+label.removesuffix('index.html')
     assert doc.h1==1,(label,'H1',doc.h1)
+    assert doc.main_count==1,(label,'main count',doc.main_count)
     assert doc.title and doc.title not in titles,(label,'duplicate title')
     titles.add(doc.title)
     assert len(doc.ids)==len(set(doc.ids)),(label,'duplicate id')
