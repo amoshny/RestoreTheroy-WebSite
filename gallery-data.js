@@ -180,6 +180,18 @@ window.restoreGalleryData = {
         "width": 1206,
         "height": 2102,
         "position": "50% 50%"
+      },
+      {
+        "id": "mercedes-evening",
+        "label": "Mercedes-Benz — exterior at an evening mobile detail",
+        "source": "Some new photos to be posted/IMG_7746.JPG",
+        "preview": "images/results/categories/mercedes-evening-preview.webp",
+        "large": "images/results/categories/mercedes-evening-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
       }
     ]
   },
@@ -325,6 +337,18 @@ window.restoreGalleryData = {
         ],
         "previewWidth": 1206,
         "previewHeight": 1508
+      },
+      {
+        "id": "gray-front-cabin",
+        "label": "Front cabin — cleaned seats and dashboard",
+        "source": "Some new photos to be posted/IMG_7823_after.JPEG",
+        "preview": "images/results/categories/gray-front-cabin-preview.webp",
+        "large": "images/results/categories/gray-front-cabin-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
       }
     ]
   }
