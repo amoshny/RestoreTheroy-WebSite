@@ -70,6 +70,8 @@ function lighthouse(origin, label, preset, sample) {
           await image.scrollIntoViewIfNeeded();
           await image.evaluate(async i => { await i.decode(); });
         }
+        await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+        await page.waitForFunction(() => window.scrollY === 0);
         await page.screenshot({ path: path.join(out, `${route.split('/').filter(Boolean).pop()}-${width}.png`), fullPage: true });
         await context.close();
       }
