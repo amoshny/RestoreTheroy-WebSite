@@ -180,6 +180,18 @@ window.restoreGalleryData = {
         "width": 1206,
         "height": 2102,
         "position": "50% 50%"
+      },
+      {
+        "id": "mercedes-evening",
+        "label": "Mercedes-Benz — exterior at an evening mobile detail",
+        "source": "Some new photos to be posted/IMG_7746.JPG",
+        "preview": "images/results/categories/mercedes-evening-preview.webp",
+        "large": "images/results/categories/mercedes-evening-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
       }
     ]
   },
@@ -325,6 +337,54 @@ window.restoreGalleryData = {
         ],
         "previewWidth": 1206,
         "previewHeight": 1508
+      },
+      {
+        "id": "gray-front-cabin",
+        "label": "Front cabin — cleaned seats and dashboard",
+        "source": "Some new photos to be posted/IMG_7823_after.JPEG",
+        "preview": "images/results/categories/gray-front-cabin-preview.webp",
+        "large": "images/results/categories/gray-front-cabin-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
+      },
+      {
+        "id": "brown-leather-cabin",
+        "label": "Dark cabin — rear seat and leather trim",
+        "source": "Some new photos to be posted/3B4554A5-FFC2-45B6-B009-1D22A018ABBC.PNG",
+        "preview": "images/results/categories/brown-leather-cabin-preview.webp",
+        "large": "images/results/categories/brown-leather-cabin-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
+      },
+      {
+        "id": "fabric-front-cabin",
+        "label": "Fabric front seats and dashboard",
+        "source": "Some new photos to be posted/IMG_8125.HEIC",
+        "preview": "images/results/categories/fabric-front-cabin-preview.webp",
+        "large": "images/results/categories/fabric-front-cabin-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
+      },
+      {
+        "id": "white-seat-interior",
+        "label": "Tesla cabin — white front seats",
+        "source": "Some new photos to be posted/IMG_8191.HEIC",
+        "preview": "images/results/categories/white-seat-interior-preview.webp",
+        "large": "images/results/categories/white-seat-interior-large.webp",
+        "width": 960,
+        "height": 1280,
+        "previewWidth": 540,
+        "previewHeight": 720,
+        "position": "50% 50%"
       }
     ]
   }
