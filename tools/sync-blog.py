@@ -53,10 +53,12 @@ def sources(image, preview, width, sizes):
             f'sizes="{sizes}"')
 
 
-def card(title, category, summary, image, alt, url, dimensions, preview=None):
+def card(title, category, summary, image, alt, url, dimensions, preview=None, priority=False):
     return (f'<a class="rt-blog-card" href="{escape(url, quote=True)}">'
-            f'<img {sources(image, preview, dimensions[0], "(max-width: 700px) 90vw, 45vw")} alt="{escape(alt, quote=True)}" '
-            f'width="{dimensions[0]}" height="{dimensions[1]}" loading="lazy" decoding="async">'
+            f'<img src="{escape(preview or image, quote=True)}" alt="{escape(alt, quote=True)}" '
+            f'width="{dimensions[0]}" height="{dimensions[1]}" '
+            f'loading="{"eager" if priority else "lazy"}" '
+            f'{"fetchpriority=high " if priority else ""}decoding="async">'
             f'<small>{escape(category)}</small><strong>{escape(title)}</strong>'
             f'<span>{escape(summary)} →</span></a>')
 
@@ -96,7 +98,7 @@ existing = [
     ('Will interior detailing remove every stain?', 'Interior care', 'What is included and when extra extraction may be needed.', '/images/results/categories/lexus-interior-preview.webp', 'Real tan cabin after interior detailing', '/blog/interior-stains-and-extraction/', [720, 900]),
     ('How to prepare for a mobile detail', 'Appointment prep', 'Parking, access and a useful photo checklist.', '/images/results/categories/tesla-white-side-preview.webp', 'Vehicle at a mobile detailing appointment', '/guides/prepare-for-mobile-detailing/', [960, 1200]),
     ('Interior or Full Detail?', 'Packages', 'Compare the two packages and their starting prices.', '/images/results/categories/bmw-interior-preview.webp', 'BMW cabin after detailing', '/guides/choose-a-detailing-package/', [720, 900])]
-cards = ''.join(card(a['title'], a['category'], a['summary'], a['image'], a['imageAlt'], '/blog/' + a['slug'] + '/', a['imageDimensions'], a.get('imagePreview')) for a in articles)
+cards = ''.join(card(a['title'], a['category'], a['summary'], a['image'], a['imageAlt'], '/blog/' + a['slug'] + '/', a['imageDimensions'], a.get('imagePreview'), priority=(i == 0)) for i, a in enumerate(articles))
 cards += ''.join(card(*item) for item in existing)
 main = f'''<main id="main-content"><nav class="container rt-detail-path" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">Blog</span></nav><header class="rt-detail-hero" id="top"><div class="container"><p class="rt-section-kicker">DETAILING ADVICE</p><h1>Useful mobile detailing tips.</h1><p class="rt-detail-lead">Clear answers and real work examples for San Diego drivers choosing a detail.</p></div></header><section class="rt-detail-section"><div class="container rt-blog-grid">{cards}</div></section><section class="rt-detail-section"><div class="container rt-detail-reading"><p>Written from Restore Theory's actual services and photographed jobs. Every vehicle is different, so ask Ace to assess your own car before booking extras.</p><p><a href="/service-areas/">See the neighborhoods I serve</a> · <a href="/request-a-quote/">Request a detail</a></p></div></section></main>'''
 write(Path('blog/index.html'), render('Mobile Detailing Blog & Tips', 'Practical mobile detailing prices, preparation and real job examples from Restore Theory in San Diego.', 'blog/', '/images/results/categories/tesla-equipment-preview.webp', main))

@@ -7,6 +7,7 @@
     "category": "Detailing costs",
     "summary": "Start with the actual package price, then account for vehicle size, condition and requested extras.",
     "image": "/images/results/categories/tesla-equipment-preview.webp",
+    "imagePreview": "/images/results/categories/tesla-equipment-blog-card.webp",
     "imageDimensions": [
       600,
       800
