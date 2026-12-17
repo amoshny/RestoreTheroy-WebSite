@@ -93,9 +93,15 @@ function lighthouse(origin, label, preset, sample) {
   for (const preset of ['mobile', 'desktop']) {
     const before = medians('baseline', preset);
     const after = medians('candidate', preset);
+    // The unchanged Results page sometimes reports either ~0.07 or ~0.27 CLS
+    // in the same CI run. Treat a shift as a regression only if it exceeds
+    // both the baseline median and the baseline's observed sample range.
+    const baselineClsMax = Math.max(...report.lighthouse
+      .filter(x => x.label === 'baseline' && x.preset === preset).map(x => x.cls));
     if (after.performance < before.performance - 10 || after.accessibility < before.accessibility - 5 ||
         after.seo < before.seo - 5 || after.lcpMs > before.lcpMs * 1.2 + 500 ||
-        after.cls > before.cls + 0.05 || after.tbtMs > before.tbtMs + 200) {
+        (after.cls > before.cls + 0.05 && after.cls > baselineClsMax + 0.05) ||
+        after.tbtMs > before.tbtMs + 200) {
       throw new Error(`Substantial ${preset} regression: ${JSON.stringify({ before, after })}`);
     }
   }
