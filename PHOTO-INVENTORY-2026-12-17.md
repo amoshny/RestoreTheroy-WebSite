@@ -1,6 +1,6 @@
 # New work media inventory — December 17, 2026
 
-Source: owner-supplied `Some new photos to be posted.zip` (25 photographs and one MP4). Original files stay in the owner archive. `heif-convert` produced usable local previews for all HEIC files; web variants were encoded with Pillow as WebP without EXIF. This inventory records what is visually apparent, not an unconfirmed service package, neighborhood or treatment.
+Source: owner-supplied `Some new photos to be posted.zip` (25 photographs and one MP4). Original files stay in the owner archive. `heif-convert` produced usable local previews for all HEIC files; web variants were encoded with Pillow as WebP without EXIF. Visual stages below come from file names and capture order; the vehicle, service and neighborhood facts for the three case series were subsequently confirmed by the owner.
 
 | Original file | Visual group | Apparent stage | Use / reason |
 | --- | --- | --- | --- |
@@ -10,27 +10,27 @@ Source: owner-supplied `Some new photos to be posted.zip` (25 photographs and on
 | `IMG_7509.jpg` | Dark front cabin | Unclear | Hold: model and work not confirmed. |
 | `IMG_7677.jpg` | White Tesla exterior | Unclear | Exclude from public use: house number in frame. |
 | `IMG_7746.JPG` | Mercedes-Benz exterior | Unclear | Gallery: evening mobile-detail setting; no area or result claim. |
-| `IMG_7790.HEIC` | Gray cabin, rear floor | Before per sequence | Hold for paired case; model, service and methods need confirmation. |
-| `IMG_7792.HEIC` | Gray cabin, front | Before per sequence | Hold for paired case; compare with `IMG_7823_after.JPEG`. |
-| `IMG_7793.HEIC` | Gray cabin, center console | Before per sequence | Hold for paired case; compare with `IMG_7824_after.JPEG`. |
-| `IMG_7804.JPG` | Worker at gray hatchback | In progress | Hold: person visible; publication permission and privacy review needed. |
-| `IMG_7820_after.JPEG` | Gray cabin, rear seat | After per filename | Hold for paired case; compare with `IMG_7790.HEIC`. |
-| `IMG_7823_after.JPEG` | Gray cabin, front | After per filename | Gallery: one cleaned-cabin view; no vehicle model or treatment claim. |
-| `IMG_7824_after.JPEG` | Gray cabin, console | After per filename | Hold for paired case; similar angle to `IMG_7793.HEIC`. |
-| `IMG_7825.HEIC` | Gray cabin, dashboard | Later image | Hold: overlaps selected front-cabin view. |
-| `IMG_8099.HEIC` | Fabric front seat | Earlier image | Hold for before/after case; vehicle model and service unconfirmed. |
-| `IMG_8101.HEIC` | Fabric rear seats | Earlier image | Hold for before/after case. |
-| `IMG_8106.HEIC` | Fabric seat close-up | Earlier image | Hold: overlaps wider before image. |
-| `IMG_8123.HEIC` | Fabric front cabin | Later image | Hold for case; compare with `IMG_8099.HEIC`. |
-| `IMG_8125.HEIC` | Fabric front seats and dashboard | Later image | Gallery: distinct cabin type; no model or result claim. |
-| `IMG_8182.HEIC` | White-seat Tesla cabin, front | Earlier image, Dec 13 | Hold for possible Tesla Model 3 case pending owner confirmation. |
-| `IMG_8183.HEIC` | White-seat Tesla cabin, rear | Earlier image, Dec 13 | Hold for possible case; compare with `IMG_8190.HEIC`. |
-| `IMG_8186.HEIC` | White-seat Tesla cabin, front detail | Earlier image, Dec 13 | Hold: overlaps other early views. |
-| `IMG_8189.HEIC` | White-seat Tesla cabin, front | Later image, Dec 13 | Hold for possible case; compare with `IMG_8182.HEIC`. |
-| `IMG_8190.HEIC` | White-seat Tesla cabin, rear | Later image, Dec 13 | Hold for possible case; compare with `IMG_8183.HEIC`. |
-| `IMG_8191.HEIC` | White-seat Tesla cabin, front | Later image, Dec 13 | Gallery: distinct white-seat interior; no claim about a specific paid job. |
+| `IMG_7790.HEIC` | Toyota Prius cabin, rear floor | Before per sequence | Owner-confirmed Interior Detail case in Torrey Highlands; case assets are in PR #44. |
+| `IMG_7792.HEIC` | Toyota Prius cabin, front | Before per sequence | Compare with `IMG_7823_after.JPEG`; case assets are in PR #44. |
+| `IMG_7793.HEIC` | Toyota Prius cabin, center console | Before per sequence | Compare with `IMG_7824_after.JPEG`; case assets are in PR #44. |
+| `IMG_7804.JPG` | Worker at Toyota Prius | In progress | Hold: person visible; publication permission and privacy review needed. |
+| `IMG_7820_after.JPEG` | Toyota Prius cabin, rear seat | After per filename | Compare with `IMG_7790.HEIC`; case assets are in PR #44. |
+| `IMG_7823_after.JPEG` | Toyota Prius cabin, front | After per filename | Gallery: one cleaned-cabin view, without an individual treatment claim. |
+| `IMG_7824_after.JPEG` | Toyota Prius cabin, console | After per filename | Similar angle to `IMG_7793.HEIC`; case assets are in PR #44. |
+| `IMG_7825.HEIC` | Toyota Prius cabin, dashboard | Later image | Hold: overlaps selected front-cabin view. |
+| `IMG_8099.HEIC` | Toyota Tundra fabric front seat | Earlier image | Owner-confirmed Full Detail case in Rancho Peñasquitos; case assets are in PR #44. |
+| `IMG_8101.HEIC` | Toyota Tundra fabric rear seats | Earlier image | Case assets are in PR #44. |
+| `IMG_8106.HEIC` | Toyota Tundra fabric seat close-up | Earlier image | Hold: overlaps wider before image. |
+| `IMG_8123.HEIC` | Toyota Tundra fabric front cabin | Later image | Compare with `IMG_8099.HEIC`; case assets are in PR #44. |
+| `IMG_8125.HEIC` | Toyota Tundra fabric front seats and dashboard | Later image | Gallery: distinct cabin view, without an individual result claim. |
+| `IMG_8182.HEIC` | Tesla Model 3 white-seat cabin, front | Earlier image, Dec 13 | Owner-confirmed Full Detail case in Torrey Highlands; case assets are in PR #44. |
+| `IMG_8183.HEIC` | Tesla Model 3 white-seat cabin, rear | Earlier image, Dec 13 | Compare with `IMG_8190.HEIC`; part of owner-confirmed case series. |
+| `IMG_8186.HEIC` | Tesla Model 3 white-seat cabin, front detail | Earlier image, Dec 13 | Hold: overlaps other early views. |
+| `IMG_8189.HEIC` | Tesla Model 3 white-seat cabin, front | Later image, Dec 13 | Compare with `IMG_8182.HEIC`; case assets are in PR #44. |
+| `IMG_8190.HEIC` | Tesla Model 3 white-seat cabin, rear | Later image, Dec 13 | Compare with `IMG_8183.HEIC`; case assets are in PR #44. |
+| `IMG_8191.HEIC` | Tesla Model 3 white-seat cabin, front | Later image, Dec 13 | Gallery: distinct white-seat interior, without an individual result claim. |
 | `-3792555875966788103.MP4` | Video | Unreviewed | Hold: no autoplay or MP4 download on page; require content and privacy review plus optimized poster. |
 
-The apparent before/after grouping uses file names and capture order. It is not a verified account of what was done. Gallery additions do not identify any of these images as the December 13 paid Tesla Model 3 Full Detail until the owner confirms the match. Do not publish the withheld case narratives from this inventory alone.
+The owner confirmed that `IMG_7790`–`7825` show a delivery-use Toyota Prius Interior Detail with carpet shampooing in **Torrey Highlands** (the owner's latest correction supersedes an earlier Scripps Ranch answer). `IMG_8099`–`8125` show a Toyota Tundra Full Detail with fabric-seat extraction and exterior care in **Rancho Peñasquitos**. `IMG_8182`–`8191` show the December 13 paid Tesla Model 3 Full Detail with dog-related dirt and odor treatment in **Torrey Highlands**, before the owner planned to sell it through Carvana. These facts support the separate draft case PR #44. Neither the photos nor the owner confirmation establish that every stain or odor was eliminated or that the vehicle sale completed.
 
 Five selected images yield ten files: five small previews and five click-only large variants. Combined preview size is under 220 KB, but only nearby previews are fetched by the existing carousel; this total is not an initial page load. All selected variants are EXIF-free. The new files add no first-screen image requests.
