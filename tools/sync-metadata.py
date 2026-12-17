@@ -27,6 +27,8 @@ for file in pages:
             crumbs.append({'@type':'ListItem','position':2,'name':'Services','item':'https://restoretheory.net/services/'})
         if path.startswith('results/') and path!='results/':
             crumbs.append({'@type':'ListItem','position':2,'name':'Real results','item':'https://restoretheory.net/results/'})
+        if path.startswith('blog/') and path!='blog/':
+            crumbs.append({'@type':'ListItem','position':2,'name':'Blog','item':'https://restoretheory.net/blog/'})
         if path.startswith('mobile-detailing-'):
             crumbs.append({'@type':'ListItem','position':2,'name':'Service Areas','item':'https://restoretheory.net/service-areas/'})
         crumbs.append({'@type':'ListItem','position':len(crumbs)+1,'name':name,'item':url})

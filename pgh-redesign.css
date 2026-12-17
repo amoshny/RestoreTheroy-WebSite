@@ -216,6 +216,10 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-blog-card small{color:#8dc6a6;letter-spacing:.13em;text-transform:uppercase}
 .rt-pgh-site .rt-blog-card strong{display:block;margin:12px 0;font:600 clamp(23px,2.5vw,34px)/1.2 Manrope,Arial,sans-serif}
 .rt-pgh-site .rt-blog-card span{color:#c4cec9;line-height:1.55}
+.rt-pgh-site .rt-blog-card img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:20px}
+.rt-pgh-site .rt-blog-cover{max-width:680px;margin:0 0 40px}
+.rt-pgh-site .rt-blog-cover img{max-height:560px;object-fit:cover;object-position:center}
+.rt-pgh-site .rt-blog-date{color:#a8b7ac;font-size:14px;margin-top:18px}
 .rt-pgh-site .rt-blog-card:hover,.rt-pgh-site .rt-blog-card:focus-visible{border-color:#9bd9b5}
 @media(max-width:700px){.rt-pgh-site .rt-blog-grid{grid-template-columns:1fr}.rt-pgh-site .rt-about-evidence img{height:240px}}
 
