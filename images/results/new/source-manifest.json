@@ -1,0 +1,266 @@
+[
+  {
+    "optimized": "images/results/new/prius-before.webp",
+    "source": "IMG_7792-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 130304,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-after.webp",
+    "source": "IMG_7823_after.JPEG",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 161934,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-before.webp",
+    "source": "IMG_8099-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      960,
+      720
+    ],
+    "bytes": 97064,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-after.webp",
+    "source": "IMG_8123-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 142152,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-before.webp",
+    "source": "IMG_8182-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 70000,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-after.webp",
+    "source": "IMG_8189-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 67784,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-rear-before.webp",
+    "source": "IMG_7790-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      960,
+      720
+    ],
+    "bytes": 76574,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-rear-after.webp",
+    "source": "IMG_7820_after.JPEG",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 110786,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-rear-before.webp",
+    "source": "IMG_8101-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 129984,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-rear-after.webp",
+    "source": "IMG_8125-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 101798,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-rear-after.webp",
+    "source": "IMG_8190-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 66702,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-front-before.webp",
+    "source": "IMG_8186-converted.jpg",
+    "sourceType": "Owner-provided ZIP: Some new photos to be posted.zip",
+    "dimensions": [
+      900,
+      1200
+    ],
+    "bytes": 98508,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-after-preview.webp",
+    "source": "prius-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 38980,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-before-preview.webp",
+    "source": "prius-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 31622,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-rear-after-preview.webp",
+    "source": "prius-rear-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 27810,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/prius-rear-before-preview.webp",
+    "source": "prius-rear-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      480,
+      360
+    ],
+    "bytes": 17074,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-after-preview.webp",
+    "source": "tesla-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 21146,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-before-preview.webp",
+    "source": "tesla-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 17956,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-front-before-preview.webp",
+    "source": "tesla-front-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 20732,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tesla-rear-after-preview.webp",
+    "source": "tesla-rear-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 21716,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-after-preview.webp",
+    "source": "tundra-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 35604,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-before-preview.webp",
+    "source": "tundra-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      480,
+      360
+    ],
+    "bytes": 16612,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-rear-after-preview.webp",
+    "source": "tundra-rear-after.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 27054,
+    "exif": "removed"
+  },
+  {
+    "optimized": "images/results/new/tundra-rear-before-preview.webp",
+    "source": "tundra-rear-before.webp",
+    "sourceType": "Optimized derivative of owner-provided photo",
+    "dimensions": [
+      450,
+      600
+    ],
+    "bytes": 26878,
+    "exif": "removed"
+  }
+]
