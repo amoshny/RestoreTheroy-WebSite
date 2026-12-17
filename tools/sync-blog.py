@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -61,6 +62,7 @@ def card(title, category, summary, image, alt, url, dimensions, preview=None):
 
 
 for article in articles:
+    publication_date = date.fromisoformat(article['publicationDate'])
     slug = article['slug']
     url = 'https://restoretheory.net/blog/' + slug + '/'
     title = article['title']
@@ -73,7 +75,7 @@ for article in articles:
          'url': url, 'image': 'https://restoretheory.net' + article['image'],
          'author': {'@type': 'Person', 'name': 'Ace'},
          'publisher': {'@type': 'Organization', 'name': 'Restore Theory', 'url': 'https://restoretheory.net/'},
-         'dateCreated': '2026-12-17'}]}
+         'datePublished': publication_date.isoformat()}]}
     sections = ''.join('<section><h2>' + escape(section['heading']) + '</h2>'
                        + ''.join('<p>' + escape(paragraph) + '</p>' for paragraph in section['paragraphs'])
                        + '</section>' for section in article['sections'])
@@ -84,7 +86,7 @@ for article in articles:
     cover_source = sources(article['image'], article.get('imagePreview'), article['imageDimensions'][0], '(max-width: 700px) 90vw, 680px')
     main = f'''<main id="main-content">
       <nav class="container rt-detail-path" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span aria-current="page">{escape(title)}</span></nav>
-      <header class="rt-detail-hero" id="top"><div class="container"><p class="rt-section-kicker">{escape(article['category']).upper()} · BY ACE</p><h1>{escape(title)}</h1><p class="rt-detail-lead">{escape(article['summary'])}</p><p class="rt-blog-date">Written December 17, 2026 · Ace, Restore Theory</p></div></header>
+      <header class="rt-detail-hero" id="top"><div class="container"><p class="rt-section-kicker">{escape(article['category']).upper()} · BY ACE</p><h1>{escape(title)}</h1><p class="rt-detail-lead">{escape(article['summary'])}</p><p class="rt-blog-date">Published <time datetime="{publication_date.isoformat()}">{publication_date.strftime('%B %-d, %Y')}</time> · Ace, Restore Theory</p></div></header>
       <article class="rt-detail-section"><div class="container rt-detail-reading"><figure class="rt-detail-photo rt-blog-cover"><img {cover_source} alt="{escape(article['imageAlt'], quote=True)}" width="{article['imageDimensions'][0]}" height="{article['imageDimensions'][1]}" decoding="async" fetchpriority="high"><figcaption>Real Restore Theory work</figcaption></figure>{sections}<h2>Explore your options</h2><ul>{links}</ul><p>Send photos of your own vehicle for an assessment. Pricing and results depend on its size, materials and condition.</p></div></article>
       <nav class="rt-detail-section" aria-label="Related detailing advice"><div class="container"><h2>Related articles</h2><div class="rt-detail-link-list">{related}</div><p><a href="/blog/">All detailing tips →</a></p></div></nav>
     </main>'''
