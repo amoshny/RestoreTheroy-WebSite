@@ -13,8 +13,8 @@ const out = path.resolve('seo-preview-artifacts');
 fs.mkdirSync(out, { recursive: true });
 const report = { kind, date: new Date().toISOString(), pages: [], lighthouse: [] };
 
-function lighthouse(origin, label, preset) {
-  const file = path.join(out, `${kind}-${label}-${preset}.json`);
+function lighthouse(origin, label, preset, sample) {
+  const file = path.join(out, `${kind}-${label}-${preset}-${sample}.json`);
   const args = [origin + comparison, '--quiet', '--output=json', `--output-path=${file}`,
     '--only-categories=performance,accessibility,seo',
     '--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage'];
@@ -25,7 +25,7 @@ function lighthouse(origin, label, preset) {
   });
   const lhr = JSON.parse(fs.readFileSync(file, 'utf8'));
   const metric = id => lhr.audits[id]?.numericValue ?? null;
-  return { label, preset, path: comparison,
+  return { label, preset, sample, path: comparison,
     performance: lhr.categories.performance.score * 100,
     accessibility: lhr.categories.accessibility.score * 100,
     seo: lhr.categories.seo.score * 100,
@@ -66,19 +66,31 @@ function lighthouse(origin, label, preset) {
         if (kind === 'cases' && (await page.locator('main figure.rt-detail-photo').count()) < 2) {
           throw new Error(`Missing before/after figures: ${route}`);
         }
+        for (const image of await page.locator('main img').all()) {
+          await image.scrollIntoViewIfNeeded();
+          await image.evaluate(async i => { await i.decode(); });
+        }
         await page.screenshot({ path: path.join(out, `${route.split('/').filter(Boolean).pop()}-${width}.png`), fullPage: true });
         await context.close();
       }
     }
   } finally { await browser.close(); }
   for (const preset of ['mobile', 'desktop']) {
-    report.lighthouse.push(lighthouse('http://127.0.0.1:8001', 'baseline', preset));
-    report.lighthouse.push(lighthouse('http://127.0.0.1:8000', 'candidate', preset));
+    for (let sample = 1; sample <= 3; sample++) {
+      report.lighthouse.push(lighthouse('http://127.0.0.1:8001', 'baseline', preset, sample));
+      report.lighthouse.push(lighthouse('http://127.0.0.1:8000', 'candidate', preset, sample));
+    }
   }
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(report, null, 2));
+  const median = values => [...values].sort((a, b) => a - b)[1];
+  const medians = (label, preset) => {
+    const rows = report.lighthouse.filter(x => x.label === label && x.preset === preset);
+    return Object.fromEntries(['performance', 'accessibility', 'seo', 'lcpMs', 'cls', 'tbtMs', 'requestCount', 'transferredBytes']
+      .map(key => [key, median(rows.map(x => x[key]))]));
+  };
   for (const preset of ['mobile', 'desktop']) {
-    const before = report.lighthouse.find(x => x.label === 'baseline' && x.preset === preset);
-    const after = report.lighthouse.find(x => x.label === 'candidate' && x.preset === preset);
+    const before = medians('baseline', preset);
+    const after = medians('candidate', preset);
     if (after.performance < before.performance - 10 || after.accessibility < before.accessibility - 5 ||
         after.seo < before.seo - 5 || after.lcpMs > before.lcpMs * 1.2 + 500 ||
         after.cls > before.cls + 0.05 || after.tbtMs > before.tbtMs + 200) {

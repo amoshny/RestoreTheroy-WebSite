@@ -145,6 +145,12 @@
     .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 6 / 5;}
 }
 
+@media (min-width: 701px) and (max-width: 950px) {
+    .rt-detail-intro-case {grid-template-columns: 1fr;}
+    .rt-detail-intro-case > div:first-child {max-width: 680px;}
+    .rt-detail-intro-case .rt-detail-compare {max-width: 680px;}
+}
+
 .rt-local-guides a {color: #b4e9bc; text-underline-offset: 4px;}
 .rt-package-extras .rt-service-addons {display: block; margin-top: 0; padding-top: 14px; border-top: 0;}
 .rt-package-extras .rt-service-addons dl {margin: 0; padding: 0;}
