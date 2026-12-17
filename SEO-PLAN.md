@@ -1,6 +1,6 @@
 # Restore Theory — focused SEO and local visibility plan
 
-Prepared November 18, 2026. This release contains the follow-up SEO/content updates. The separate email activation release is already live.
+Prepared November 18, 2026. This is a historical release record, including prices, route counts, and access limitations from that date. For the current inventory and priorities, see [SEO-FIRST-PASS-2026-12-17.md](SEO-FIRST-PASS-2026-12-17.md). This release contains the follow-up SEO/content updates. The separate email activation release is already live.
 
 ## Completed local implementation
 
