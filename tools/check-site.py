@@ -23,7 +23,10 @@ class Document(HTMLParser):
         if tag=='link' and a.get('rel')=='canonical':self.canonical.append(a['href'])
         if tag=='link' and a.get('rel') in ('stylesheet','icon') and a.get('href'):self.assets.append(a['href'])
         if tag in ('script','img') and a.get('src'):self.assets.append(a['src'])
-        if tag=='img' and 'alt' not in a:raise AssertionError('Image without alt')
+        if tag=='img':
+            if 'alt' not in a:raise AssertionError('Image without alt')
+            if a.get('src') and not (a.get('width') and a.get('height')):
+                raise AssertionError('Image without intrinsic dimensions: '+a['src'])
         if tag=='img' and a.get('srcset'):
             self.assets.extend(item.strip().split(' ')[0] for item in a['srcset'].split(','))
         if tag=='meta' and a.get('name')=='description':self.description.append(a.get('content',''))
@@ -84,6 +87,9 @@ while pending:
         if target in pages and target not in seen:pending.append(target)
 assert seen==set(pages),('Orphan routes',[str(x.relative_to(root)) for x in set(pages)-seen])
 sitemap=ET.parse(root/'sitemap.xml').getroot()
-urls={item.text for item in sitemap.findall('{*}url/{*}loc')}
+locations=[item.text for item in sitemap.findall('{*}url/{*}loc')]
+assert len(locations)==len(set(locations)),'Duplicate sitemap URLs'
+urls=set(locations)
 assert urls=={doc.canonical[0] for doc in pages.values()},'Sitemap routes differ from indexable pages'
+assert 'Sitemap: https://restoretheory.net/sitemap.xml' in (root/'robots.txt').read_text(), 'robots.txt must advertise the canonical sitemap'
 print(f'{len(pages)} routes: metadata, JSON-LD, assets, local links, crawlable reachability and sitemap verified.')
