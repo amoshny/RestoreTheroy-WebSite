@@ -1,0 +1,47 @@
+name: SEO visual and performance preview
+on:
+  pull_request:
+    branches: [main, 'codex/**']
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.head_ref == 'codex/seo-real-cases-dec17' || github.head_ref == 'codex/seo-blog-dec17'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci --ignore-scripts
+          npm install --no-save --package-lock=false lighthouse@12
+          npx playwright install --with-deps chromium
+      - name: Compare PR preview with its base
+        env:
+          SEO_PREVIEW_KIND: ${{ github.head_ref == 'codex/seo-real-cases-dec17' && 'cases' || 'blog' }}
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/rt-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          (cd baseline && python3 -m http.server 8001 --bind 127.0.0.1 >/tmp/rt-baseline.log 2>&1) &
+          BASELINE_PID=$!
+          trap 'kill "$PREVIEW_PID" "$BASELINE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null && curl -fsS http://127.0.0.1:8001/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/seo-preview.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-preview-${{ github.event.pull_request.number }}
+          path: seo-preview-artifacts/
+          if-no-files-found: warn
