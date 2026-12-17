@@ -84,6 +84,7 @@
     max-width: 750px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: clamp(8px, 2.2vw, 20px);
 }
 
@@ -143,6 +144,12 @@
 @media (max-width: 700px) {
     .rt-detail-page .rt-hero-actions > a {font-size: 13px; gap: 6px; padding: 9px 11px;}
     .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 6 / 5;}
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+    .rt-detail-intro-case {grid-template-columns: 1fr;}
+    .rt-detail-intro-case > div:first-child {max-width: 680px;}
+    .rt-detail-intro-case .rt-detail-compare {max-width: 680px;}
 }
 
 .rt-local-guides a {color: #b4e9bc; text-underline-offset: 4px;}
