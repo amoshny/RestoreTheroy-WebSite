@@ -110,5 +110,146 @@
     "servicePath": "interior-detailing",
     "serviceName": "Interior Detail",
     "note": "The images do not establish odor removal, disinfection or a specific treatment process. Send photos of your own cabin to discuss what it needs."
+  },
+  {
+    "slug": "toyota-prius-delivery-interior",
+    "title": "Toyota Prius delivery car interior cleanup in Torrey Highlands",
+    "summary": "An Interior Detail for a Toyota Prius used for delivery work in Torrey Highlands. Dirty seats, floors and carpet needed extensive attention.",
+    "before": "The front cabin and floors had heavy dirt from delivery use.",
+    "after": "The later photo shows a cleaner front cabin and footwell. Camera position and lighting differ.",
+    "work": "Ace cleaned the interior, seats and floors and shampooed the carpet. This was an interior job; no exterior care is claimed.",
+    "focus": "Compare the front seats, footwell and carpet. Embedded dirt and old marks can need a separate assessment.",
+    "decision": "Interior Detail starts at $179 for a standard sedan. Extensive carpet shampooing or extraction may cost extra.",
+    "service": "interior-only",
+    "servicePath": "interior-detailing",
+    "serviceName": "Interior Detail",
+    "beforeImage": "/images/results/new/prius-before.webp",
+    "afterImage": "/images/results/new/prius-after.webp",
+    "beforeDimensions": [
+      900,
+      1200
+    ],
+    "afterDimensions": [
+      900,
+      1200
+    ],
+    "areaName": "Torrey Highlands",
+    "areaPath": "mobile-detailing-torrey-highlands",
+    "extraPairs": [
+      {
+        "heading": "Rear seating and floor",
+        "description": "The rear area was photographed before and after the same Interior Detail. The later photo shows less visible debris; camera position and lighting vary.",
+        "beforeImage": "/images/results/new/prius-rear-before.webp",
+        "afterImage": "/images/results/new/prius-rear-after.webp",
+        "beforeDimensions": [
+          960,
+          720
+        ],
+        "afterDimensions": [
+          900,
+          1200
+        ],
+        "beforeAlt": "Toyota Prius rear seat and footwell before interior detailing",
+        "afterAlt": "Toyota Prius rear seat and footwell after interior detailing",
+        "beforePreview": "/images/results/new/prius-rear-before-preview.webp",
+        "afterPreview": "/images/results/new/prius-rear-after-preview.webp"
+      }
+    ],
+    "beforePreview": "/images/results/new/prius-before-preview.webp",
+    "afterPreview": "/images/results/new/prius-after-preview.webp"
+  },
+  {
+    "slug": "toyota-tundra-work-truck-full-detail",
+    "title": "Toyota Tundra work truck Full Detail in Rancho Peñasquitos",
+    "summary": "A recently purchased Toyota Tundra was detailed for work use in Rancho Peñasquitos, including seat extraction and exterior care.",
+    "before": "The fabric seat had visible marks before cleaning. The owner reported food, drink and water in the cabin.",
+    "after": "The later view shows the front seating and cabin after cleaning. The two images use different angles.",
+    "work": "Ace performed a Full Detail with exterior cleaning and extraction of the fabric seats. The exact cause of each visible mark cannot be determined from the photographs.",
+    "focus": "Compare the fabric seating and surrounding cabin. The images are different views, not a precise stain-by-stain comparison.",
+    "decision": "Full Detail starts at $239 for a standard sedan. Heavy fabric extraction is condition-dependent and may require an additional quote.",
+    "service": "essential",
+    "servicePath": "essential-detail",
+    "serviceName": "Full Detail",
+    "beforeImage": "/images/results/new/tundra-before.webp",
+    "afterImage": "/images/results/new/tundra-after.webp",
+    "beforeDimensions": [
+      960,
+      720
+    ],
+    "afterDimensions": [
+      900,
+      1200
+    ],
+    "areaName": "Rancho Peñasquitos",
+    "areaPath": "mobile-detailing-rancho-penasquitos",
+    "extraPairs": [
+      {
+        "heading": "Rear seating",
+        "description": "Another pair from the same Tundra job shows the rear seating from different positions. The photographs document the cleaned cabin; they do not guarantee removal of every old mark.",
+        "beforeImage": "/images/results/new/tundra-rear-before.webp",
+        "afterImage": "/images/results/new/tundra-rear-after.webp",
+        "beforeDimensions": [
+          900,
+          1200
+        ],
+        "afterDimensions": [
+          900,
+          1200
+        ],
+        "beforeAlt": "Toyota Tundra rear fabric seats before the Full Detail",
+        "afterAlt": "Toyota Tundra rear fabric seats after the Full Detail",
+        "beforePreview": "/images/results/new/tundra-rear-before-preview.webp",
+        "afterPreview": "/images/results/new/tundra-rear-after-preview.webp"
+      }
+    ],
+    "beforePreview": "/images/results/new/tundra-before-preview.webp",
+    "afterPreview": "/images/results/new/tundra-after-preview.webp"
+  },
+  {
+    "slug": "tesla-model-3-sale-prep-torrey-highlands",
+    "title": "Tesla Model 3 Full Detail before sale in Torrey Highlands",
+    "summary": "A Tesla Model 3 received a Full Detail in Torrey Highlands before a planned sale. The owner reported dog-related mess, heavy dirt and an odor concern.",
+    "before": "The white rear seating and floor area were photographed before cleaning.",
+    "after": "The later photograph shows the same rear cabin after the detail, from a similar angle. It does not prove complete odor removal.",
+    "work": "Ace performed the Full Detail and an odor treatment. The customer was preparing the car for a planned sale through Carvana; no completed sale is claimed.",
+    "focus": "Compare the white rear seating, floor and doorway. The second pair below shows the front cabin separately; the photographs document visible work, not a guaranteed outcome for another car.",
+    "decision": "Full Detail starts at $239 for a standard sedan. Heavy pet hair, deep cleaning and odor treatment are assessed and quoted separately when needed.",
+    "service": "essential",
+    "servicePath": "essential-detail",
+    "serviceName": "Full Detail",
+    "beforeImage": "/images/results/new/tesla-before.webp",
+    "afterImage": "/images/results/new/tesla-rear-after.webp",
+    "beforeDimensions": [
+      900,
+      1200
+    ],
+    "afterDimensions": [
+      900,
+      1200
+    ],
+    "areaName": "Torrey Highlands",
+    "areaPath": "mobile-detailing-torrey-highlands",
+    "extraPairs": [
+      {
+        "heading": "Front seating and footwell",
+        "description": "A second pair from the same Tesla job shows the front seating and footwell before and after. Lighting and camera position differ.",
+        "beforeImage": "/images/results/new/tesla-front-before.webp",
+        "afterImage": "/images/results/new/tesla-after.webp",
+        "beforeDimensions": [
+          900,
+          1200
+        ],
+        "afterDimensions": [
+          900,
+          1200
+        ],
+        "beforeAlt": "Tesla Model 3 white front seating before the detail",
+        "afterAlt": "Tesla Model 3 white front seating after the detail",
+        "beforePreview": "/images/results/new/tesla-front-before-preview.webp",
+        "afterPreview": "/images/results/new/tesla-after-preview.webp"
+      }
+    ],
+    "beforePreview": "/images/results/new/tesla-before-preview.webp",
+    "afterPreview": "/images/results/new/tesla-rear-after-preview.webp"
   }
 ]
