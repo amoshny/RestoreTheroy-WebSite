@@ -22,10 +22,27 @@ class ImportGateTests(unittest.TestCase):
         self.assertEqual(parser.sections[1], ("p", "A helpful paragraph."))
         self.assertEqual(parser.links, [("details", "/interior-detailing/")])
 
+    def test_documented_release_with_media_and_faq(self):
+        raw = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}</script>'
+               '<h1>Sample Article Title</h1><img src="https://cdn.example.test/hero.jpg" alt="Hero"/>'
+               '<article><h2 id="care">Practical advice</h2><figure class="illustration"><picture>'
+               '<source srcset="https://cdn.example.test/large.jpg"><img src="https://cdn.example.test/image.jpg" loading="lazy"></picture>'
+               '<figcaption>Not a verified Restore Theory photograph.</figcaption></figure>'
+               '<ul><li><p>First <strong>step</strong>.</p><ul><li>Nested list item.</li></ul></li>'
+               '<li>Second step.</li></ul><details><summary>FAQ question</summary><p>FAQ answer.</p></details></article>')
+        parser = self.parser(raw)
+        self.assertIn(("li", "First step. Nested list item."), parser.sections)
+        self.assertIn(("h3", "FAQ question"), parser.sections)
+        self.assertIn(("p", "FAQ answer."), parser.sections)
+        self.assertNotIn("cdn.example.test", str(parser.sections))
+        self.assertNotIn("photograph", str(parser.sections))
+        self.assertEqual(parser.links, [])
+
     def test_active_html_rejected(self):
         for raw in ('<script>alert(1)</script>', '<p onclick="evil()">X</p>',
                     '<iframe src="https://example.com"></iframe>', '<img src="x" onerror="evil()">',
-                    '<script type="application/ld+json">invalid</script>', '<!-- hidden -->'):
+                    '<script type="application/ld+json">invalid</script>', '<!-- hidden -->',
+                    '<figure><svg onload="evil()"></svg></figure>', '<picture><img src="x" onerror="evil()"></picture>'):
             with self.subTest(raw=raw), self.assertRaises(blg.GateError):
                 self.parser(raw)
 
