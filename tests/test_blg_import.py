@@ -38,6 +38,39 @@ class ImportGateTests(unittest.TestCase):
         self.assertNotIn("photograph", str(parser.sections))
         self.assertEqual(parser.links, [])
 
+    def test_blended_toc_table_cta_and_vendor_footer(self):
+        raw = ('<h1>Owner guide</h1><h2>Table of Contents</h2><ul><li><a href="#care">Care</a></li></ul>'
+               '<h2 id="care">Care</h2><p>Controls &gt; Service, and a short “detail” quotation.</p>'
+               '<ol type="1"><li>First item</li></ol><table><thead><tr><th>Add-on</th><th>Price</th></tr></thead><tbody><tr><td>Pet hair</td>'
+               '<td>from $30</td></tr></tbody></table><div class="cta"><a href="/request-a-quote/?service=essential">Request a detail</a></div>'
+               '<p><a href="https://www.babylovegrowth.ai">Made with BabyLoveGrowth’s tools</a></p>')
+        parser = self.parser(raw)
+        self.assertIn(("p", "Pet hair: from $30"), parser.sections)
+        self.assertIn(("p", "Controls > Service, and a short “detail” quotation."), parser.sections)
+        self.assertIn(("p", "Request a detail"), parser.sections)
+        self.assertIn("care", parser.heading_ids)
+        self.assertIsNone(blg.link("Care", "#care", anchors=parser.heading_ids))
+        self.assertIsNone(blg.link("Made with BabyLoveGrowth’s tools", "https://www.babylovegrowth.ai"))
+        with self.assertRaises(blg.GateError):
+            blg.link("Care", "#missing", anchors=parser.heading_ids)
+        with self.assertRaises(blg.GateError):
+            blg.link("Partner", "https://unverified.example/")
+
+    def test_price_contexts_and_generic_price_overlap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for route, price in (("interior-detailing", "$179"), ("essential-detail", "$239")):
+                (root/route).mkdir()
+                (root/route/"index.html").write_text(price)
+            (root/"addons.json").write_text(json.dumps([{"name":"Excessive Pet Hair Removal","price":"$30+"}]))
+            blg.verify_prices("Interior Details start at $179. Full Details start at $239. Pet hair: from $30.", root)
+            for text in ("Unrelated package $30", "Interior Detail $199", "Full Detail is $239–300", "USD 500", "Interior Detail $179.9", "Interior Detail $1,79"):
+                with self.subTest(text=text), self.assertRaises(blg.GateError):
+                    blg.verify_prices(text,root)
+        self.assertTrue(blg.duplicate("Mobile Detailing Prices in San Diego", "unrelated new wording",
+                                     [("How much does mobile car detailing cost in San Diego?", "old text")]))
+        self.assertFalse(blg.generic_local_pricing("Tesla detailer cost in San Diego"))
+
     def test_active_html_rejected(self):
         for raw in ('<script>alert(1)</script>', '<p onclick="evil()">X</p>',
                     '<iframe src="https://example.com"></iframe>', '<img src="x" onerror="evil()">',
