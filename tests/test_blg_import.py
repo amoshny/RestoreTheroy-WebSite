@@ -1,0 +1,70 @@
+"""Offline tests: no BLG credentials or network calls."""
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("blg", Path(__file__).resolve().parents[1]/"tools/import-blg.py")
+blg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(blg)
+
+class ImportGateTests(unittest.TestCase):
+    def parser(self, raw):
+        parser = blg.ArticleParser()
+        parser.feed(raw)
+        parser.close()
+        self.assertFalse(parser.stack)
+        return parser
+
+    def test_plain_article_and_structured_data(self):
+        parser = self.parser('<script type="application/ld+json">{"@context":"https://schema.org"}</script><h1>Title</h1><p>A <strong>helpful</strong> paragraph.</p><h2>Advice</h2><p>Read <a href="/interior-detailing/">details</a>.</p>')
+        self.assertEqual(parser.sections[1], ("p", "A helpful paragraph."))
+        self.assertEqual(parser.links, [("details", "/interior-detailing/")])
+
+    def test_active_html_rejected(self):
+        for raw in ('<script>alert(1)</script>', '<p onclick="evil()">X</p>',
+                    '<iframe src="https://example.com"></iframe>', '<img src="x" onerror="evil()">',
+                    '<script type="application/ld+json">invalid</script>', '<!-- hidden -->'):
+            with self.subTest(raw=raw), self.assertRaises(blg.GateError):
+                self.parser(raw)
+
+    def test_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"foo").mkdir()
+            (root/"foo/index.html").write_text("test")
+            self.assertEqual(blg.link("Foo", "https://restoretheory.net/foo/", root), ["Foo", "/foo/"])
+            self.assertEqual(blg.link("Tesla", "https://www.tesla.com/support", root, False)[1], "https://www.tesla.com/support")
+            for url in ("javascript:alert(1)", "//evil.example", "https://evil.example/",
+                        "https://www.tesla.com@evil.example/", "/missing/", "/../foo/",
+                        "https://www.tesla.com/support?track=1", "https://www.tesla.com:123/support"):
+                with self.subTest(url=url), self.assertRaises((blg.GateError, ValueError)):
+                    blg.link("X", url, root, False)
+
+    def test_duplicate(self):
+        self.assertTrue(blg.duplicate("Tesla sale preparation", "new text", [("Tesla sale preparation", "old text")]))
+        self.assertTrue(blg.duplicate("Different headline", "this exact block of content is not novel", [("Other", "this exact block of content is not novel")]))
+        self.assertFalse(blg.duplicate("Interior advice", "new text", [("Paint care", "old text")]))
+
+    def test_conversion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for route in ("interior-detailing", "essential-detail", "request-a-quote"):
+                (root/route).mkdir()
+                (root/route/"index.html").write_text("<h1>Different route title</h1>")
+            paragraph = "Careful maintenance helps drivers discuss surface condition and material needs. " * 20
+            article = {"id": 99, "languageCode": "en", "orgWebsite": "https://restoretheory.net",
+                       "slug": "test-maintenance-care", "title": "Useful vehicle maintenance care",
+                       "meta_description": "An informative article about practical vehicle maintenance and common care needs.",
+                       "excerpt": "Learn some useful vehicle maintenance tips.",
+                       "content_html": "<h1>Useful vehicle maintenance care</h1><h2>Routine care</h2><p>"+paragraph+"</p><h2>Choose a scope</h2><p>"+paragraph+"</p>"}
+            result = blg.convert(article, root, False)
+            self.assertEqual(result["blgArticleId"], 99)
+            self.assertEqual(len(result["links"]), 3)
+            article["content_html"] += "<p>Costs $999.</p>"
+            with self.assertRaises(blg.GateError):
+                blg.convert(article, root, False)
+
+if __name__ == "__main__":
+    unittest.main()
