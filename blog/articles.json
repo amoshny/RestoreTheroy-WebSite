@@ -1,5 +1,100 @@
 [
   {
+    "slug": "tesla-detailer",
+    "blgArticleId": 1491403,
+    "publicationDate": "2026-12-20",
+    "title": "Tesla Detailer in San Diego: What to Look for and What It Costs",
+    "description": "What to ask a mobile Tesla detailer in San Diego, from safe seat and touchscreen cleaning to hand washing, charging-port care and starting prices.",
+    "category": "Tesla care",
+    "summary": "A practical Tesla owner guide to careful cabin and exterior cleaning, what to ask before booking, and how a mobile detailing quote works.",
+    "image": "/images/results/new/tesla-rear-after.webp",
+    "imageDimensions": [
+      900,
+      1200
+    ],
+    "imageAlt": "White rear seating of a Tesla Model 3 after a real Restore Theory Full Detail in Torrey Highlands",
+    "sections": [
+      {
+        "heading": "Why a Tesla needs a different cleaning approach",
+        "paragraphs": [
+          "Looking for mobile Tesla detailing in San Diego? Restore Theory is owner-operated: Ace brings his own water, power and equipment to your home or permitted workplace, and confirms the scope and price before work begins.",
+          "A Tesla can have a large touchscreen, a glass roof, cameras around the body and seat materials that need particular care. That changes what you can safely spray, wipe and scrub. Check the cleaning instructions for your own model and upholstery rather than assuming every Tesla is identical.",
+          "Tesla's Model Y and Model 3 owner manuals recommend washing by hand with gentle car shampoo and cool or moderately warm water. Avoid harsh cleaners, abrasive cloths and brush-based automatic washes. Both manuals warn that inappropriate cleaning can damage vehicle surfaces and those cleaning-related damages may not be covered by warranty.",
+          "Before an exterior wash, stop charging and disconnect the charging cable. The manuals describe Car Wash Mode in the Service menu: it closes windows, secures the charging port and disables automatic wipers and certain other features. The car needs to be parked and not charging to activate it. Tesla also warns against directing pressurized spray toward the charging port, sensors, seals and other sensitive components; keep the nozzle moving and follow its minimum distance guidance."
+        ]
+      },
+      {
+        "heading": "What a good Tesla detail includes",
+        "paragraphs": [
+          "There’s no official definition of a detail, so two businesses can sell very different things under the same word. For a Tesla, the work falls into a few jobs.",
+          "A routine interior detail covers vacuuming the seats, carpets, mats, door pockets and spaces around the center console, plus surface cleaning of the dash, door panels and trim. Tesla's manuals recommend gentle cleaning of seats, with the appropriate method depending on the material and color. For a touchscreen, use a soft cloth intended for displays and avoid household glass cleaner, wet wipes or alcohol-based gels. Ask any detailer which products they’ll put on your seats and screen; the model-specific manual is the best reference.",
+          "Our exterior work includes a foam hand wash, wheel and tire cleaning and basic spray wax as part of a Full Detail. A careful wash allows the detailer to work around cameras, port openings and other sensitive areas without brushing them aggressively. Tesla recommends not washing in direct sunlight."
+        ]
+      },
+      {
+        "heading": "What Tesla detailing costs and what results to expect",
+        "paragraphs": [
+          "Interior Detail starts at $179 and Full Detail at $239 for a standard sedan. Full Detail combines the interior refresh with the exterior wash, wheel care and basic spray wax. Those are starting prices; vehicle size, condition and requested extras affect the quote. Excessive pet hair, set-in stains, persistent odors and extraction work can require additional treatment. We confirm the scope, final price and expected duration before the appointment.",
+          "What you can realistically expect depends on the starting point. Dust, crumbs, fingerprints and light dirt are routine cleaning targets. Old stains, strong odors and heavy pet hair may improve with the appropriate treatment, but the outcome depends on the cause, material and how long the problem has been there. We cannot promise every mark or odor will disappear. See the linked real Torrey Highlands Model 3 detail for an example of a Full Detail with odor treatment before the owner's planned sale; no sale outcome is claimed."
+        ]
+      },
+      {
+        "heading": "Why mobile suits a Tesla owner",
+        "paragraphs": [
+          "We come to your home, apartment complex or permitted workplace. Ace brings his own water and a power generator, so you don’t have to run a hose or find an outlet, which can be a real issue in apartment garages and office lots.",
+          "Before you book, check that the parking spot is level with room to open all the doors, and that your apartment complex or workplace allows detailing. Consider whether the car can be moved into shade, remove your personal items and arrange to finish charging before the exterior cleaning begins. There is no need to provide a hose or electrical outlet for our equipment."
+        ]
+      },
+      {
+        "heading": "Questions to ask any Tesla detailer",
+        "paragraphs": [
+          "Whoever you hire, ask how they wash the car, what products they will use on the seats and screen, and how they will protect the charging port and cameras. Ask whether they will use a pressure washer and how they will follow Tesla's published precautions. Ask how long the job will take and what it will cost before they arrive.",
+          "A fixed number with no scope behind it can change on the day, and a scope with no number leaves you guessing. Ask what is included in the agreed service, what is charged separately and how the final price will be confirmed."
+        ]
+      },
+      {
+        "heading": "Book a Tesla detail in San Diego",
+        "paragraphs": [
+          "If your Tesla needs a cabin refresh or a hand wash, we can do it where it’s parked at a suitable location. Send the car’s model, condition and preferred service area in the quote request form. Include photos of the cabin or exterior if you can. We serve selected San Diego neighborhoods, so give us your location when you ask and we’ll confirm whether it’s in our area."
+        ]
+      }
+    ],
+    "links": [
+      [
+        "Tesla Model 3 Owner’s Manual: cleaning and precautions",
+        "https://www.tesla.com/ownersmanual/model3/en_us/GUID-65384C1F-86F2-44E8-A8BC-8A12E7E00A40.html"
+      ],
+      [
+        "Tesla Model Y Owner’s Manual: cleaning and precautions",
+        "https://www.tesla.com/ownersmanual/modely/en_us/GUID-65384C1F-86F2-44E8-A8BC-8A12E7E00A40.html"
+      ],
+      [
+        "Real Tesla Model 3 Full Detail in Torrey Highlands",
+        "/results/tesla-model-3-sale-prep-torrey-highlands/"
+      ],
+      [
+        "Interior Detail scope and starting price",
+        "/interior-detailing/"
+      ],
+      [
+        "Full Detail scope and starting price",
+        "/essential-detail/"
+      ],
+      [
+        "Preparing for a mobile detail",
+        "/guides/prepare-for-mobile-detailing/"
+      ],
+      [
+        "Mobile detailing service areas",
+        "/service-areas/"
+      ],
+      [
+        "Request a detail",
+        "/request-a-quote/"
+      ]
+    ]
+  },
+  {
     "slug": "mobile-detailing-cost-san-diego",
     "publicationDate": "2026-12-17",
     "title": "How much does mobile car detailing cost in San Diego?",
