@@ -59,24 +59,48 @@ def clean(text):
 
 class ArticleParser(HTMLParser):
     FLOW = {"article", "section", "div", "h1", "h2", "h3", "h4", "p", "ul", "ol", "li",
-            "strong", "em", "b", "i", "a", "br", "blockquote"}
-    BLOCK = {"h1", "h2", "h3", "h4", "p", "li", "blockquote"}
+            "strong", "em", "b", "i", "a", "br", "blockquote", "figure", "figcaption",
+            "img", "picture", "source", "details", "summary"}
+    BLOCK = {"h1", "h2", "h3", "h4", "p", "li", "blockquote", "summary"}
+    VOID = {"br", "img", "source"}
+    MEDIA = {"figure", "picture", "figcaption"}
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.sections, self.links = [], [], []
         self.kind, self.buffer, self.anchor, self.schema = None, [], None, None
+    def in_media(self):
+        return any(tag in self.MEDIA for tag in self.stack)
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "script":
-            require(not self.stack and attrs == {"type": "application/ld+json"}, "executable or nested script")
+            require(not self.kind and not self.in_media() and self.schema is None
+                    and attrs == {"type": "application/ld+json"}, "executable or nested script")
             self.schema = ""
             self.stack.append(tag)
             return
-        require(tag in self.FLOW, "unsupported or active HTML element: " + tag)
+        require(tag in self.FLOW, "unsupported or active HTML element")
         require(self.schema is None, "script content")
+        require(not any(k.lower().startswith("on") or k.lower() in {"srcdoc", "formaction"} for k in attrs), "active HTML attribute")
+        if tag in {"img", "source"}:
+            # Never fetch, persist, or render source images or their attributes.
+            # Reject executable attributes; discard all passive URL/style/srcset data.
+            if tag == "source":
+                require(self.in_media(), "unexpected source element")
+            return
+        if tag in self.MEDIA:
+            # Captions and media links are not copied into the article; the site has its own vetted photo.
+            require(not self.kind or self.in_media(), "media nested in prose requires review")
+            self.stack.append(tag)
+            return
+        if self.in_media():
+            # Drop passive figure descendants and their attributes; no external fetch.
+            require(tag not in {"details", "summary"}, "unsupported figure markup")
+            if tag not in self.VOID:
+                self.stack.append(tag)
+            return
         if tag == "a":
-            require(set(attrs) <= {"href", "rel", "target", "title"} and attrs.get("href"), "unsafe link attributes")
-            require(self.anchor is None, "nested link")
+            require(set(attrs) <= {"href", "rel", "target", "title", "class", "id"} and attrs.get("href"), "unsafe link attributes")
+            require(self.anchor is None and self.kind, "link outside a text block")
             self.anchor = [attrs["href"], []]
         else:
             require(set(attrs) <= {"id", "class"} and all(isinstance(v, str) and re.fullmatch(r"[a-zA-Z0-9_ -]{1,160}", v) for v in attrs.values()), "unexpected HTML attributes")
@@ -84,11 +108,19 @@ class ArticleParser(HTMLParser):
             self.handle_data(" ")
             return
         if tag in self.BLOCK:
-            require(self.kind is None, "nested block; editorial conversion required")
-            self.kind, self.buffer = tag, []
+            # A list item or quotation block may contain paragraphs and nested lists.
+            if self.kind is None:
+                self.kind, self.buffer = tag, []
+            else:
+                require(self.kind in {"li", "blockquote"} and tag in {"li", "p", "blockquote"}, "unexpected nested content block")
+                self.buffer.append(" ")
         self.stack.append(tag)
     def handle_endtag(self, tag):
-        require(bool(self.stack) and self.stack.pop() == tag, "unbalanced HTML")
+        require(tag not in self.VOID and bool(self.stack) and self.stack[-1] == tag, "unbalanced HTML")
+        media = self.in_media()
+        self.stack.pop()
+        if media:
+            return
         if tag == "script":
             try:
                 require(isinstance(json.loads(self.schema), dict), "invalid JSON-LD")
@@ -100,16 +132,21 @@ class ArticleParser(HTMLParser):
             self.links.append((clean("".join(label)), url))
             self.anchor = None
         elif tag in self.BLOCK:
-            text = clean("".join(self.buffer))
-            if text:
-                self.sections.append((tag, text))
-            self.kind, self.buffer = None, []
+            if tag == self.kind and not any(parent in self.BLOCK for parent in self.stack):
+                text = clean("".join(self.buffer))
+                if text:
+                    self.sections.append(("h3" if tag == "summary" else tag, text))
+                self.kind, self.buffer = None, []
+            else:
+                self.buffer.append(" ")
     def handle_startendtag(self, tag, attrs):
-        require(tag == "br", "unsupported self-closing HTML element")
+        require(tag in self.VOID, "unsupported self-closing HTML element")
         self.handle_starttag(tag, attrs)
     def handle_data(self, text):
         if self.schema is not None:
             self.schema += text
+        elif self.in_media():
+            return
         elif self.kind:
             self.buffer.append(text)
             if self.anchor:
@@ -223,7 +260,11 @@ def main():
     ap.add_argument("--skip-ids", default="", help="IDs with existing or closed review PRs")
     args = ap.parse_args()
     key = os.environ.get("BABYLOVEGROWTH_API_KEY")
-    require(key, "API key not configured")
+    if not key and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        print("Skipped scheduled import: BABYLOVEGROWTH_API_KEY is not configured.")
+        return
+    if not key:
+        raise SystemExit("Manual import aborted: BABYLOVEGROWTH_API_KEY is not configured.")
     index_path = ROOT / "blog/articles.json"
     index = json.loads(index_path.read_text())
     ids = {a.get("blgArticleId") for a in index}
@@ -231,6 +272,8 @@ def main():
     received = read_api("articles?limit=50&offset=0", key)
     require(isinstance(received, list) and len(received) <= 50, "invalid released article list")
     require(all(isinstance(item, dict) and type(item.get("id")) is int and item["id"] > 0 for item in received), "invalid article summaries")
+    print(f"Released summaries retrieved: {len(received)}; already imported or reviewed: {sum(a['id'] in ids for a in received)}")
+    held = 0
     # At most one candidate per run to avoid conflicting edits; try at most five new releases.
     for summary in [a for a in received if a["id"] not in ids][:5]:
         aid = summary["id"]
@@ -242,6 +285,7 @@ def main():
             record = convert(article)
         except (GateError, ValueError) as exc:
             # Only controlled reasons, never API full text, links, exception payloads or secret.
+            held += 1
             print(f"Article {aid}: held by editorial gate ({type(exc).__name__})")
             continue
         index.insert(0, record)
@@ -250,7 +294,7 @@ def main():
             output.write(f"id={aid}\n")
         print(f"Article {aid}: staged for human editorial review")
         return
-    print("No new article passed the preliminary gate; no site changes.")
+    print(f"No new article passed the preliminary gate; {held} candidate(s) held; no site changes.")
 
 if __name__ == "__main__":
     try:
