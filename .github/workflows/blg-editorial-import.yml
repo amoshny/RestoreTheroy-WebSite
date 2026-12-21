@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # dispatch existing read-only Site and attribution checks on the exact review branch
 concurrency:
   group: babylovegrowth-editorial-import
   cancel-in-progress: false
@@ -89,4 +90,13 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Stage BLG article $ARTICLE_ID for editorial review"
           git push origin "$BRANCH"
-          gh pr create --draft --base main --head "$BRANCH" --title "Editorial review: BabyLoveGrowth article $ARTICLE_ID" --body "Imported released BLG source; preliminary script safety, link, duplicate and static route checks passed. NOT a verified factual review. Before publication: check facts against primary sources and Restore Theory's real work, assess independent search intent against all blog/case pages, review pricing/claims/quotes, inspect imagery and links, verify mobile preview, run Site and attribution checks manually on this branch, then approve and merge explicitly. Closing this PR rejects the release; the importer never merges or overwrites a review branch."
+          HEAD_SHA="$(git rev-parse HEAD)"
+          BASE_SHA="$(git rev-parse HEAD^)"
+          gh pr create --draft --base main --head "$BRANCH" --title "Editorial review: BabyLoveGrowth article $ARTICLE_ID" --body "Imported released BLG source. Preliminary safety, links, duplicate and static checks passed. Candidate head: $HEAD_SHA; generation base: $BASE_SHA; import run: ${GITHUB_RUN_ID}. NOT a factual review. Scheduled Restore Theory editor must compare claims and quotes against primary sources, verify independent search intent, pricing and real-work imagery, and confirm mobile preview. Full Site and attribution checks must succeed on the EXACT final head SHA (redispatch after any edit). Only the authorized reviewer may merge. Closing this PR rejects the release; importer never merges or overwrites a review branch."
+          # GITHUB_TOKEN-created pull_request runs may require approval. Explicit
+          # workflow_dispatch is supported by GitHub and uses the existing CI job.
+          if ! gh workflow run site-checks.yml --ref "$BRANCH"; then
+            echo "::error::Draft PR is safe; CI dispatch failed. Reviewer must manually run Site and attribution checks on this branch before merge."
+            exit 1
+          fi
+          echo "Draft created for $HEAD_SHA; full Site and attribution checks dispatched."
