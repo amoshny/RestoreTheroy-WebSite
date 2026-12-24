@@ -35,14 +35,16 @@ const base = 'http://127.0.0.1:8000';
     assert.equal(await p.locator('h1').count(),1);
     assert.equal(await p.locator('h1').innerText().then(s=>s.toLowerCase()),('Mobile auto detailing in '+area.name).toLowerCase());
     assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'),'https://restoretheory.net'+path);
-    assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),'https://restoretheory.net'+area.card_image.src);
+    const heroImage=area.hero_image || area.card_image;
+    assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),'https://restoretheory.net'+heroImage.src);
     assert.match(await p.title(),new RegExp(area.name));
     assert.equal(await p.locator('.rt-detail-hero img').count(),1);
     const hero=p.locator('.rt-detail-hero img');
     await hero.waitFor({state:'visible'});
     await p.waitForFunction(()=>{const i=document.querySelector('.rt-detail-hero img');return i?.complete&&i.naturalWidth>0});
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
-    assert.deepEqual(dimensions,[area.card_image.width,area.card_image.height]);
+    assert.equal(await hero.getAttribute('src'),heroImage.src);
+    assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
     assert.equal(await p.locator('.rt-faq-item').count(),3);
     assert.ok(await p.locator('a[href="/interior-detailing/"]').count()>0);
     assert.ok(await p.locator('a[href="/essential-detail/"]').count()>0);
@@ -52,7 +54,7 @@ const base = 'http://127.0.0.1:8000';
     assert.equal(await p.locator('.rt-detail-hero .rt-hero-actions a[href="tel:+18588882707"]').isVisible(),true);
     if(width<=700){
       const dock=p.locator('.rt-mobile-call-dock.rt-booking-dock');
-      await p.locator('#area-questions').scrollIntoViewIfNeeded();
+      await p.locator('.rt-faq-list').scrollIntoViewIfNeeded();
       await dock.waitFor({state:'visible'});
       const links=await dock.locator('a').count();assert.equal(links,2);
       for(const a of await dock.locator('a').all()){

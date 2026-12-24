@@ -5,10 +5,11 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const kind = process.env.SEO_PREVIEW_KIND;
-const routes = kind === 'cases'
-  ? ['/results/toyota-prius-delivery-interior/', '/results/tesla-model-3-sale-prep-torrey-highlands/', '/results/toyota-tundra-work-truck-full-detail/']
-  : ['/blog/mobile-detailing-cost-san-diego/', '/blog/car-detailing-before-selling/', '/blog/delivery-car-interior-cleaning/', '/blog/used-work-truck-detailing/'];
-const comparison = kind === 'cases' ? '/results/' : '/blog/';
+const routes = kind === 'areas' ? require('../service-areas.json').map(a => '/mobile-detailing-' + a.slug + '/')
+  : kind === 'cases'
+    ? ['/results/toyota-prius-delivery-interior/', '/results/tesla-model-3-sale-prep-torrey-highlands/', '/results/toyota-tundra-work-truck-full-detail/']
+    : ['/blog/mobile-detailing-cost-san-diego/', '/blog/car-detailing-before-selling/', '/blog/delivery-car-interior-cleaning/', '/blog/used-work-truck-detailing/'];
+const comparison = kind === 'areas' ? '/service-areas/' : kind === 'cases' ? '/results/' : '/blog/';
 const out = path.resolve('seo-preview-artifacts');
 fs.mkdirSync(out, { recursive: true });
 const report = { kind, date: new Date().toISOString(), pages: [], lighthouse: [] };
@@ -37,7 +38,7 @@ function lighthouse(origin, label, preset, sample) {
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [375, 390, 768, 1440, 1920]) {
+    for (const width of kind === 'areas' ? [320, 390, 768, 1440] : [375, 390, 768, 1440, 1920]) {
       for (const route of routes) {
         const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
         const page = await context.newPage();
