@@ -78,5 +78,122 @@
       32.967,
       -117.162
     ]
+  },
+  {
+    "name": "Pacific Beach",
+    "slug": "pacific-beach",
+    "location": [
+      32.802,
+      -117.242
+    ],
+    "card_image": {
+      "src": "/images/results/categories/honda-exterior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
+  },
+  {
+    "name": "Clairemont",
+    "slug": "clairemont",
+    "location": [
+      32.82,
+      -117.19
+    ],
+    "card_image": {
+      "src": "/images/results/categories/rear-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
+  },
+  {
+    "name": "Mission Valley",
+    "slug": "mission-valley",
+    "location": [
+      32.767,
+      -117.15
+    ],
+    "card_image": {
+      "src": "/images/results/categories/gray-front-cabin-preview.webp",
+      "width": 540,
+      "height": 720
+    }
+  },
+  {
+    "name": "La Jolla",
+    "slug": "la-jolla",
+    "location": [
+      32.843,
+      -117.258
+    ],
+    "card_image": {
+      "src": "/images/results/categories/tesla-white-side-preview.webp",
+      "width": 960,
+      "height": 1200
+    }
+  },
+  {
+    "name": "University City",
+    "slug": "university-city",
+    "location": [
+      32.87,
+      -117.21
+    ],
+    "card_image": {
+      "src": "/images/results/categories/white-seat-interior-preview.webp",
+      "width": 540,
+      "height": 720
+    }
+  },
+  {
+    "name": "Carmel Valley",
+    "slug": "carmel-valley",
+    "location": [
+      32.944,
+      -117.209
+    ],
+    "card_image": {
+      "src": "/images/portfolio/normalized/lincoln-rear-after.jpg",
+      "width": 600,
+      "height": 750
+    }
+  },
+  {
+    "name": "Del Mar",
+    "slug": "del-mar",
+    "location": [
+      32.955,
+      -117.264
+    ],
+    "card_image": {
+      "src": "/images/results/categories/gmc-paint-detail-preview.webp",
+      "width": 960,
+      "height": 1200
+    }
+  },
+  {
+    "name": "Rancho Santa Fe",
+    "slug": "rancho-santa-fe",
+    "location": [
+      33.024,
+      -117.2
+    ],
+    "card_image": {
+      "src": "/images/results/categories/brown-leather-cabin-preview.webp",
+      "width": 540,
+      "height": 720
+    }
+  },
+  {
+    "name": "Escondido",
+    "slug": "escondido",
+    "location": [
+      33.119,
+      -117.086
+    ],
+    "card_image": {
+      "src": "/images/results/categories/fabric-front-cabin-preview.webp",
+      "width": 540,
+      "height": 720
+    }
   }
 ]
