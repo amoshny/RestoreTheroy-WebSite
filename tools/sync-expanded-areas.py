@@ -18,12 +18,12 @@ prices = json.loads((root / 'pricing.js').read_text().split('const rtPricing = '
 assert len(by_slug) == len(areas), 'Duplicate service area slug'
 assert set(a['slug'] for a in copy).issubset(by_slug), 'Expanded area data must reference existing service areas'
 assert len({a['description'] for a in copy}) == len(copy), 'Duplicate area metadata'
-assert len({by_slug[a['slug']]['card_image']['src'] for a in copy}) == len(copy), 'Reuse of area portfolio image'
+assert len({by_slug[a['slug']]['hero_image']['src'] for a in copy}) == len(copy), 'Reuse of area portfolio hero'
 for a in copy:
     slug = a['slug']
     area = by_slug[slug]
     assert a['name'] == area['name'] and re.fullmatch(r'[a-z0-9-]+', slug)
-    img = area['card_image']
+    img = area['hero_image']
     assert img['src'].startswith('/images/') and (root / img['src'][1:]).is_file()
     assert img['width'] > 0 and img['height'] > 0 and a['image_alt']
     name = a['name']
