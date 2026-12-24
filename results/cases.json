@@ -39,6 +39,8 @@
     "service": "interior-only",
     "servicePath": "interior-detailing",
     "serviceName": "Interior Detail",
+    "areaPath": "mobile-detailing-poway",
+    "areaName": "Poway",
     "note": "The photographs do not establish recoloring, leather repair or a particular protective product."
   },
   {
