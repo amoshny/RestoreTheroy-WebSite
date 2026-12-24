@@ -27,9 +27,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     assert.equal(url.searchParams.get('service'),service);
     assert.equal(url.searchParams.get('size'),'sedan');
     assert.equal(await call.getAttribute('href'),'tel:+18588882707');
-    assert.equal(await dock.isVisible(),width<=700);
+    // The existing dock intentionally stays hidden while the hero buttons are in view.
+    assert.equal(await dock.isVisible(),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     if(width<=700){
+      await page.locator('#pricing-title').scrollIntoViewIfNeeded();
+      await dock.waitFor({state:'visible'});
       const buttons=await Promise.all([request.boundingBox(),call.boundingBox()]);
       assert.ok(buttons.every(box=>box && box.height>=44 && box.x>=0 && box.x+box.width<=width));
       await request.click();
