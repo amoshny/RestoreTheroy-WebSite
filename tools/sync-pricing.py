@@ -23,6 +23,11 @@ for filename in pages:
     new = time.sub(lambda m: f"{m[1]}{services[m[2]]['time']}{m[3]}" if m[2] in services else m[0], new)
 
     def render_schema(match):
+        if match[2] == "deep-clean":
+            # Keep the custom-quote scope and provider facts; only coverage follows approved service areas.
+            old_json = json.loads(re.search(r'<script type="application/ld\+json" data-service-schema="deep-clean">\s*(.*?)\s*</script>', match[0], re.S)[1])
+            old_json["areaServed"] = [area["name"] for area in json.loads((root / "service-areas.json").read_text())]
+            return match[1] + "\n    " + json.dumps(old_json, ensure_ascii=False) + "\n    " + match[3]
         if match[2] not in services:
             return match[0]
         service = services[match[2]]
