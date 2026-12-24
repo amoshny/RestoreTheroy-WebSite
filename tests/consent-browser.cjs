@@ -15,6 +15,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.waitForFunction(()=>!!window.rtLeadTracking);
   assert.equal(await page.evaluate(()=>rtLeadTracking.canMeasure()),true);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rt.attribution.v1')).gclid),'TEST_LATE_ONLY');
+  // Commercial landing pages keep a direct call and package-specific quote within mobile reach.
+  for (const [route,service] of [['/essential-detail/','essential'],['/interior-detailing/','interior-only']]) {
+    await page.goto(base+route);
+    const dock=page.locator('.rt-mobile-call-dock.rt-booking-dock');
+    const request=dock.getByRole('link',{name:'Request a Detail'}),call=dock.getByRole('link',{name:'Call Ace'});
+    assert.equal(await request.getAttribute('href'),'/request-a-quote/?service='+service);
+    assert.equal(await call.getAttribute('href'),'tel:+18588882707');
+    assert.equal(await dock.isVisible(),width<=700);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    if(width<=700){
+      const buttons=await Promise.all([request.boundingBox(),call.boundingBox()]);
+      assert.ok(buttons.every(box=>box && box.height>=44 && box.x>=0 && box.x+box.width<=width));
+      await request.click();
+      await page.waitForURL('**/request-a-quote/?service='+service);
+      await page.locator('#quote-service').waitFor();
+      assert.equal(await page.locator('#quote-service').inputValue(),service);
+    }
+  }
   // Revoke through footer controls without losing form inputs or reloading.
   await page.goto(base+'/request-a-quote/');
   await page.locator('#quote-name').fill('UNSENT LOCAL DRAFT');
