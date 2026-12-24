@@ -254,6 +254,31 @@
         "Request a detail",
         "/request-a-quote/"
       ]
+    ],
+    "heroAnswer": "For a standard sedan, Interior Detail starts at $179 and Full Detail starts at $239. Vehicle size, condition and any extra treatment determine the confirmed quote.",
+    "heroLinks": [
+      [
+        "Request a Quote",
+        "/request-a-quote/"
+      ],
+      [
+        "Compare Interior Detail",
+        "/interior-detailing/"
+      ],
+      [
+        "Compare Full Detail",
+        "/essential-detail/"
+      ]
+    ],
+    "caseLinks": [
+      [
+        "a delivery-used Prius interior",
+        "/results/toyota-prius-delivery-interior/"
+      ],
+      [
+        "a Tundra Full Detail",
+        "/results/toyota-tundra-work-truck-full-detail/"
+      ]
     ]
   },
   {

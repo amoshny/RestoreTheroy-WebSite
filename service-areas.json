@@ -187,7 +187,12 @@
       -117.242
     ],
     "card_image": {
-      "src": "/images/results/categories/honda-exterior-preview.webp",
+      "src": "/images/areas/portfolio-pacific-beach.webp",
+      "width": 480,
+      "height": 600
+    },
+    "hero_image": {
+      "src": "/images/results/categories/tesla-gray-preview.webp",
       "width": 720,
       "height": 900
     }
@@ -200,6 +205,11 @@
       -117.19
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-clairemont.webp",
+      "width": 480,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/rear-interior-preview.webp",
       "width": 720,
       "height": 900
@@ -213,6 +223,11 @@
       -117.15
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-mission-valley.webp",
+      "width": 450,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/gray-front-cabin-preview.webp",
       "width": 540,
       "height": 720
@@ -226,6 +241,11 @@
       -117.258
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-la-jolla.webp",
+      "width": 480,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/tesla-white-side-preview.webp",
       "width": 960,
       "height": 1200
@@ -239,6 +259,11 @@
       -117.21
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-university-city.webp",
+      "width": 450,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/white-seat-interior-preview.webp",
       "width": 540,
       "height": 720
@@ -252,6 +277,11 @@
       -117.209
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-carmel-valley.webp",
+      "width": 480,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/portfolio/normalized/lincoln-rear-after.jpg",
       "width": 600,
       "height": 750
@@ -265,6 +295,11 @@
       -117.264
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-del-mar.webp",
+      "width": 480,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/gmc-paint-detail-preview.webp",
       "width": 960,
       "height": 1200
@@ -278,6 +313,11 @@
       -117.2
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-rancho-santa-fe.webp",
+      "width": 450,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/brown-leather-cabin-preview.webp",
       "width": 540,
       "height": 720
@@ -291,6 +331,11 @@
       -117.086
     ],
     "card_image": {
+      "src": "/images/areas/portfolio-escondido.webp",
+      "width": 450,
+      "height": 600
+    },
+    "hero_image": {
       "src": "/images/results/categories/fabric-front-cabin-preview.webp",
       "width": 540,
       "height": 720

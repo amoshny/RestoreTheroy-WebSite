@@ -18,12 +18,12 @@ prices = json.loads((root / 'pricing.js').read_text().split('const rtPricing = '
 assert len(by_slug) == len(areas), 'Duplicate service area slug'
 assert set(a['slug'] for a in copy).issubset(by_slug), 'Expanded area data must reference existing service areas'
 assert len({a['description'] for a in copy}) == len(copy), 'Duplicate area metadata'
-assert len({by_slug[a['slug']]['card_image']['src'] for a in copy}) == len(copy), 'Reuse of area portfolio image'
+assert len({by_slug[a['slug']]['hero_image']['src'] for a in copy}) == len(copy), 'Reuse of area portfolio hero'
 for a in copy:
     slug = a['slug']
     area = by_slug[slug]
     assert a['name'] == area['name'] and re.fullmatch(r'[a-z0-9-]+', slug)
-    img = area['card_image']
+    img = area['hero_image']
     assert img['src'].startswith('/images/') and (root / img['src'][1:]).is_file()
     assert img['width'] > 0 and img['height'] > 0 and a['image_alt']
     name = a['name']
@@ -40,8 +40,14 @@ for a in copy:
     ]}
     planning = ''.join('<p' + (' class="rt-detail-lead"' if i == 0 else '') + '>' + escape(p) + '</p>'
                        for i, p in enumerate(a['planning']))
-    planning += (f'<p><a class="rt-inline-link" href="{escape(a["source"])}">{escape(a["sourceLabel"])} ↗</a> · '
-                 '<a href="/guides/prepare-for-mobile-detailing/">Mobile appointment checklist</a></p>')
+    if a.get('neighborNote'):
+        note = a['neighborNote']
+        assert note['slug'] in by_slug and note['slug'] != slug
+        planning += (f'<p>{escape(note["text"])} <a href="/mobile-detailing-{note["slug"]}/">'
+                     f'Mobile detailing in {escape(note["label"])} →</a></p>')
+    source_link = (f'<a class="rt-inline-link" href="{escape(a["source"])}">{escape(a["sourceLabel"])} ↗</a> · '
+                   if a.get('source') else '')
+    planning += ('<p>' + source_link + '<a href="/guides/prepare-for-mobile-detailing/">Mobile appointment checklist</a></p>')
     questions = ''.join(f'<details class="rt-faq-item"><summary>{escape(q)}</summary><div>{escape(answer)}</div></details>'
                         for q, answer in a['questions'])
     links = ''.join(f'<a href="/mobile-detailing-{other}/">Mobile detailing in {escape(by_slug[other]["name"])} →</a>'

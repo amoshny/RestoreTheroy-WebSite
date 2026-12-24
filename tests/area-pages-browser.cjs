@@ -1,7 +1,20 @@
-// Local-only browser QA for all nine newly generated areas. No live submissions, Ads, or outside requests.
+// Local-only browser QA for all nineteen service areas. No live submissions, Ads, or outside requests.
 const {chromium} = require('playwright'), assert = require('node:assert/strict');
 const areas = require('../service-areas.json');
+const fs = require('node:fs'), path = require('node:path');
+let cardBytes = 0;
+for (const area of areas) {
+  const card = area.card_image;
+  assert.ok(area.hero_image && card.src !== area.hero_image.src, area.slug + ' requires a separate lightweight card');
+  assert.ok(card.width <= 480 && card.height <= 600, area.slug + ' card dimensions exceed budget');
+  const bytes = fs.statSync(path.join(__dirname, '..', card.src.slice(1))).size;
+  assert.ok(bytes < 100000, area.slug + ' card exceeds 100 KB');
+  cardBytes += bytes;
+}
+assert.ok(cardBytes <= 900000, 'Area grid exceeds 900 KB combined image budget');
 const expanded = areas.filter(a => a.card_image);
+assert.equal(new Set(areas.map(a => (a.hero_image || a.card_image).src)).size, areas.length,
+  'Every area needs a distinct hero image');
 const base = 'http://127.0.0.1:8000';
 (async()=>{
  const b = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH || undefined});
@@ -45,6 +58,11 @@ const base = 'http://127.0.0.1:8000';
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
     assert.equal(await hero.getAttribute('src'),heroImage.src);
     assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
+    assert.notEqual(await hero.getAttribute('alt'),'Real Restore Theory detailing work shown as a portfolio example');
+    if (area.slug === 'torrey-highlands') {
+      assert.equal(await p.locator('main a[href="/results/toyota-prius-delivery-interior/"]').count(),1);
+      assert.equal(await p.locator('main a[href="/results/tesla-model-3-sale-prep-torrey-highlands/"]').count(),1);
+    }
     assert.equal(await p.locator('.rt-faq-item').count(),3);
     assert.ok(await p.locator('a[href="/interior-detailing/"]').count()>0);
     assert.ok(await p.locator('a[href="/essential-detail/"]').count()>0);
@@ -71,7 +89,7 @@ const base = 'http://127.0.0.1:8000';
     await p.goto(base+'/service-areas/');
    }
    assert.deepEqual(errors,[]);
-   console.log(width+'px: nineteen cards on both hubs; all nine area pages, image dimensions, metadata, links, FAQ, contact actions, quote preselection and no overflow passed');
+   console.log(width+'px: nineteen cards on both hubs; all nineteen area pages, image dimensions, metadata, links, FAQ, contact actions, quote preselection and no overflow passed');
    await ctx.close();
   }
  } finally {await b.close();}
