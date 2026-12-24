@@ -19,7 +19,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   for (const [route,service] of [['/essential-detail/','essential'],['/interior-detailing/','interior-only']]) {
     await page.goto(base+route);
     const dock=page.locator('.rt-mobile-call-dock.rt-booking-dock');
-    const request=dock.getByRole('link',{name:'Request a Detail'}),call=dock.getByRole('link',{name:'Call Ace'});
+    const request=dock.locator('a[href^="/request-a-quote/"]'),call=dock.locator('a[href="tel:+18588882707"]');
+    assert.equal(await request.textContent(),'Request a Detail');
+    assert.equal(await call.textContent(),'Call Ace');
     const url=new URL(await request.getAttribute('href'),base);
     assert.equal(url.pathname,'/request-a-quote/');
     assert.equal(url.searchParams.get('service'),service);
