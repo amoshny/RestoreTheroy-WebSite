@@ -9,14 +9,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 areas = json.loads((root / 'service-areas.json').read_text())
-legacy = {'4s-ranch', 'carmel-mountain-ranch', 'mira-mesa', 'miramar', 'poway',
-          'rancho-bernardo', 'rancho-penasquitos', 'sabre-springs',
-          'scripps-ranch', 'torrey-highlands'}
 for area in areas:
-    if area['slug'] not in legacy:
-        continue
     source = root / area['hero_image']['src'].lstrip('/')
     target = root / area['card_image']['src'].lstrip('/')
+    assert source != target, f'Card must not overwrite the original hero: {source}'
     with Image.open(source) as original:
         thumb = ImageOps.exif_transpose(original).convert('RGB')
         thumb.thumbnail((480, 600), Image.Resampling.LANCZOS)
@@ -28,4 +24,4 @@ for area in areas:
             target.parent.mkdir(parents=True, exist_ok=True)
             thumb.save(target, 'WEBP', quality=68, method=6)
         assert (area['card_image']['width'], area['card_image']['height']) == thumb.size
-print('10 optimized legacy area card images verified.')
+print(f'{len(areas)} optimized area card images verified.')
