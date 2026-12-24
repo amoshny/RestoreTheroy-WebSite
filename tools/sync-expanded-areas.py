@@ -40,8 +40,14 @@ for a in copy:
     ]}
     planning = ''.join('<p' + (' class="rt-detail-lead"' if i == 0 else '') + '>' + escape(p) + '</p>'
                        for i, p in enumerate(a['planning']))
-    planning += (f'<p><a class="rt-inline-link" href="{escape(a["source"])}">{escape(a["sourceLabel"])} ↗</a> · '
-                 '<a href="/guides/prepare-for-mobile-detailing/">Mobile appointment checklist</a></p>')
+    if a.get('neighborNote'):
+        note = a['neighborNote']
+        assert note['slug'] in by_slug and note['slug'] != slug
+        planning += (f'<p>{escape(note["text"])} <a href="/mobile-detailing-{note["slug"]}/">'
+                     f'Mobile detailing in {escape(note["label"])} →</a></p>')
+    source_link = (f'<a class="rt-inline-link" href="{escape(a["source"])}">{escape(a["sourceLabel"])} ↗</a> · '
+                   if a.get('source') else '')
+    planning += ('<p>' + source_link + '<a href="/guides/prepare-for-mobile-detailing/">Mobile appointment checklist</a></p>')
     questions = ''.join(f'<details class="rt-faq-item"><summary>{escape(q)}</summary><div>{escape(answer)}</div></details>'
                         for q, answer in a['questions'])
     links = ''.join(f'<a href="/mobile-detailing-{other}/">Mobile detailing in {escape(by_slug[other]["name"])} →</a>'

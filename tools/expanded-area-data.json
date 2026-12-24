@@ -33,7 +33,7 @@
       "la-jolla",
       "mission-valley"
     ],
-    "image_alt": "Black Honda exterior finish"
+    "image_alt": "Gray Tesla exterior parked on a driveway after detailing"
   },
   {
     "name": "Clairemont",
@@ -213,7 +213,12 @@
       "del-mar",
       "torrey-highlands"
     ],
-    "image_alt": "Lincoln rear seating and floor after cleaning"
+    "image_alt": "Lincoln rear seating and floor after cleaning",
+    "neighborNote": {
+      "slug": "torrey-highlands",
+      "label": "Torrey Highlands",
+      "text": "If your vehicle is closer to Torrey Highlands, check the access guidance and real local work on the neighboring service page."
+    }
   },
   {
     "name": "Del Mar",
@@ -311,8 +316,6 @@
         "Send your service ZIP code and preferred appointment details. I will confirm the exact location, vehicle scope, availability and final price before work begins."
       ]
     ],
-    "source": "https://www.escondido.gov/DocumentCenter/View/1825/2021---2029-General-Plan-Housing-Element-PDF",
-    "sourceLabel": "City of Escondido housing and community planning information",
     "proof": "The Toyota Tundra work-truck detail in Rancho Peñasquitos is a real example of a used vehicle with cabin and exterior needs; it is not an Escondido job claim.",
     "proofURL": "/results/toyota-tundra-work-truck-full-detail/",
     "proofLabel": "Tundra work-truck detail",
@@ -321,6 +324,11 @@
       "poway",
       "rancho-santa-fe"
     ],
-    "image_alt": "Clean fabric front seats and dashboard"
+    "image_alt": "Clean fabric front seats and dashboard",
+    "neighborNote": {
+      "slug": "poway",
+      "label": "Poway",
+      "text": "For service farther south, compare the parking guidance and available detailing options on the Poway page."
+    }
   }
 ]

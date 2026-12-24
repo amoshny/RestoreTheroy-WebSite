@@ -156,3 +156,20 @@
 .rt-package-extras .rt-service-addons {display: block; margin-top: 0; padding-top: 14px; border-top: 0;}
 .rt-package-extras .rt-service-addons dl {margin: 0; padding: 0;}
 .rt-package-extras .rt-service-addons dl > div {font-size: 15px;}
+
+/* Keep the area landing pages visually consistent without changing service pages. */
+.rt-area-page .rt-detail-hero {padding-block: clamp(20px, 3vw, 44px) clamp(38px, 5vw, 70px);}
+.rt-area-page .rt-detail-hero h1 {max-width: 17ch; text-wrap: balance;}
+.rt-area-page .rt-detail-hero .rt-detail-lead {max-width: 54ch;}
+.rt-area-page .rt-detail-intro-photo .rt-detail-photo {border-radius: 18px;}
+.rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 4 / 5; object-position: center;}
+.rt-area-page .rt-detail-photo figcaption {padding: 9px 14px; font-size: 12px; line-height: 1.4;}
+.rt-area-page .rt-detail-hero .rt-hero-actions > a {min-height: 52px;}
+@media (min-width: 701px) {
+    .rt-area-page .rt-detail-intro-photo {grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(28px, 4vw, 58px);}
+}
+@media (max-width: 700px) {
+    .rt-area-page .rt-detail-hero h1 {font-size: clamp(34px, 9vw, 48px);}
+    .rt-area-page .rt-detail-hero .rt-hero-actions > a {flex: 1 1 160px;}
+    .rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 4 / 3;}
+}

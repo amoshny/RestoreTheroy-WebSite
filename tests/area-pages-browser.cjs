@@ -2,6 +2,8 @@
 const {chromium} = require('playwright'), assert = require('node:assert/strict');
 const areas = require('../service-areas.json');
 const expanded = areas.filter(a => a.card_image);
+assert.equal(new Set(areas.map(a => (a.hero_image || a.card_image).src)).size, areas.length,
+  'Every area needs a distinct hero image');
 const base = 'http://127.0.0.1:8000';
 (async()=>{
  const b = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH || undefined});
@@ -45,6 +47,11 @@ const base = 'http://127.0.0.1:8000';
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
     assert.equal(await hero.getAttribute('src'),heroImage.src);
     assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
+    assert.notEqual(await hero.getAttribute('alt'),'Real Restore Theory detailing work shown as a portfolio example');
+    if (area.slug === 'torrey-highlands') {
+      assert.equal(await p.locator('main a[href="/results/toyota-prius-delivery-interior/"]').count(),1);
+      assert.equal(await p.locator('main a[href="/results/tesla-model-3-sale-prep-torrey-highlands/"]').count(),1);
+    }
     assert.equal(await p.locator('.rt-faq-item').count(),3);
     assert.ok(await p.locator('a[href="/interior-detailing/"]').count()>0);
     assert.ok(await p.locator('a[href="/essential-detail/"]').count()>0);
