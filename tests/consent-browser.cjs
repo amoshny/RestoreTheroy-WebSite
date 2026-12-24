@@ -15,6 +15,33 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.waitForFunction(()=>!!window.rtLeadTracking);
   assert.equal(await page.evaluate(()=>rtLeadTracking.canMeasure()),true);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rt.attribution.v1')).gclid),'TEST_LATE_ONLY');
+  // Commercial landing pages keep a direct call and package-specific quote within mobile reach.
+  for (const [route,service] of [['/essential-detail/','essential'],['/interior-detailing/','interior-only']]) {
+    await page.goto(base+route);
+    const dock=page.locator('.rt-mobile-call-dock.rt-booking-dock');
+    const request=dock.locator('a[href^="/request-a-quote/"]'),call=dock.locator('a[href="tel:+18588882707"]');
+    assert.equal(await request.textContent(),'Request a Detail');
+    assert.equal(await call.textContent(),'Call Ace');
+    const url=new URL(await request.getAttribute('href'),base);
+    assert.equal(url.pathname,'/request-a-quote/');
+    assert.equal(url.searchParams.get('service'),service);
+    assert.equal(url.searchParams.get('size'),'sedan');
+    assert.equal(await call.getAttribute('href'),'tel:+18588882707');
+    // The existing dock intentionally stays hidden while the hero buttons are in view.
+    assert.equal(await dock.isVisible(),false);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    if(width<=700){
+      await page.locator('#pricing-title').scrollIntoViewIfNeeded();
+      await dock.waitFor({state:'visible'});
+      const buttons=await Promise.all([request.boundingBox(),call.boundingBox()]);
+      assert.ok(buttons.every(box=>box && box.height>=44 && box.x>=0 && box.x+box.width<=width));
+      await request.click();
+      await page.waitForURL(target=>target.pathname==='/request-a-quote/'&&target.searchParams.get('service')===service);
+      await page.locator('#quote-service').waitFor();
+      assert.equal(await page.locator('#quote-service').inputValue(),service);
+      assert.equal(await page.locator('#quote-size').inputValue(),'sedan');
+    }
+  }
   // Revoke through footer controls without losing form inputs or reloading.
   await page.goto(base+'/request-a-quote/');
   await page.locator('#quote-name').fill('UNSENT LOCAL DRAFT');
