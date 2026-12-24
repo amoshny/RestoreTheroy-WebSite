@@ -10,12 +10,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 areas = json.loads((root / 'service-areas.json').read_text())
-cards = '\n'.join(
-    f'                    <a class="rt-area-image-card" href="/mobile-detailing-{area["slug"]}/">'
-    f'<img src="/images/areas/{area["slug"]}.jpg" width="640" height="455" loading="lazy" decoding="async" '
-    f'alt=""><span>{escape(area["name"])}</span></a>'
-    for area in areas
-)
+def card(area):
+    image = area.get('card_image', {'src': f'/images/areas/{area["slug"]}.jpg', 'width': 640, 'height': 455})
+    return (f'                    <a class="rt-area-image-card" href="/mobile-detailing-{area["slug"]}/">'
+            f'<img src="{escape(image["src"])}" width="{image["width"]}" height="{image["height"]}" loading="lazy" decoding="async" '
+            f'alt=""><span>{escape(area["name"])}</span></a>')
+
+cards = '\n'.join(card(area) for area in areas)
 for relative in ('index.html', 'service-areas/index.html'):
     path = root / relative
     old = path.read_text()
