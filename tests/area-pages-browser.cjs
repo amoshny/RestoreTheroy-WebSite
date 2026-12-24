@@ -52,7 +52,7 @@ const base = 'http://127.0.0.1:8000';
     assert.equal(await p.locator('.rt-detail-hero .rt-hero-actions a[href="tel:+18588882707"]').isVisible(),true);
     if(width<=700){
       const dock=p.locator('.rt-mobile-call-dock.rt-booking-dock');
-      await p.locator('#area-questions').scrollIntoViewIfNeeded();
+      await p.locator('.rt-faq-list').scrollIntoViewIfNeeded();
       await dock.waitFor({state:'visible'});
       const links=await dock.locator('a').count();assert.equal(links,2);
       for(const a of await dock.locator('a').all()){
