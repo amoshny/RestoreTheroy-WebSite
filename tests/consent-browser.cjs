@@ -20,7 +20,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await page.goto(base+route);
     const dock=page.locator('.rt-mobile-call-dock.rt-booking-dock');
     const request=dock.getByRole('link',{name:'Request a Detail'}),call=dock.getByRole('link',{name:'Call Ace'});
-    assert.equal(await request.getAttribute('href'),'/request-a-quote/?service='+service);
+    const url=new URL(await request.getAttribute('href'),base);
+    assert.equal(url.pathname,'/request-a-quote/');
+    assert.equal(url.searchParams.get('service'),service);
+    assert.equal(url.searchParams.get('size'),'sedan');
     assert.equal(await call.getAttribute('href'),'tel:+18588882707');
     assert.equal(await dock.isVisible(),width<=700);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -28,9 +31,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       const buttons=await Promise.all([request.boundingBox(),call.boundingBox()]);
       assert.ok(buttons.every(box=>box && box.height>=44 && box.x>=0 && box.x+box.width<=width));
       await request.click();
-      await page.waitForURL('**/request-a-quote/?service='+service);
+      await page.waitForURL(target=>target.pathname==='/request-a-quote/'&&target.searchParams.get('service')===service);
       await page.locator('#quote-service').waitFor();
       assert.equal(await page.locator('#quote-service').inputValue(),service);
+      assert.equal(await page.locator('#quote-size').inputValue(),'sedan');
     }
   }
   // Revoke through footer controls without losing form inputs or reloading.
