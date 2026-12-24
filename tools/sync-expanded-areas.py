@@ -16,7 +16,7 @@ copy = json.loads((root / 'tools/expanded-area-data.json').read_text())
 template = (root / 'tools/expanded-area-template.html').read_text()
 prices = json.loads((root / 'pricing.js').read_text().split('const rtPricing = ', 1)[1].split(';\n', 1)[0])['services']
 assert len(by_slug) == len(areas), 'Duplicate service area slug'
-assert set(a['slug'] for a in copy) == set(a['slug'] for a in areas if 'card_image' in a), 'Expanded area data and images must match'
+assert set(a['slug'] for a in copy).issubset(by_slug), 'Expanded area data must reference existing service areas'
 assert len({a['description'] for a in copy}) == len(copy), 'Duplicate area metadata'
 assert len({by_slug[a['slug']]['card_image']['src'] for a in copy}) == len(copy), 'Reuse of area portfolio image'
 for a in copy:

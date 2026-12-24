@@ -5,7 +5,12 @@
     "location": [
       33.019,
       -117.118
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/ford-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Carmel Mountain Ranch",
@@ -13,7 +18,12 @@
     "location": [
       32.982,
       -117.075
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/kia-exterior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Mira Mesa",
@@ -21,7 +31,12 @@
     "location": [
       32.918,
       -117.139
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/bmw-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Miramar",
@@ -29,7 +44,12 @@
     "location": [
       32.883,
       -117.15
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/camry-exterior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Poway",
@@ -37,7 +57,12 @@
     "location": [
       32.963,
       -117.036
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/lexus-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Rancho Bernardo",
@@ -45,7 +70,12 @@
     "location": [
       33.023,
       -117.078
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/mercedes-evening-preview.webp",
+      "width": 540,
+      "height": 720
+    }
   },
   {
     "name": "Rancho Peñasquitos",
@@ -53,7 +83,12 @@
     "location": [
       32.971,
       -117.118
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/tesla-black-sunlight-preview.webp",
+      "width": 960,
+      "height": 1200
+    }
   },
   {
     "name": "Sabre Springs",
@@ -61,7 +96,12 @@
     "location": [
       32.952,
       -117.092
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/mini-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Scripps Ranch",
@@ -69,7 +109,12 @@
     "location": [
       32.9,
       -117.102
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/honda-exterior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Torrey Highlands",
@@ -77,7 +122,12 @@
     "location": [
       32.967,
       -117.162
-    ]
+    ],
+    "card_image": {
+      "src": "/images/results/categories/suv-interior-preview.webp",
+      "width": 720,
+      "height": 900
+    }
   },
   {
     "name": "Pacific Beach",
