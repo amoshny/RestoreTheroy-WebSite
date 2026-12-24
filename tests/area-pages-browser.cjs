@@ -24,6 +24,26 @@ const base = 'http://127.0.0.1:8000';
    const p=await ctx.newPage(), errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    await p.route('https://**/*',route=>route.abort());
+   for (const entry of ['/', '/services/']) {
+    assert.equal((await p.goto(base+entry)).status(),200);
+    for (const guide of ['choose-a-detailing-package', 'prepare-for-mobile-detailing']) {
+      assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),1);
+    }
+   }
+   assert.equal((await p.goto(base+'/blog/mobile-detailing-cost-san-diego/')).status(),200);
+   const table=p.locator('main .rt-price-comparison table');
+   assert.equal(await table.getByRole('caption').count(),1);
+   assert.deepEqual(await table.getByRole('columnheader').allTextContents(),['Vehicle','Interior Detail','Full Detail']);
+   assert.deepEqual(await table.locator('tbody tr').allTextContents(),[
+     'Sedan / CoupeFrom $179From $239','Compact SUVRequest a quoteRequest a quote',
+     'Mid-size SUVFrom $204From $264','Large SUV / MinivanFrom $229From $289',
+     'Pickup truckRequest a quoteRequest a quote'
+   ]);
+   assert.equal(await table.getByRole('rowheader').count(),5);
+   const wrapper=p.locator('.rt-price-comparison');
+   assert.equal(await wrapper.evaluate(el=>getComputedStyle(el).overflowX),'auto');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,'pricing guide overflow');
+   assert.equal(await p.locator('main .rt-hero-actions a[href="/request-a-quote/"]').count(),1);
    for (const hub of ['/', '/service-areas/']) {
     assert.equal((await p.goto(base+hub)).status(),200);
     const cards=p.locator('.rt-area-image-grid .rt-area-image-card');
@@ -63,6 +83,7 @@ const base = 'http://127.0.0.1:8000';
       assert.equal(await p.locator('main a[href="/results/toyota-prius-delivery-interior/"]').count(),1);
       assert.equal(await p.locator('main a[href="/results/tesla-model-3-sale-prep-torrey-highlands/"]').count(),1);
     }
+    assert.equal(await p.locator('main a[href="/guides/prepare-for-mobile-detailing/"]').count(),1);
     assert.equal(await p.locator('.rt-faq-item').count(),3);
     assert.ok(await p.locator('a[href="/interior-detailing/"]').count()>0);
     assert.ok(await p.locator('a[href="/essential-detail/"]').count()>0);

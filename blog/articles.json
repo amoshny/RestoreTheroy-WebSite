@@ -221,6 +221,7 @@
     "sections": [
       {
         "heading": "Current starting prices",
+        "priceComparison": true,
         "paragraphs": [
           "Restore Theory's Interior Detail starts at $179 and Full Detail starts at $239 for a standard sedan. Those are starting prices, not a flat rate for every vehicle. Interior Detail covers a routine cabin refresh; Full Detail adds exterior care.",
           "A quote depends on the size and condition of your vehicle and what you want cleaned. An SUV or a heavily soiled work vehicle can take more work than a lightly used sedan. Ace reviews the job before confirming the total."

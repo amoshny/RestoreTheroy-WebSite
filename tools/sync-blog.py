@@ -11,6 +11,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 articles = json.loads((root / 'blog/articles.json').read_text())
+pricing_source = (root / 'pricing.js').read_text()
+pricing = json.loads(pricing_source.split("const rtPricing = ", 1)[1].split(";\n", 1)[0])
 template = (root / 'tools/results-template.html').read_text()
 template = template.replace('<a href="/#about">About</a>', '<a href="/blog/">Blog</a><a href="/#about">About</a>', 1)
 template = template.replace('<a href="/#about">Meet Ace</a>', '<a href="/blog/">Blog &amp; Tips</a><a href="/#about">Meet Ace</a>', 1)
@@ -37,6 +39,8 @@ def render(title, description, path, image, main, schema=None, article=False):
               'IMAGE': 'https://restoretheory.net' + image}
     for key, value in values.items():
         html = html.replace('{{' + key + '}}', escape(value, quote=True))
+    if 'class="rt-price-comparison"' in main:
+        html = html.replace('</head>', '    <link rel="stylesheet" href="/blog/price-comparison.css?v=1">\n</head>', 1)
     if article:
         html = html.replace('property="og:type" content="website"', 'property="og:type" content="article"', 1)
     if schema:
@@ -63,6 +67,32 @@ def card(title, category, summary, image, alt, url, dimensions, preview=None, pr
             f'<span>{escape(summary)} →</span></a>')
 
 
+def price_comparison():
+    # Generate static, indexable package estimates from the existing calculator data.
+    # RVs are specialty quotes and are intentionally excluded from this comparison.
+    service_ids = ('interior-only', 'essential')
+    vehicle_ids = ('sedan', 'compact-suv', 'mid-suv', 'large-suv', 'truck')
+    rows = []
+    for vehicle_id in vehicle_ids:
+        vehicle = pricing['vehicles'][vehicle_id]
+        prices = [
+            f"From ${pricing['services'][service_id]['base'] * vehicle['factor'] + vehicle['extra']}"
+            if 'factor' in vehicle else 'Request a quote'
+            for service_id in service_ids
+        ]
+        rows.append('<tr><th scope="row">' + escape(vehicle['name']) + '</th>'
+                    + ''.join('<td>' + escape(price) + '</td>' for price in prices) + '</tr>')
+    return ('<div class="rt-price-comparison" role="region" aria-label="Vehicle size pricing comparison" tabindex="0">'
+            '<table><caption>Restore Theory starting prices by vehicle size</caption>'
+            '<thead><tr><th scope="col">Vehicle</th>'
+            + ''.join('<th scope="col">' + escape(pricing['services'][service_id]['name']) + '</th>'
+                      for service_id in service_ids)
+            + '</tr></thead><tbody>' + ''.join(rows) + '</tbody></table></div>'
+            '<p>These are starting prices before any separately quoted treatments. '
+            'For compact SUVs, pickups and <a href="/mobile-rv-detailing/">RV detailing</a>, '
+            'send vehicle details to request an individual quote.</p>')
+
+
 for article in articles:
     publication_date = date.fromisoformat(article['publicationDate'])
     slug = article['slug']
@@ -80,6 +110,7 @@ for article in articles:
          'datePublished': publication_date.isoformat()}]}
     sections = ''.join('<section><h2>' + escape(section['heading']) + '</h2>'
                        + ''.join('<p>' + escape(paragraph) + '</p>' for paragraph in section['paragraphs'])
+                       + (price_comparison() if section.get('priceComparison') else '')
                        + '</section>' for section in article['sections'])
     links = ''.join(f'<li><a href="{escape(path, quote=True)}">{escape(label)}</a></li>'
                     for label, path in article['links'])
