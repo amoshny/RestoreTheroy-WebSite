@@ -25,6 +25,7 @@ jobs:
           npm test
           python3 -m unittest discover -s tests -p 'test_blg_import.py'
           python3 tools/sync-blog.py --check
+          python3 tools/sync-expanded-areas.py --check
           python3 tools/check-site.py
           python3 tools/sync-results.py --check
           python3 tools/sync-pricing.py --check
@@ -45,3 +46,4 @@ jobs:
             sleep 1
           done
           npm run test:browser
+          node tests/area-pages-browser.cjs
