@@ -204,8 +204,8 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-area-image-card span{position:absolute;z-index:1;bottom:16px;left:18px;right:12px;font:600 clamp(17px,2vw,24px)/1.15 Manrope,Arial,sans-serif}
 .rt-pgh-site .rt-area-image-card:focus-visible{outline:3px solid #9bd9b5;outline-offset:4px}
 .rt-pgh-site .rt-area-image-note{color:#a8b7ad;font-size:13px;line-height:1.5;margin:18px auto 0}
-.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9){grid-column:2}
-@media(max-width:900px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9){grid-column:auto}}
+.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9):nth-last-child(2){grid-column:2}
+@media(max-width:900px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9):nth-last-child(2){grid-column:auto}}
 @media(max-width:600px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt-pgh-site .rt-area-image-card{border-radius:12px}.rt-pgh-site .rt-area-image-card span{left:10px;bottom:10px;font-size:15px}.rt-pgh-site .rt-areas h2{font-size:46px}}
 @media(prefers-reduced-motion:reduce){.rt-pgh-site .rt-area-image-card img{transition:none}}
 
