@@ -1,0 +1,326 @@
+[
+  {
+    "name": "Pacific Beach",
+    "slug": "pacific-beach",
+    "description": "Mobile auto detailing in Pacific Beach for beach-day sand, everyday cabins and exterior care at an approved home or workplace parking space.",
+    "hero": "Beach days and everyday driving can leave the car feeling a little less fresh. I bring owner-operated mobile detailing to Pacific Beach, with my own water, power and equipment, and confirm your scope and final price before work begins.",
+    "planningTitle": "Plan a Pacific Beach detail after a beach day",
+    "planning": [
+      "Pacific Beach sits between the Pacific Ocean and Mission Bay. If sand has collected under mats, along seat rails or in the cargo area, send a few photos so I can assess the condition rather than guess from the outside of the car.",
+      "Some homes and apartments have limited parking. Arrange a permitted space where both the vehicle and equipment can fit without obstructing the sidewalk or traffic. Do not assume public beach or curb parking authorizes detailing. Confirm any exterior-wash restrictions and an appropriate runoff setup before the appointment."
+    ],
+    "questions": [
+      [
+        "Can you remove beach sand from my car?",
+        "Routine vacuuming is part of Interior Detail. Heavy, embedded sand or intensive carpet work may take additional assessment. Send floor and cargo photos first."
+      ],
+      [
+        "Can I get just the interior cleaned if washing is not allowed?",
+        "Yes, ask about Interior Detail if your property permits cabin cleaning but restricts exterior washing. Access, equipment placement and wastewater conditions still matter."
+      ],
+      [
+        "Do you work from a public parking spot near the beach?",
+        "A parking spot is not permission for a mobile detail. Please arrange a permitted home, workplace or other approved private area where the work can be done safely."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/planning/community-plans/pacific-beach",
+    "sourceLabel": "Pacific Beach community planning information",
+    "proof": "See the actual Lincoln rear-seat and floor comparison for an example of the type of cabin work I perform elsewhere in San Diego.",
+    "proofURL": "/results/lincoln-rear-seat-deep-clean/",
+    "proofLabel": "Lincoln interior before and after",
+    "related": [
+      "clairemont",
+      "la-jolla",
+      "mission-valley"
+    ],
+    "image_alt": "Black Honda exterior finish"
+  },
+  {
+    "name": "Clairemont",
+    "slug": "clairemont",
+    "description": "Owner-operated mobile car detailing in Clairemont. Learn how driveway slope, clearance and cabin condition affect an appointment and quote.",
+    "hero": "Book mobile detailing at your home or an approved workplace in Clairemont instead of spending time driving to a shop. I come equipped with my own water and power, inspect your vehicle and agree the price with you before starting.",
+    "planningTitle": "Choose a workable driveway in Clairemont",
+    "planning": [
+      "Clairemont is a community of mesas and canyons, with residential areas and commercial centers. For a driveway appointment, check that the car sits on a reasonably level, stable surface and that I can open its doors and reach around it safely.",
+      "If the driveway is unusually steep, narrow or shared, tell me when requesting a quote. An accessible alternate space at home or a permitted workplace may make the visit much simpler. If exterior cleaning is requested, the parking surface and wash-water arrangements must also work for the location."
+    ],
+    "questions": [
+      [
+        "My driveway is steep; can you still detail my vehicle?",
+        "Possibly, but I need to review the gradient and available room. Please send a photo of the space without private house numbers, faces or license plates."
+      ],
+      [
+        "What about a family vehicle with food crumbs or pet hair?",
+        "Routine vacuuming and minor pet hair removal are included where practical. Heavy pet hair, stains or extraction may be quoted separately after photos."
+      ],
+      [
+        "Will I need to provide a hose and outlet?",
+        "No. I bring my own equipment, water and power. I still need permitted, accessible parking and a safe equipment setup."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/planning/community-plans/clairemont",
+    "sourceLabel": "Clairemont community planning information",
+    "proof": "Compare a real Lincoln rear-seat and footwell cleaning result from the Restore Theory portfolio; it shows visible work rather than a stock image.",
+    "proofURL": "/results/lincoln-rear-seat-deep-clean/",
+    "proofLabel": "Rear-seat cleaning example",
+    "related": [
+      "pacific-beach",
+      "university-city",
+      "mission-valley"
+    ],
+    "image_alt": "Clean black rear seats and floor liners"
+  },
+  {
+    "name": "Mission Valley",
+    "slug": "mission-valley",
+    "description": "Mobile car detailing in Mission Valley for apartments, condominiums and approved workplace parking. Check access before requesting your quote.",
+    "hero": "I provide mobile auto detailing at homes and approved workplaces in Mission Valley. If your vehicle is at an apartment, condo or work parking structure, send the access details first so I can check whether a mobile appointment will work.",
+    "planningTitle": "Arrange a Mission Valley appointment around shared parking",
+    "planning": [
+      "Mission Valley has offices, hotels, retail centers and a growing residential community. Apartment and mixed-use garages often need extra planning: find out whether a third-party detailer may work there and whether interior-only cleaning and exterior washing are treated differently.",
+      "An assigned space may not leave enough room for open car doors and equipment. Tell me about vehicle clearance, visitor check-in, loading access and property rules before I confirm your appointment. A fuel-powered generator cannot be operated inside an enclosed garage; if needed, we can discuss a different permitted outdoor spot."
+    ],
+    "questions": [
+      [
+        "Can you detail my car in my apartment garage?",
+        "Only if the property permits the service and the space allows a safe, suitable setup. An enclosed garage is not suitable for running a fuel-powered generator."
+      ],
+      [
+        "Can I leave the vehicle at work during my appointment?",
+        "Yes, if you arrange approved workplace parking and access to the vehicle. We can confirm handoff, scope and timing directly before the appointment."
+      ],
+      [
+        "Do you need a parking pass or gate code?",
+        "Please arrange any visitor process with the property in advance. Let me know the access procedure without putting private access codes into a public message."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/planning/community-plans/mission-valley",
+    "sourceLabel": "Mission Valley community planning information",
+    "proof": "The apartment detailing guide explains how to confirm property permission, garage clearance and equipment safety before scheduling.",
+    "proofURL": "/blog/apartment-mobile-detailing/",
+    "proofLabel": "Apartment detailing checklist",
+    "related": [
+      "clairemont",
+      "pacific-beach",
+      "university-city"
+    ],
+    "image_alt": "Gray front cabin and carpet after detailing"
+  },
+  {
+    "name": "La Jolla",
+    "slug": "la-jolla",
+    "description": "Premium mobile auto detailing in La Jolla for coastal driving and residential parking. Owner-operated service with a clear quote before work.",
+    "hero": "Care for your vehicle without the trip to a shop. I come to suitable homes and approved workplaces in La Jolla, bringing a complete mobile setup and personally confirming the service, condition and final quote before work begins.",
+    "planningTitle": "Plan a La Jolla visit around coastal driving and driveway access",
+    "planning": [
+      "La Jolla’s coastal neighborhoods, canyons and hillsides have very different types of parking. A level work area with room around the car is important, especially when a driveway slopes or the parking space borders a shared access road.",
+      "After coastal drives, ask about a routine exterior wash for loose grime and interior care for sand on floor mats. If paint has existing defects or a vehicle needs a more intensive treatment, send clear photos first; paint correction, ceramic coating and paint restoration are not part of the standard packages."
+    ],
+    "questions": [
+      [
+        "Can you wash my car after coastal driving?",
+        "Full Detail includes a foam hand wash, wheels, tires and basic spray wax, where parking and wastewater conditions allow. Existing paint defects may remain."
+      ],
+      [
+        "Can you detail a vehicle on a sloped driveway?",
+        "Send the angle and available space in advance. If the planned parking spot is not suitable, we will discuss a different permitted location."
+      ],
+      [
+        "Do you provide special paint correction or ceramic coating?",
+        "Those are not part of the standard packages. I can explain the difference between routine exterior care and more extensive paint work without promising a result I cannot provide."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/planning/community-plans/la-jolla",
+    "sourceLabel": "La Jolla community planning information",
+    "proof": "The Tesla sale-preparation case in Torrey Highlands shows a documented example of care for a similar vehicle type. Existing paint condition and results differ from car to car.",
+    "proofURL": "/results/tesla-model-3-sale-prep-torrey-highlands/",
+    "proofLabel": "Tesla sale-preparation detail",
+    "related": [
+      "pacific-beach",
+      "university-city",
+      "del-mar"
+    ],
+    "image_alt": "White Tesla side paint and wheels"
+  },
+  {
+    "name": "University City",
+    "slug": "university-city",
+    "description": "Mobile detailing in University City and UTC neighborhoods. Arrange apartment, home or approved office parking for cabin or inside-and-out care.",
+    "hero": "I bring mobile car detailing to University City, including suitable homes and approved workplace spaces around UTC. If you park at an office complex, condo or apartment, confirm access with me before booking. I supply the water, power and equipment.",
+    "planningTitle": "Plan an apartment or workplace detail in University City",
+    "planning": [
+      "University City includes higher-density housing in the north, more single-family housing in the south and major employment centers. Parking arrangements can vary substantially between a driveway, assigned residential stall and office parking area.",
+      "For workplace service, ask the property or facilities team whether detailing is allowed and where the service vehicle may park. For apartment parking, confirm whether exterior washing is permitted as well as cabin care. Send vehicle photos, ZIP code and a description of the approved location so I can quote the right scope."
+    ],
+    "questions": [
+      [
+        "Can you detail my car while I work near UTC?",
+        "Yes, where the property approves the work and there is suitable access. Let me know the parking instructions and how I can access the keys."
+      ],
+      [
+        "Do I need to give you access to a charging station or power outlet?",
+        "No. I bring my own water and power. If you drive an EV, we can discuss the materials and cleaning needs before work begins."
+      ],
+      [
+        "Is the Full Detail available in shared parking?",
+        "Only when the site permits both interior cleaning and exterior washing, with safe equipment placement and appropriate wash-water handling. Otherwise ask about interior-only service."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/citycouncil/cd1/communities/university",
+    "sourceLabel": "University City community information",
+    "proof": "For details on cleaning screens and EV cabin materials, see the Tesla owner guide. It complements the ordinary Interior and Full Detail package scope.",
+    "proofURL": "/blog/tesla-detailer/",
+    "proofLabel": "Tesla owner cleaning guide",
+    "related": [
+      "clairemont",
+      "la-jolla",
+      "carmel-valley"
+    ],
+    "image_alt": "Tesla white front seats and center console"
+  },
+  {
+    "name": "Carmel Valley",
+    "slug": "carmel-valley",
+    "description": "Mobile auto detailing in Carmel Valley at permitted homes or workplaces. Compare everyday cabin refreshes, family-car cleaning and Full Detail.",
+    "hero": "Get a cleaner vehicle while you are at home or an approved workplace in Carmel Valley. I personally handle the detail, bring my own water and electrical power, and agree on the necessary service before I start.",
+    "planningTitle": "A practical detailing appointment for Carmel Valley family vehicles",
+    "planning": [
+      "Carmel Valley is a planned residential community along the I-5 corridor. If a vehicle is shared by the family, the spots that need attention may include rear seats, floor mats, cupholders and the cargo area. Remove personal items and child seats that you want cleaned around before the appointment.",
+      "For homes with shared visitor parking or an HOA, check the rules for outside service providers and exterior washing. A private or approved work area needs adequate door clearance. If food spills or recurring pet hair are the main concern, note them in the quote form and include photos so I can assess whether extra treatment is needed."
+    ],
+    "questions": [
+      [
+        "Should I remove child seats first?",
+        "Please remove personal belongings and any child safety seats yourself before the appointment if cleaning underneath is needed. I do not promise removal or reinstallation of a child safety seat."
+      ],
+      [
+        "Can you clean the rear seats and cargo area of a family car?",
+        "Tell me which areas need attention and send photos of significant stains or pet hair. Routine interior care is included; intensive treatment depends on condition and the agreed scope."
+      ],
+      [
+        "Do prices change for SUVs?",
+        "Yes, starting prices apply to standard sedans. Vehicle size, condition and additional work affect the final quote, which I confirm with you."
+      ]
+    ],
+    "source": "https://www.sandiego.gov/planning/community-plans/carmel-valley",
+    "sourceLabel": "Carmel Valley community planning information",
+    "proof": "See the documented Lincoln rear-seat and floor result, which shows the kind of cabin areas a detailed vehicle assessment covers.",
+    "proofURL": "/results/lincoln-rear-seat-deep-clean/",
+    "proofLabel": "Lincoln rear cabin cleaning result",
+    "related": [
+      "university-city",
+      "del-mar",
+      "torrey-highlands"
+    ],
+    "image_alt": "Lincoln rear seating and floor after cleaning"
+  },
+  {
+    "name": "Del Mar",
+    "slug": "del-mar",
+    "description": "Owner-operated mobile car detailing in Del Mar. Plan private parking, beach sand cleanup and exterior care with permission and upfront pricing.",
+    "hero": "Book premium mobile detailing in Del Mar at a suitable home or approved workplace rather than making a separate trip to a shop. I bring water, power and equipment and work directly with you to confirm the service and final price.",
+    "planningTitle": "Arrange private parking for a Del Mar detailing visit",
+    "planning": [
+      "The City of Del Mar describes limited and actively managed coastal and downtown parking. Public parking availability is not authorization to operate a detailing service there. The ideal appointment is at a permitted private space with safe access and adequate clearance.",
+      "If salt spray, sand or everyday grime are your concern, tell me what the vehicle needs. The Full Detail includes maintenance exterior care and interior cleaning, subject to wash-water and site suitability. If outside washing is not permitted where you park, an Interior Detail at an approved space may be a more appropriate option."
+    ],
+    "questions": [
+      [
+        "Can you detail my car while I am near the beach?",
+        "Plan a permitted private location with the property owner or manager. I do not assume a beach lot, metered space or public curb permits detailing."
+      ],
+      [
+        "What is included if I choose Full Detail after a beach trip?",
+        "The standard scope combines interior cleaning with foam hand wash, wheel and tire care and basic spray wax. Heavy sand, stubborn marks and paint condition can change the quote."
+      ],
+      [
+        "Can I arrange a detail at a vacation rental?",
+        "Only with permission from the property owner or manager and a safe suitable parking setup. Send the parking details first, without sharing private access codes in a public message."
+      ]
+    ],
+    "source": "https://www.delmar.ca.us/201/Parking-Information",
+    "sourceLabel": "City of Del Mar parking information",
+    "proof": "View a documented Range Rover exterior case from Sabre Springs to see real maintenance cleaning results, rather than an image of a claimed Del Mar job.",
+    "proofURL": "/results/range-rover-exterior-detail/",
+    "proofLabel": "Range Rover exterior comparison",
+    "related": [
+      "carmel-valley",
+      "la-jolla",
+      "rancho-santa-fe"
+    ],
+    "image_alt": "Green GMC paint and wheel finish"
+  },
+  {
+    "name": "Rancho Santa Fe",
+    "slug": "rancho-santa-fe",
+    "description": "Premium owner-operated mobile detailing in Rancho Santa Fe. Confirm gates, driveway access and individual vehicle requirements before your visit.",
+    "hero": "Restore Theory brings a personal, mobile detailing service to suitable homes and approved workplace parking in Rancho Santa Fe. I handle the work myself and confirm your vehicle’s materials, condition, service scope and final price directly with you.",
+    "planningTitle": "Confirm property access for a Rancho Santa Fe visit",
+    "planning": [
+      "The county’s San Dieguito planning information identifies a predominantly low-density residential setting that includes Rancho Santa Fe. Larger lots and private access do not automatically guarantee a suitable work area, so confirm any gate or visitor process and a level space where both the car and equipment can fit.",
+      "If you have several vehicles, let me know each model, condition and service needed separately. For premium leather, trim or other sensitive cabin materials, share photos before booking. Routine care and optional assessments are distinct; I do not promise restoration of worn material or paint defects."
+    ],
+    "questions": [
+      [
+        "Can you work inside a gated property?",
+        "Yes, when you authorize visitor access and provide a suitable permitted space. Confirm how I should enter before the appointment without sending access credentials publicly."
+      ],
+      [
+        "Can I request more than one vehicle at the same property?",
+        "Send each vehicle's model and what it needs. I can assess each scope and confirm individual quotes and a workable schedule."
+      ],
+      [
+        "Do you handle custom leather or specialty trim?",
+        "Let me know the material and send photos. I assess compatible routine cleaning and any optional treatment; existing wear, discoloration or damage may remain."
+      ]
+    ],
+    "source": "https://www.sandiegocounty.gov/content/sdc/pds/gpupdate/comm/sdieguito.html",
+    "sourceLabel": "County San Dieguito community planning information",
+    "proof": "This documented brown-leather cabin result from Poway illustrates the type of interior finish and before-and-after detail available in the wider portfolio.",
+    "proofURL": "/results/brown-leather-cabin-detail/",
+    "proofLabel": "Brown leather interior result",
+    "related": [
+      "del-mar",
+      "carmel-valley",
+      "rancho-bernardo"
+    ],
+    "image_alt": "Dark rear cabin and leather trim"
+  },
+  {
+    "name": "Escondido",
+    "slug": "escondido",
+    "description": "Mobile auto detailing in Escondido for daily drivers, SUVs and work vehicles. Send the ZIP and parking details to confirm scope and appointment.",
+    "hero": "I offer owner-operated mobile car detailing in Escondido, including approved home or workplace parking for daily drivers and work vehicles. Send the vehicle model, ZIP and condition so I can check coverage, plan the visit and confirm the quote.",
+    "planningTitle": "Plan an Escondido detail for the way you use your vehicle",
+    "planning": [
+      "Escondido is a North County city, with a downtown core along Grand Avenue as well as residential neighborhoods. Choose a permitted home or workplace location where the vehicle and mobile equipment can fit; for workplace or shared parking, obtain permission from the property.",
+      "For a work truck or heavily used vehicle, clear tools, supplies and personal belongings before the visit. Point out the particular seats, floor or cargo areas that need attention. I can assess an interior refresh or inside-and-out detail, including whether heavy soil or fabric extraction should be quoted separately."
+    ],
+    "questions": [
+      [
+        "Can you clean a work truck or commuter vehicle?",
+        "Yes, share the model and condition of the cabin. Pickups are individually quoted; significant soil, stains or extraction may require separate treatment."
+      ],
+      [
+        "What if my workplace has a narrow parking area?",
+        "Arrange suitable permitted parking where vehicle doors can open and equipment can be placed safely. If the site does not work, we will discuss an alternate approved location."
+      ],
+      [
+        "How do I confirm availability in Escondido?",
+        "Send your service ZIP code and preferred appointment details. I will confirm the exact location, vehicle scope, availability and final price before work begins."
+      ]
+    ],
+    "source": "https://www.escondido.gov/DocumentCenter/View/1825/2021---2029-General-Plan-Housing-Element-PDF",
+    "sourceLabel": "City of Escondido housing and community planning information",
+    "proof": "The Toyota Tundra work-truck detail in Rancho Peñasquitos is a real example of a used vehicle with cabin and exterior needs; it is not an Escondido job claim.",
+    "proofURL": "/results/toyota-tundra-work-truck-full-detail/",
+    "proofLabel": "Tundra work-truck detail",
+    "related": [
+      "rancho-bernardo",
+      "poway",
+      "rancho-santa-fe"
+    ],
+    "image_alt": "Clean fabric front seats and dashboard"
+  }
+]
