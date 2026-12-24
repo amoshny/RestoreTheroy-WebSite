@@ -15,12 +15,21 @@ Use the official service pages for current inclusions and starting prices. Vehic
 
 ## Service areas
 
-- [Service areas](https://restoretheory.net/service-areas/): 4S Ranch, Carmel Mountain Ranch, Mira Mesa, Miramar, Poway, Rancho Bernardo, Rancho Peñasquitos, Sabre Springs, Scripps Ranch and Torrey Highlands. Also serving Pacific Beach, Clairemont, Mission Valley, La Jolla, University City, Carmel Valley, Del Mar, Rancho Santa Fe and Escondido by appointment; submit ZIP and parking details for availability.
+- [Service areas](https://restoretheory.net/service-areas/): 4S Ranch, Carmel Mountain Ranch, Mira Mesa, Miramar, Poway, Rancho Bernardo, Rancho Peñasquitos, Sabre Springs, Scripps Ranch, Torrey Highlands, Pacific Beach, Clairemont, Mission Valley, La Jolla, University City, Carmel Valley, Del Mar, Rancho Santa Fe, Escondido. Confirm ZIP, parking and availability before an appointment.
 - [Poway](https://restoretheory.net/mobile-detailing-poway/)
 - [Rancho Peñasquitos](https://restoretheory.net/mobile-detailing-rancho-penasquitos/)
 - [Rancho Bernardo](https://restoretheory.net/mobile-detailing-rancho-bernardo/)
 - [Scripps Ranch](https://restoretheory.net/mobile-detailing-scripps-ranch/)
 - [4S Ranch](https://restoretheory.net/mobile-detailing-4s-ranch/)
+- [Pacific Beach](https://restoretheory.net/mobile-detailing-pacific-beach/)
+- [Clairemont](https://restoretheory.net/mobile-detailing-clairemont/)
+- [Mission Valley](https://restoretheory.net/mobile-detailing-mission-valley/)
+- [La Jolla](https://restoretheory.net/mobile-detailing-la-jolla/)
+- [University City](https://restoretheory.net/mobile-detailing-university-city/)
+- [Carmel Valley](https://restoretheory.net/mobile-detailing-carmel-valley/)
+- [Del Mar](https://restoretheory.net/mobile-detailing-del-mar/)
+- [Rancho Santa Fe](https://restoretheory.net/mobile-detailing-rancho-santa-fe/)
+- [Escondido](https://restoretheory.net/mobile-detailing-escondido/)
 
 ## Real work and practical guidance
 

@@ -1,0 +1,76 @@
+// Local-only browser QA for all nine newly generated areas. No live submissions, Ads, or outside requests.
+const {chromium} = require('playwright'), assert = require('node:assert/strict');
+const areas = require('../service-areas.json');
+const expanded = areas.filter(a => a.card_image);
+const base = 'http://127.0.0.1:8000';
+(async()=>{
+ const b = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH || undefined});
+ try {
+  for (const width of [320,390,768,1440]) {
+   const ctx=await b.newContext({viewport:{width,height:900}});
+   const p=await ctx.newPage(), errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   await p.route('https://**/*',route=>route.abort());
+   for (const hub of ['/', '/service-areas/']) {
+    assert.equal((await p.goto(base+hub)).status(),200);
+    const cards=p.locator('.rt-area-image-grid .rt-area-image-card');
+    assert.equal(await cards.count(),areas.length);
+    assert.equal(await p.locator('#expanded-coverage').count(),0);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+    for (const area of expanded) {
+      const card=cards.filter({hasText:area.name});
+      assert.equal(await card.count(),1);
+      assert.equal(await card.getAttribute('href'),'/mobile-detailing-'+area.slug+'/');
+      const img=card.locator('img');
+      assert.equal(await img.getAttribute('src'),area.card_image.src);
+      assert.equal(Number(await img.getAttribute('width')),area.card_image.width);
+      assert.equal(Number(await img.getAttribute('height')),area.card_image.height);
+    }
+   }
+   for (const area of expanded) {
+    const path='/mobile-detailing-'+area.slug+'/';
+    const card=p.locator('.rt-area-image-grid a[href="'+path+'"]');
+    await card.click();
+    await p.waitForURL(base+path);
+    assert.equal(await p.locator('h1').count(),1);
+    assert.equal(await p.locator('h1').innerText().then(s=>s.toLowerCase()),('Mobile auto detailing in '+area.name).toLowerCase());
+    assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'),'https://restoretheory.net'+path);
+    assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),'https://restoretheory.net'+area.card_image.src);
+    assert.match(await p.title(),new RegExp(area.name));
+    assert.equal(await p.locator('.rt-detail-hero img').count(),1);
+    const hero=p.locator('.rt-detail-hero img');
+    await hero.waitFor({state:'visible'});
+    await p.waitForFunction(()=>{const i=document.querySelector('.rt-detail-hero img');return i?.complete&&i.naturalWidth>0});
+    const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
+    assert.deepEqual(dimensions,[area.card_image.width,area.card_image.height]);
+    assert.equal(await p.locator('.rt-faq-item').count(),3);
+    assert.ok(await p.locator('a[href="/interior-detailing/"]').count()>0);
+    assert.ok(await p.locator('a[href="/essential-detail/"]').count()>0);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,area.slug+' overflow at '+width);
+    const quote=p.locator('.rt-detail-hero .rt-hero-actions a[href^="/request-a-quote/"]');
+    assert.equal(await quote.getAttribute('href'),'/request-a-quote/?area='+area.slug);
+    assert.equal(await p.locator('.rt-detail-hero .rt-hero-actions a[href="tel:+18588882707"]').isVisible(),true);
+    if(width<=700){
+      const dock=p.locator('.rt-mobile-call-dock.rt-booking-dock');
+      await p.locator('#area-questions').scrollIntoViewIfNeeded();
+      await dock.waitFor({state:'visible'});
+      const links=await dock.locator('a').count();assert.equal(links,2);
+      for(const a of await dock.locator('a').all()){
+        const box=await a.boundingBox();
+        assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width,area.slug+' contact target');
+      }
+    }
+    // Confirm the actual quote form receives the selected area without sending any request.
+    await quote.click();
+    await p.waitForURL(base+'/request-a-quote/?area='+area.slug);
+    await p.locator('#rt-requested-area').waitFor({state:'visible'});
+    assert.match(await p.locator('#rt-requested-area').innerText(),new RegExp(area.name));
+    assert.equal(await p.locator('#rt-quote-form [required]').count(),4);
+    await p.goto(base+'/service-areas/');
+   }
+   assert.deepEqual(errors,[]);
+   console.log(width+'px: nineteen cards on both hubs; all nine area pages, image dimensions, metadata, links, FAQ, contact actions, quote preselection and no overflow passed');
+   await ctx.close();
+  }
+ } finally {await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
