@@ -83,13 +83,21 @@ for article in articles:
                        + '</section>' for section in article['sections'])
     links = ''.join(f'<li><a href="{escape(path, quote=True)}">{escape(label)}</a></li>'
                     for label, path in article['links'])
+    hero_answer = (f'<p class="rt-detail-lead">{escape(article["heroAnswer"])}</p>'
+                   if article.get('heroAnswer') else '')
+    hero_links = ('<div class="rt-hero-actions">' + ''.join(
+        f'<a class="{("rt-primary rt-hero-text" if i == 0 else "rt-quote-secondary")}" href="{escape(path, quote=True)}">{escape(label)}</a>'
+        for i, (label, path) in enumerate(article.get('heroLinks', []))) + '</div>') if article.get('heroLinks') else ''
+    case_links = ('<p>Compare real jobs with different cleaning needs: ' + ' and '.join(
+        f'<a href="{escape(path, quote=True)}">{escape(label)}</a>'
+        for label, path in article.get('caseLinks', [])) + '. These examples are not fixed-price quotes.</p>') if article.get('caseLinks') else ''
     related = ''.join(f'<a href="/blog/{escape(other["slug"], quote=True)}/">{escape(other["title"])} →</a>'
                       for other in articles if other != article)
     cover_source = sources(article['image'], article.get('imagePreview'), article['imageDimensions'][0], '(max-width: 700px) 90vw, 680px')
     main = f'''<main id="main-content">
       <nav class="container rt-detail-path" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span aria-current="page">{escape(title)}</span></nav>
-      <header class="rt-detail-hero" id="top"><div class="container"><p class="rt-section-kicker">{escape(article['category']).upper()} · BY ACE</p><h1>{escape(title)}</h1><p class="rt-detail-lead">{escape(article['summary'])}</p><p class="rt-blog-date">Published <time datetime="{publication_date.isoformat()}">{publication_date.strftime('%B %-d, %Y')}</time> · Ace, Restore Theory</p></div></header>
-      <article class="rt-detail-section"><div class="container rt-detail-reading"><figure class="rt-detail-photo rt-blog-cover"><img {cover_source} alt="{escape(article['imageAlt'], quote=True)}" width="{article['imageDimensions'][0]}" height="{article['imageDimensions'][1]}" decoding="async" fetchpriority="high"><figcaption>Real Restore Theory work</figcaption></figure>{sections}<h2>Explore your options</h2><ul>{links}</ul><p>Send photos of your own vehicle for an assessment. Pricing and results depend on its size, materials and condition.</p></div></article>
+      <header class="rt-detail-hero" id="top"><div class="container"><p class="rt-section-kicker">{escape(article['category']).upper()} · BY ACE</p><h1>{escape(title)}</h1><p class="rt-detail-lead">{escape(article['summary'])}</p>{hero_answer}{hero_links}<p class="rt-blog-date">Published <time datetime="{publication_date.isoformat()}">{publication_date.strftime('%B %-d, %Y')}</time> · Ace, Restore Theory</p></div></header>
+      <article class="rt-detail-section"><div class="container rt-detail-reading"><figure class="rt-detail-photo rt-blog-cover"><img {cover_source} alt="{escape(article['imageAlt'], quote=True)}" width="{article['imageDimensions'][0]}" height="{article['imageDimensions'][1]}" decoding="async" fetchpriority="high"><figcaption>Real Restore Theory work</figcaption></figure>{sections}{case_links}<h2>Explore your options</h2><ul>{links}</ul><p>Send photos of your own vehicle for an assessment. Pricing and results depend on its size, materials and condition.</p></div></article>
       <nav class="rt-detail-section" aria-label="Related detailing advice"><div class="container"><h2>Related articles</h2><div class="rt-detail-link-list">{related}</div><p><a href="/blog/">All detailing tips →</a></p></div></nav>
     </main>'''
     write(Path('blog') / slug / 'index.html', render(title, article['description'], 'blog/' + slug + '/', article['image'], main, schema, True))
