@@ -208,6 +208,12 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 @media(max-width:900px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-pgh-site .rt-area-image-grid .rt-area-image-card:nth-child(9):nth-last-child(2){grid-column:auto}}
 @media(max-width:600px){.rt-pgh-site .rt-area-image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt-pgh-site .rt-area-image-card{border-radius:12px}.rt-pgh-site .rt-area-image-card span{left:10px;bottom:10px;font-size:15px}.rt-pgh-site .rt-areas h2{font-size:46px}}
 @media(prefers-reduced-motion:reduce){.rt-pgh-site .rt-area-image-card img{transition:none}}
+.rt-pgh-site .rt-results-compact {background:#111b16;}
+.rt-pgh-site .rt-results-compact-inner {display:flex;align-items:end;justify-content:space-between;gap:clamp(24px,5vw,80px);}
+.rt-pgh-site .rt-results-compact-inner > div {max-width:720px;}
+.rt-pgh-site .rt-results-compact-inner h2 {text-wrap:balance;}
+.rt-pgh-site .rt-results-compact-inner .rt-primary {flex:none;max-width:100%;}
+@media(max-width:700px){.rt-pgh-site .rt-results-compact-inner {display:block;}.rt-pgh-site .rt-results-compact-inner .rt-primary {display:inline-flex;margin-top:22px;}}
 
 /* Useful customer guides in the same visual system. */
 .rt-pgh-site .rt-blog-intro{max-width:700px;color:#c4cec9;line-height:1.6}

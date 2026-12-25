@@ -162,7 +162,8 @@
 .rt-area-page .rt-detail-hero h1 {max-width: 17ch; text-wrap: balance;}
 .rt-area-page .rt-detail-hero .rt-detail-lead {max-width: 54ch;}
 .rt-area-page .rt-detail-intro-photo .rt-detail-photo {border-radius: 18px;}
-.rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 4 / 5; object-position: center;}
+.rt-area-page .rt-detail-intro-photo .rt-detail-photo {background:#142019;}
+.rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio:auto;max-height:680px;object-fit:contain;object-position:center;}
 .rt-area-page .rt-detail-photo figcaption {padding: 9px 14px; font-size: 12px; line-height: 1.4;}
 .rt-area-page .rt-detail-hero .rt-hero-actions > a {min-height: 52px;}
 @media (min-width: 701px) {
@@ -171,5 +172,24 @@
 @media (max-width: 700px) {
     .rt-area-page .rt-detail-hero h1 {font-size: clamp(34px, 9vw, 48px);}
     .rt-area-page .rt-detail-hero .rt-hero-actions > a {flex: 1 1 160px;}
-    .rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio: 4 / 3;}
+    .rt-area-page .rt-detail-intro-photo .rt-detail-photo img {aspect-ratio:auto;max-height:500px;}
+}
+
+/* Editorial cabin proof, sourced from distinct existing portfolio previews. */
+.rt-area-page .rt-interior-feature {background:#101915;color:#f6f7f3;padding-block:clamp(56px,7vw,108px);}
+.rt-area-page .rt-interior-grid {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;gap:clamp(28px,5vw,88px);}
+.rt-area-page .rt-interior-grid figure {margin:0;min-width:0;}
+.rt-area-page .rt-interior-grid img {display:block;width:100%;max-height:610px;object-fit:cover;aspect-ratio:5/4;border-radius:18px;}
+.rt-area-page .rt-interior-grid figcaption {font-size:12px;line-height:1.5;color:#c0d2c6;margin-top:12px;}
+.rt-area-page .rt-interior-copy {min-width:0;max-width:490px;}
+.rt-area-page .rt-interior-copy h2 {font-size:clamp(32px,4vw,58px);line-height:1.08;letter-spacing:-.04em;text-wrap:balance;}
+.rt-area-page .rt-interior-copy p:not(.rt-section-kicker) {font-size:clamp(16px,1.5vw,19px);line-height:1.65;color:#d5e0d8;}
+.rt-area-page .rt-interior-copy .rt-detail-link-list a {color:#c7f0d2;}
+.rt-area-page .rt-interior-feature--image-right figure {order:2;}
+.rt-area-page .rt-interior-feature--image-wide .rt-interior-grid {grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);}
+.rt-area-page .rt-interior-feature--image-wide figure {order:2;}
+@media(max-width:700px){
+  .rt-area-page .rt-interior-grid,.rt-area-page .rt-interior-feature--image-wide .rt-interior-grid {grid-template-columns:1fr;}
+  .rt-area-page .rt-interior-grid figure,.rt-area-page .rt-interior-feature--image-right figure,.rt-area-page .rt-interior-feature--image-wide figure {order:0;}
+  .rt-area-page .rt-interior-grid img {max-height:440px;}
 }

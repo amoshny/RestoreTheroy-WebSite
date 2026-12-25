@@ -15,6 +15,8 @@ assert.ok(cardBytes <= 900000, 'Area grid exceeds 900 KB combined image budget')
 const expanded = areas.filter(a => a.card_image);
 assert.equal(new Set(areas.map(a => (a.hero_image || a.card_image).src)).size, areas.length,
   'Every area needs a distinct hero image');
+assert.equal(new Set(areas.map(a => a.interior_image?.src)).size, areas.length,
+  'Each area needs a distinct interior portfolio image');
 const base = 'http://127.0.0.1:8000';
 (async()=>{
  const b = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH || undefined});
@@ -83,6 +85,12 @@ const base = 'http://127.0.0.1:8000';
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
     assert.equal(await hero.getAttribute('src'),heroImage.src);
     assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
+    const interior=p.locator('.rt-interior-feature img');
+    assert.equal(await interior.count(),1,area.slug+' needs an interior example');
+    assert.equal(await interior.getAttribute('src'),area.interior_image.src);
+    assert.equal(await interior.getAttribute('alt'),area.interior_image.alt);
+    await interior.scrollIntoViewIfNeeded();
+    await p.waitForFunction(()=>{const i=document.querySelector('.rt-interior-feature img');return i?.complete&&i.naturalWidth>0});
     assert.notEqual(await hero.getAttribute('alt'),'Real Restore Theory detailing work shown as a portfolio example');
     if (area.slug === 'torrey-highlands') {
       assert.equal(await p.locator('main a[href="/results/toyota-prius-delivery-interior/"]').count(),1);

@@ -14,6 +14,7 @@ areas = json.loads((root / 'service-areas.json').read_text())
 by_slug = {a['slug']: a for a in areas}
 copy = json.loads((root / 'tools/expanded-area-data.json').read_text())
 template = (root / 'tools/expanded-area-template.html').read_text()
+from sync_area_visuals import interior_feature
 prices = json.loads((root / 'pricing.js').read_text().split('const rtPricing = ', 1)[1].split(';\n', 1)[0])['services']
 assert len(by_slug) == len(areas), 'Duplicate service area slug'
 assert set(a['slug'] for a in copy).issubset(by_slug), 'Expanded area data must reference existing service areas'
@@ -63,6 +64,7 @@ for a in copy:
         'INTERIOR_PRICE': prices['interior-only']['base'], 'FULL_PRICE': prices['essential']['base'],
         'QUESTIONS': questions, 'PROOF': escape(a['proof']), 'PROOF_URL': a['proofURL'],
         'PROOF_LABEL': escape(a['proofLabel']), 'RELATED_LINKS': links,
+        'INTERIOR_FEATURE': interior_feature(area, areas.index(area)),
     }
     page = re.sub(r'\{\{([A-Z_]+)\}\}', lambda m: str(values[m[1]]), template)
     assert '{{' not in page, slug
