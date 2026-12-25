@@ -16,7 +16,13 @@ def card(area):
             f'<img src="{escape(image["src"])}" width="{image["width"]}" height="{image["height"]}" loading="lazy" decoding="async" '
             f'alt=""><span>{escape(area["name"])}</span></a>')
 
-cards = '\n'.join(card(area) for area in areas)
+priority_slugs = ["rancho-penasquitos","scripps-ranch","poway","rancho-bernardo","mira-mesa","4s-ranch","carmel-valley","pacific-beach","la-jolla","del-mar"]
+# Stable ordering: high-priority and then medium-priority existing destinations;
+# the remaining authentic service areas keep their existing order.
+priority = {slug: rank for rank, slug in enumerate(priority_slugs)}
+assert set(priority_slugs).issubset({area['slug'] for area in areas})
+ordered_areas = sorted(areas, key=lambda area: priority.get(area['slug'], len(priority)))
+cards = '\n'.join(card(area) for area in ordered_areas)
 for relative in ('index.html', 'service-areas/index.html'):
     path = root / relative
     old = path.read_text()

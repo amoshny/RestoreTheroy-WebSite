@@ -48,6 +48,11 @@ const base = 'http://127.0.0.1:8000';
     assert.equal((await p.goto(base+hub)).status(),200);
     const cards=p.locator('.rt-area-image-grid .rt-area-image-card');
     assert.equal(await cards.count(),areas.length);
+    const prioritySlugs = ["rancho-penasquitos","scripps-ranch","poway","rancho-bernardo","mira-mesa","4s-ranch","carmel-valley","pacific-beach","la-jolla","del-mar"];
+    const expectedOrder = [...prioritySlugs, ...areas.filter(a => !prioritySlugs.includes(a.slug)).map(a => a.slug)];
+    assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), expectedOrder.map(slug => `/mobile-detailing-${slug}/`));
+    const coverageText = await p.locator('main, section.rt-areas').allTextContents();
+    for (const place of ['Tierrasanta', 'Solana Beach', 'Encinitas']) assert.ok(coverageText.join(' ').includes(place), place + ' missing from coverage text');
     assert.equal(await p.locator('#expanded-coverage').count(),0);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     for (const area of expanded) {
