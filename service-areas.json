@@ -12,9 +12,16 @@
       "height": 600
     },
     "hero_image": {
+      "src": "/images/results/categories/cadillac-driveway-preview.webp",
+      "width": 960,
+      "height": 1200,
+      "alt": "Black Cadillac SUV after exterior detailing"
+    },
+    "interior_image": {
       "src": "/images/results/categories/ford-interior-preview.webp",
       "width": 720,
-      "height": 900
+      "height": 900,
+      "alt": "Clean Ford interior with finished seats and trim"
     }
   },
   {
@@ -33,6 +40,12 @@
       "src": "/images/results/categories/ford-front-detail-preview.webp",
       "width": 960,
       "height": 1200
+    },
+    "interior_image": {
+      "src": "/images/portfolio/normalized/lincoln-front-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Lincoln front cabin with dark leather seating"
     }
   },
   {
@@ -45,12 +58,19 @@
     "card_image": {
       "src": "/images/areas/portfolio-mira-mesa.webp",
       "width": 480,
-      "height": 600
+      "height": 345
     },
     "hero_image": {
+      "src": "/images/areas/owner-mira-mesa-hero.webp",
+      "width": 900,
+      "height": 646,
+      "alt": "Lexus SUV in warm evening light after exterior detailing"
+    },
+    "interior_image": {
       "src": "/images/results/categories/bmw-interior-preview.webp",
       "width": 720,
-      "height": 900
+      "height": 900,
+      "alt": "Clean BMW interior and dashboard"
     }
   },
   {
@@ -69,6 +89,12 @@
       "src": "/images/results/categories/camry-exterior-preview.webp",
       "width": 720,
       "height": 900
+    },
+    "interior_image": {
+      "src": "/images/results/categories/gray-front-cabin-preview.webp",
+      "width": 540,
+      "height": 720,
+      "alt": "Finished gray front cabin"
     }
   },
   {
@@ -81,12 +107,19 @@
     "card_image": {
       "src": "/images/areas/portfolio-poway.webp",
       "width": 480,
-      "height": 600
+      "height": 340
     },
     "hero_image": {
+      "src": "/images/areas/owner-poway-hero.webp",
+      "width": 900,
+      "height": 637,
+      "alt": "Gray BMW coupe after exterior detailing"
+    },
+    "interior_image": {
       "src": "/images/results/categories/lexus-interior-preview.webp",
       "width": 720,
-      "height": 900
+      "height": 900,
+      "alt": "Clean Lexus front cabin with tan seating"
     }
   },
   {
@@ -105,6 +138,12 @@
       "src": "/images/results/categories/mercedes-evening-preview.webp",
       "width": 540,
       "height": 720
+    },
+    "interior_image": {
+      "src": "/images/results/categories/mercedes-cabin-preview.webp",
+      "width": 600,
+      "height": 800,
+      "alt": "Detailed Mercedes cabin"
     }
   },
   {
@@ -123,6 +162,12 @@
       "src": "/images/results/categories/kia-exterior-preview.webp",
       "width": 720,
       "height": 900
+    },
+    "interior_image": {
+      "src": "/images/results/categories/kia-interior-preview.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Clean Kia interior"
     }
   },
   {
@@ -141,6 +186,12 @@
       "src": "/images/results/categories/tesla-black-sunlight-preview.webp",
       "width": 960,
       "height": 1200
+    },
+    "interior_image": {
+      "src": "/images/results/categories/mini-interior-preview.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Finished Mini interior"
     }
   },
   {
@@ -159,6 +210,12 @@
       "src": "/images/results/categories/honda-exterior-preview.webp",
       "width": 720,
       "height": 900
+    },
+    "interior_image": {
+      "src": "/images/results/categories/suv-interior-preview.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Detailed SUV interior"
     }
   },
   {
@@ -177,6 +234,12 @@
       "src": "/images/results/categories/tesla-white-coastal-preview.webp",
       "width": 960,
       "height": 1200
+    },
+    "interior_image": {
+      "src": "/images/results/categories/tesla-interior-preview.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Clean Tesla interior"
     }
   },
   {
@@ -195,6 +258,12 @@
       "src": "/images/results/categories/tesla-gray-preview.webp",
       "width": 720,
       "height": 900
+    },
+    "interior_image": {
+      "src": "/images/results/categories/rear-interior-preview.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Clean rear seats and floor area"
     }
   },
   {
@@ -207,12 +276,19 @@
     "card_image": {
       "src": "/images/areas/portfolio-clairemont.webp",
       "width": 480,
-      "height": 600
+      "height": 511
     },
     "hero_image": {
-      "src": "/images/results/categories/rear-interior-preview.webp",
-      "width": 720,
-      "height": 900
+      "src": "/images/areas/owner-clairemont-hero.webp",
+      "width": 900,
+      "height": 959,
+      "alt": "Dark Toyota RAV4 after exterior detailing"
+    },
+    "interior_image": {
+      "src": "/images/results/categories/maserati-cognac-preview.webp",
+      "width": 472,
+      "height": 800,
+      "alt": "Clean Maserati cabin with cognac leather seating"
     }
   },
   {
@@ -224,13 +300,20 @@
     ],
     "card_image": {
       "src": "/images/areas/portfolio-mission-valley.webp",
-      "width": 450,
-      "height": 600
+      "width": 480,
+      "height": 515
     },
     "hero_image": {
-      "src": "/images/results/categories/gray-front-cabin-preview.webp",
+      "src": "/images/areas/owner-mission-valley-hero.webp",
+      "width": 900,
+      "height": 965,
+      "alt": "White BMW SUV during a foam exterior wash"
+    },
+    "interior_image": {
+      "src": "/images/results/categories/fabric-front-cabin-preview.webp",
       "width": 540,
-      "height": 720
+      "height": 720,
+      "alt": "Clean fabric seats in a front cabin"
     }
   },
   {
@@ -249,6 +332,12 @@
       "src": "/images/results/categories/tesla-white-side-preview.webp",
       "width": 960,
       "height": 1200
+    },
+    "interior_image": {
+      "src": "/images/portfolio/normalized/lincoln-cargo-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Lincoln cargo area after detailing"
     }
   },
   {
@@ -267,6 +356,12 @@
       "src": "/images/results/categories/white-seat-interior-preview.webp",
       "width": 540,
       "height": 720
+    },
+    "interior_image": {
+      "src": "/images/results/new/prius-rear-after-preview.webp",
+      "width": 450,
+      "height": 600,
+      "alt": "Toyota Prius rear cabin after cleaning"
     }
   },
   {
@@ -279,12 +374,19 @@
     "card_image": {
       "src": "/images/areas/portfolio-carmel-valley.webp",
       "width": 480,
-      "height": 600
+      "height": 493
     },
     "hero_image": {
-      "src": "/images/portfolio/normalized/lincoln-rear-after.jpg",
-      "width": 600,
-      "height": 750
+      "src": "/images/areas/owner-carmel-valley-hero.webp",
+      "width": 900,
+      "height": 925,
+      "alt": "White SUV rear three-quarter view after exterior detailing"
+    },
+    "interior_image": {
+      "src": "/images/results/new/tundra-after-preview.webp",
+      "width": 450,
+      "height": 600,
+      "alt": "Toyota Tundra interior after detailing"
     }
   },
   {
@@ -303,6 +405,12 @@
       "src": "/images/results/categories/gmc-paint-detail-preview.webp",
       "width": 960,
       "height": 1200
+    },
+    "interior_image": {
+      "src": "/images/portfolio/normalized/chevrolet-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Chevrolet front cabin after detailing"
     }
   },
   {
@@ -321,6 +429,12 @@
       "src": "/images/results/categories/brown-leather-cabin-preview.webp",
       "width": 540,
       "height": 720
+    },
+    "interior_image": {
+      "src": "/images/results/new/tesla-rear-after-preview.webp",
+      "width": 450,
+      "height": 600,
+      "alt": "Tesla rear cabin after cleaning"
     }
   },
   {
@@ -332,13 +446,20 @@
     ],
     "card_image": {
       "src": "/images/areas/portfolio-escondido.webp",
-      "width": 450,
-      "height": 600
+      "width": 480,
+      "height": 588
     },
     "hero_image": {
-      "src": "/images/results/categories/fabric-front-cabin-preview.webp",
-      "width": 540,
-      "height": 720
+      "src": "/images/areas/owner-escondido-hero.webp",
+      "width": 900,
+      "height": 1103,
+      "alt": "Gray Infiniti sedan after exterior detailing"
+    },
+    "interior_image": {
+      "src": "/images/portfolio/normalized/tesla-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Tesla rear seat and floor area"
     }
   }
 ]

@@ -33,7 +33,6 @@ def write(relative, content):
 
 def render(title, description, path, image, main, schema=None, article=False):
     html = template
-    html = html.replace('/pgh-redesign.css?v=20261128b', '/pgh-redesign.css?v=blog-20261217')
     values = {'TITLE': title, 'DESCRIPTION': description,
               'URL': 'https://restoretheory.net/' + path,
               'IMAGE': 'https://restoretheory.net' + image}

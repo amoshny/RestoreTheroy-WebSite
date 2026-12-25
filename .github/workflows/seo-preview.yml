@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    if: github.head_ref == 'codex/seo-real-cases-dec17' || github.head_ref == 'codex/seo-blog-dec17' || github.head_ref == 'codex/service-area-landing-upgrade' || github.head_ref == 'codex/service-area-stage2'
+    if: github.head_ref == 'codex/seo-real-cases-dec17' || github.head_ref == 'codex/seo-blog-dec17' || github.head_ref == 'codex/service-area-landing-upgrade' || github.head_ref == 'codex/service-area-stage2' || github.head_ref == 'codex/luxury-area-photos-stage3'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -27,7 +27,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Compare PR preview with its base
         env:
-          SEO_PREVIEW_KIND: ${{ github.head_ref == 'codex/seo-real-cases-dec17' && 'cases' || (github.head_ref == 'codex/service-area-landing-upgrade' || github.head_ref == 'codex/service-area-stage2') && 'areas' || 'blog' }}
+          SEO_PREVIEW_KIND: ${{ github.head_ref == 'codex/luxury-area-photos-stage3' && 'areas-stage3' || github.head_ref == 'codex/seo-real-cases-dec17' && 'cases' || (github.head_ref == 'codex/service-area-landing-upgrade' || github.head_ref == 'codex/service-area-stage2') && 'areas' || 'blog' }}
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/rt-preview.log 2>&1 &
           PREVIEW_PID=$!
