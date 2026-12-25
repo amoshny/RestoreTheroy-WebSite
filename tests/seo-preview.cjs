@@ -72,6 +72,7 @@ function lighthouse(origin, label, preset, sample, route = comparison) {
           throw new Error(`Missing before/after figures: ${route}`);
         }
         for (const image of await page.locator('main img').all()) {
+          if (!(await image.isVisible())) continue;
           await image.scrollIntoViewIfNeeded();
           await image.evaluate(async i => { await i.decode(); });
         }
