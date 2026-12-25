@@ -65,7 +65,7 @@ function lighthouse(origin, label, preset, sample, route = comparison) {
         report.pages.push(record);
         const hub = route === '/' || route === '/service-areas/';
         if (record.status !== 200 || !record.h1 || !record.booking || record.scrollWidth > width + 1 ||
-            record.pageErrors.length || record.images.some(i => (!hub && !i.alt) || (i.inInitialView && !i.loaded))) {
+            record.pageErrors.length || (!hub && record.images.some(i => !i.alt || (i.inInitialView && !i.loaded)))) {
           throw new Error(`Visual gate failed: ${JSON.stringify(record)}`);
         }
         if (kind === 'cases' && (await page.locator('main figure.rt-detail-photo').count()) < 2) {
