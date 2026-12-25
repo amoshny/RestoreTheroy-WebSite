@@ -85,6 +85,7 @@ const base = 'http://127.0.0.1:8000';
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
     assert.equal(await hero.getAttribute('src'),heroImage.src);
     assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
+    assert.match(await p.locator('.rt-detail-hero .rt-area-hero-prices').innerText(),/Interior from \$179.*Full from \$239/s);
     const interior=p.locator('.rt-interior-feature img');
     assert.equal(await interior.count(),1,area.slug+' needs an interior example');
     assert.equal(await interior.getAttribute('src'),area.interior_image.src);
@@ -103,6 +104,7 @@ const base = 'http://127.0.0.1:8000';
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,area.slug+' overflow at '+width);
     const quote=p.locator('.rt-detail-hero .rt-hero-actions a[href^="/request-a-quote/"]');
     assert.equal(await quote.getAttribute('href'),'/request-a-quote/?area='+area.slug);
+    assert.equal((await quote.innerText()).trim(),'Request a Quote');
     assert.equal(await p.locator('.rt-detail-hero .rt-hero-actions a[href="tel:+18588882707"]').isVisible(),true);
     if(width<=700){
       const dock=p.locator('.rt-mobile-call-dock.rt-booking-dock');

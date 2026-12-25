@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPANDED = {a['slug'] for a in json.loads((ROOT / 'tools/expanded-area-data.json').read_text())}
+PRICES = json.loads((ROOT / 'pricing.js').read_text().split('const rtPricing = ', 1)[1].split(';\n', 1)[0])['services']
 
 
 def interior_feature(area, index):
@@ -50,6 +51,16 @@ def sync_page(area, index, check):
         new, count = re.subn(r'(<meta property="og:image" content=")[^"]+',
                              lambda m: m.group(1) + 'https://restoretheory.net' + image['src'], new, count=1)
         assert count == 1
+    price_line = (f'<p class="rt-area-hero-prices"><a href="/interior-detailing/">Interior from '
+                  f'${PRICES["interior-only"]["base"]}</a><span aria-hidden="true"> · </span>'
+                  f'<a href="/essential-detail/">Full from ${PRICES["essential"]["base"]}</a></p>')
+    if 'rt-area-hero-prices' not in new:
+        action = '<div class="rt-hero-actions">'
+        assert action in new
+        new = new.replace(action, price_line + action, 1)
+    new, count = re.subn(r'(<div class="rt-hero-actions"><a[^>]+>)Request a Detail',
+                         r'\1Request a Quote', new, count=1)
+    assert count == 1 or 'Request a Quote</a>' in new
     feature = interior_feature(area, index)
     if 'rt-interior-feature' in new:
         new, count = re.subn(r'<section class="rt-detail-section rt-interior-feature .*?</section>', feature, new, count=1)
