@@ -29,6 +29,6 @@ for slug, (number, redactions) in PHOTOS.items():
         for bounds in redactions:
             patch = image.crop(bounds).filter(ImageFilter.GaussianBlur(24))
             image.paste(patch, bounds[:2])
-        image.thumbnail((1200, 1500), Image.Resampling.LANCZOS)
-        image.save(target / f'owner-{slug}-hero.webp', 'WEBP', quality=78, method=6)
+        image.thumbnail((900, 1125), Image.Resampling.LANCZOS)
+        image.save(target / f'owner-{slug}-hero.webp', 'WEBP', quality=68, method=6)
     print(slug, number, image.size, (target / f'owner-{slug}-hero.webp').stat().st_size)

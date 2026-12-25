@@ -57,12 +57,12 @@
     "card_image": {
       "src": "/images/areas/portfolio-mira-mesa.webp",
       "width": 480,
-      "height": 344
+      "height": 345
     },
     "hero_image": {
       "src": "/images/areas/owner-mira-mesa-hero.webp",
-      "width": 1200,
-      "height": 861,
+      "width": 900,
+      "height": 646,
       "alt": "Lexus SUV in warm evening light after exterior detailing"
     },
     "interior_image": {
@@ -110,8 +110,8 @@
     },
     "hero_image": {
       "src": "/images/areas/owner-poway-hero.webp",
-      "width": 1200,
-      "height": 849,
+      "width": 900,
+      "height": 637,
       "alt": "Gray BMW coupe after exterior detailing"
     },
     "interior_image": {
@@ -275,12 +275,12 @@
     "card_image": {
       "src": "/images/areas/portfolio-clairemont.webp",
       "width": 480,
-      "height": 512
+      "height": 511
     },
     "hero_image": {
       "src": "/images/areas/owner-clairemont-hero.webp",
-      "width": 1200,
-      "height": 1279,
+      "width": 900,
+      "height": 959,
       "alt": "Dark blue Toyota SUV after exterior detailing"
     },
     "interior_image": {
@@ -304,8 +304,8 @@
     },
     "hero_image": {
       "src": "/images/areas/owner-mission-valley-hero.webp",
-      "width": 1200,
-      "height": 1287,
+      "width": 900,
+      "height": 965,
       "alt": "White BMW SUV during an exterior wash"
     },
     "interior_image": {
@@ -373,12 +373,12 @@
     "card_image": {
       "src": "/images/areas/portfolio-carmel-valley.webp",
       "width": 480,
-      "height": 494
+      "height": 493
     },
     "hero_image": {
       "src": "/images/areas/owner-carmel-valley-hero.webp",
-      "width": 1200,
-      "height": 1234,
+      "width": 900,
+      "height": 925,
       "alt": "White Audi Q8 after exterior detailing"
     },
     "interior_image": {
@@ -450,8 +450,8 @@
     },
     "hero_image": {
       "src": "/images/areas/owner-escondido-hero.webp",
-      "width": 1200,
-      "height": 1471,
+      "width": 900,
+      "height": 1103,
       "alt": "Silver Infiniti sedan after exterior detailing"
     },
     "interior_image": {
