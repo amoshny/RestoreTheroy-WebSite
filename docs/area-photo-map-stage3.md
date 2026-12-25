@@ -20,9 +20,9 @@ Six original PNGs were provided by the owner. Optimized WebP derivatives contain
 | La Jolla | `/images/areas/portfolio-la-jolla.webp` | `/images/results/categories/tesla-white-side-preview.webp` | `/images/portfolio/normalized/lincoln-cargo-after.jpg` | Existing portfolio |
 | University City | `/images/areas/portfolio-university-city.webp` | `/images/results/categories/white-seat-interior-preview.webp` | `/images/results/new/prius-rear-after-preview.webp` | Existing portfolio |
 | Carmel Valley | `/images/areas/portfolio-carmel-valley.webp` | `/images/areas/owner-carmel-valley-hero.webp` | `/images/results/new/tundra-after-preview.webp` | IMG_8320.PNG / `6f9770aeb938231e3cda7b68b78aa8e3535f8661952348e459bcd3cd71e964fe` |
-| Del Mar | `/images/areas/portfolio-del-mar.webp` | `/images/results/categories/gmc-paint-detail-preview.webp` | `/images/portfolio/rear-seats.webp` | Existing portfolio |
-| Rancho Santa Fe | `/images/areas/portfolio-rancho-santa-fe.webp` | `/images/results/categories/brown-leather-cabin-preview.webp` | `/images/portfolio/tesla-interior.webp` | Existing portfolio |
-| Escondido | `/images/areas/portfolio-escondido.webp` | `/images/areas/owner-escondido-hero.webp` | `/images/portfolio/cargo-area.webp` | IMG_8326.PNG / `78af0b55779d1156a71d30873ca8e3ea8a9a8e1a1f25270482315b551d51e32c` |
+| Del Mar | `/images/areas/portfolio-del-mar.webp` | `/images/results/categories/gmc-paint-detail-preview.webp` | `/images/portfolio/normalized/chevrolet-after.jpg` | Existing portfolio |
+| Rancho Santa Fe | `/images/areas/portfolio-rancho-santa-fe.webp` | `/images/results/categories/brown-leather-cabin-preview.webp` | `/images/results/new/tesla-rear-after-preview.webp` | Existing portfolio |
+| Escondido | `/images/areas/portfolio-escondido.webp` | `/images/areas/owner-escondido-hero.webp` | `/images/portfolio/normalized/tesla-after.jpg` | IMG_8326.PNG / `78af0b55779d1156a71d30873ca8e3ea8a9a8e1a1f25270482315b551d51e32c` |
 
 Carmel Valley: rear plate blurred. Mission Valley: background plate blurred. Poway: garage pipe marking blurred. No readable face or address appears in the other new hero images at their published resolution.
 

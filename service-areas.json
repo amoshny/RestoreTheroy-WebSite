@@ -406,10 +406,10 @@
       "height": 1200
     },
     "interior_image": {
-      "src": "/images/portfolio/rear-seats.webp",
-      "width": 1206,
-      "height": 1040,
-      "alt": "Clean rear seating from the Restore Theory portfolio"
+      "src": "/images/portfolio/normalized/chevrolet-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Chevrolet front cabin after detailing"
     }
   },
   {
@@ -430,10 +430,10 @@
       "height": 720
     },
     "interior_image": {
-      "src": "/images/portfolio/tesla-interior.webp",
-      "width": 1122,
-      "height": 1402,
-      "alt": "Clean Tesla interior from the Restore Theory portfolio"
+      "src": "/images/results/new/tesla-rear-after-preview.webp",
+      "width": 450,
+      "height": 600,
+      "alt": "Tesla rear cabin after cleaning"
     }
   },
   {
@@ -455,10 +455,10 @@
       "alt": "Silver Infiniti sedan after exterior detailing"
     },
     "interior_image": {
-      "src": "/images/portfolio/cargo-area.webp",
-      "width": 1206,
-      "height": 932,
-      "alt": "Finished cargo area from the Restore Theory portfolio"
+      "src": "/images/portfolio/normalized/tesla-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Tesla rear seat and floor area"
     }
   }
 ]
