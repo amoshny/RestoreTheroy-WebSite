@@ -64,10 +64,10 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-pgh-compare-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .rt-pgh-site .rt-pgh-project-card {margin:0;min-width:0}
 .rt-pgh-site .rt-pgh-project-card figcaption {padding:14px 2px 0;font-size:13px;color:var(--pgh-text);font-weight:700;letter-spacing:.04em}
-.rt-pgh-site .rt-pgh-split {position:relative;aspect-ratio:8/9;border:1px solid #536958;border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;box-shadow:0 20px 35px #0007}
+.rt-pgh-site .rt-pgh-split {position:relative;aspect-ratio:8/9;border:1px solid #536958;border-radius:16px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;box-shadow:0 20px 35px #0007}
 .rt-pgh-site .rt-pgh-split-after,.rt-pgh-site .rt-pgh-split-before {position:absolute;inset:0;overflow:hidden}
 .rt-pgh-site .rt-pgh-split-before {clip-path:inset(0 calc(100% - var(--compare-position,50%)) 0 0)}
-.rt-pgh-site .rt-pgh-split img {display:block;width:100%;height:100%;object-fit:cover}
+.rt-pgh-site .rt-pgh-split img {display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .rt-pgh-site .rt-pgh-project-card:nth-child(-n+3) .rt-pgh-split img {position:absolute;width:200%;max-width:none;height:100%;object-fit:fill}
 .rt-pgh-site .rt-pgh-project-card:nth-child(-n+3) .rt-pgh-split-after img {right:0}
 .rt-pgh-site .rt-pgh-project-card:nth-child(-n+3) .rt-pgh-split-before img {left:0}
@@ -245,3 +245,12 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
   .rt-pgh-site .rt-links{gap:0}
   .rt-pgh-site .rt-links > a:not(.rt-nav-phone){display:none}
 }
+
+/* Default editorial links on dark content, without recoloring buttons or styled cards. */
+.rt-pgh-site main a:not([class]) {color:#d5f5df;text-underline-offset:4px;}
+.rt-pgh-site main a:not([class]):hover {color:#fff;}
+.rt-pgh-site main a:not([class]):focus-visible {outline:2px solid #93e29d;outline-offset:4px;}
+
+.rt-area-page .rt-interior-grid figure {display:flex;flex-direction:column;align-items:center;}
+.rt-area-page .rt-interior-grid figcaption {text-align:center;}
+.rt-area-page .rt-interior-copy .rt-detail-link-list {margin-top:20px;}

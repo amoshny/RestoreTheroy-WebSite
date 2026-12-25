@@ -26,7 +26,74 @@ const accurateAlt = {
   escondido: 'Gray Infiniti sedan after exterior detailing',
 };
 for (const [slug, alt] of Object.entries(accurateAlt)) assert.equal(areas.find(a=>a.slug===slug).hero_image.alt,alt);
+const version = 'site-20261224-qa2';
+function htmlFiles(dir) {
+  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry => {
+    if (entry.name.startsWith('.') || entry.name === 'node_modules') return [];
+    const file=path.join(dir,entry.name);
+    return entry.isDirectory()?htmlFiles(file):entry.name==='index.html'?[file]:[];
+  });
+}
+const publicHtml=htmlFiles(path.join(__dirname,'..'));
+assert.equal(publicHtml.length,54);
+for (const file of publicHtml) {
+  const html=fs.readFileSync(file,'utf8');
+  assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+version+'"'),file);
+  for(const match of html.matchAll(/pgh-redesign\.js(?:\?[^"']*)?["']/g)) {
+    assert.equal(match[0].slice(0,-1),'pgh-redesign.js?v='+version,file);
+  }
+}
 const base = 'http://127.0.0.1:8000';
+async function checkMouseSlider(page) {
+  const slider=page.locator('main .rt-pgh-split[role="slider"]').first();
+  await slider.scrollIntoViewIfNeeded();
+  const box=await slider.boundingBox();
+  const x=f=>box.x+box.width*f, y=box.y+box.height*.5;
+  await page.mouse.move(x(.25),y);
+  await page.mouse.down();
+  await page.mouse.move(x(.8),y,{steps:12});
+  await page.mouse.up();
+  const dragged=Number(await slider.getAttribute('aria-valuenow'));
+  assert.ok(dragged>=77&&dragged<=83,'Mouse drag should move to 80%, actual '+dragged);
+  await slider.focus();
+  await slider.press('Home');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'0');
+  await slider.press('ArrowRight');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'5');
+  await slider.press('End');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'100');
+  await slider.press('ArrowLeft');
+  assert.equal(await slider.getAttribute('aria-valuenow'),'95');
+  await slider.press('Home');
+}
+async function checkTouchSlider(browser) {
+  const ctx=await browser.newContext({viewport:{width:390,height:900},hasTouch:true,isMobile:true});
+  try {
+    const page=await ctx.newPage();
+    await page.route('https://**/*',route=>route.abort());
+    assert.equal((await page.goto(base+'/')).status(),200);
+    const slider=page.locator('main .rt-pgh-split[role="slider"]').first();
+    await slider.scrollIntoViewIfNeeded();
+    const cdp=await ctx.newCDPSession(page);
+    const point=(b,fx,fy)=>({x:Math.round(b.x+b.width*fx),y:Math.round(b.y+b.height*fy)});
+    async function gesture(from,to) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});
+      for(let i=1;i<=8;i++) {
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+(to.x-from.x)*i/8,y:from.y+(to.y-from.y)*i/8}]});
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }
+    let box=await slider.boundingBox();
+    await gesture(point(box,.25,.7),point(box,.4,.2));
+    assert.equal(await slider.getAttribute('aria-valuenow'),'50','Vertical-dominant touch swipe must not change slider');
+    await slider.scrollIntoViewIfNeeded();
+    box=await slider.boundingBox();
+    await gesture(point(box,.25,.5),point(box,.8,.5));
+    const value=Number(await slider.getAttribute('aria-valuenow'));
+    assert.ok(value>=77&&value<=83,'Horizontal touch drag should reach 80%, actual '+value);
+  } finally {await ctx.close();}
+}
+
 async function checkMobileNav(page, width) {
   if (width > 768) return;
   const summary=page.locator('.rt-mobile-menu > summary');
@@ -71,6 +138,7 @@ async function checkMobileNav(page, width) {
     if (hub === '/') {
       const split=p.locator('.rt-pgh-split').first();
       assert.equal(await split.evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
+      await checkMouseSlider(p);
     }
     const cards=p.locator('.rt-area-image-grid .rt-area-image-card');
     assert.equal(await cards.count(),areas.length);
@@ -156,5 +224,6 @@ async function checkMobileNav(page, width) {
    console.log(width+'px: nineteen cards on both hubs; all nineteen area pages, image dimensions, metadata, links, FAQ, contact actions, quote preselection and no overflow passed');
    await ctx.close();
   }
+  await checkTouchSlider(b);
  } finally {await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
