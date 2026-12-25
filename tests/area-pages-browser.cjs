@@ -17,7 +17,26 @@ assert.equal(new Set(areas.map(a => (a.hero_image || a.card_image).src)).size, a
   'Every area needs a distinct hero image');
 assert.equal(new Set(areas.map(a => a.interior_image?.src)).size, areas.length,
   'Each area needs a distinct interior portfolio image');
+assert.equal(new Set(areas.flatMap(a => [a.hero_image.src, a.interior_image.src])).size, 2 * areas.length,
+  'Hero and interior assets must also be distinct across all areas');
+const accurateAlt = {
+  clairemont: 'Dark Toyota RAV4 after exterior detailing',
+  'carmel-valley': 'White SUV rear three-quarter view after exterior detailing',
+  'mission-valley': 'White BMW SUV during a foam exterior wash',
+  escondido: 'Gray Infiniti sedan after exterior detailing',
+};
+for (const [slug, alt] of Object.entries(accurateAlt)) assert.equal(areas.find(a=>a.slug===slug).hero_image.alt,alt);
 const base = 'http://127.0.0.1:8000';
+async function checkMobileNav(page, width) {
+  if (width > 768) return;
+  const summary=page.locator('.rt-mobile-menu > summary');
+  await summary.click();
+  const nav=page.locator('.rt-mobile-menu[open] > nav');
+  const box=await nav.boundingBox();
+  assert.ok(box && box.x>=-1 && box.x+box.width<=width+1,'Mobile menu outside viewport at '+width);
+  assert.equal(await nav.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length),1);
+  await summary.click();
+}
 (async()=>{
  const b = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH || undefined});
  try {
@@ -48,6 +67,11 @@ const base = 'http://127.0.0.1:8000';
    assert.equal(await p.locator('main .rt-hero-actions a[href="/request-a-quote/"]').count(),1);
    for (const hub of ['/', '/service-areas/']) {
     assert.equal((await p.goto(base+hub)).status(),200);
+    await checkMobileNav(p,width);
+    if (hub === '/') {
+      const split=p.locator('.rt-pgh-split').first();
+      assert.equal(await split.evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
+    }
     const cards=p.locator('.rt-area-image-grid .rt-area-image-card');
     assert.equal(await cards.count(),areas.length);
     const prioritySlugs = ["rancho-penasquitos","scripps-ranch","poway","rancho-bernardo","mira-mesa","4s-ranch","carmel-valley","pacific-beach","la-jolla","del-mar"];
@@ -83,6 +107,8 @@ const base = 'http://127.0.0.1:8000';
     await hero.waitFor({state:'visible'});
     await p.waitForFunction(()=>{const i=document.querySelector('.rt-detail-hero img');return i?.complete&&i.naturalWidth>0});
     const dimensions=await hero.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
+    if (heroImage.alt) assert.equal(await hero.getAttribute('alt'),heroImage.alt);
+    if (area.slug === '4s-ranch') await checkMobileNav(p,width);
     assert.equal(await hero.getAttribute('src'),heroImage.src);
     assert.deepEqual(dimensions,[heroImage.width,heroImage.height]);
     assert.match(await p.locator('.rt-detail-hero .rt-area-hero-prices').innerText(),/Interior from \$179.*Full from \$239/s);
@@ -92,6 +118,8 @@ const base = 'http://127.0.0.1:8000';
     assert.equal(await interior.getAttribute('alt'),area.interior_image.alt);
     await interior.scrollIntoViewIfNeeded();
     await p.waitForFunction(()=>{const i=document.querySelector('.rt-interior-feature img');return i?.complete&&i.naturalWidth>0});
+    const ratio=await interior.evaluate(img=>{const r=img.getBoundingClientRect();return (r.width/r.height)/(img.naturalWidth/img.naturalHeight);});
+    assert.ok(Math.abs(ratio-1)<0.06,area.slug+' interior is distorted at '+width+'px: '+ratio);
     assert.notEqual(await hero.getAttribute('alt'),'Real Restore Theory detailing work shown as a portfolio example');
     if (area.slug === 'torrey-highlands') {
       assert.equal(await p.locator('main a[href="/results/toyota-prius-delivery-interior/"]').count(),1);

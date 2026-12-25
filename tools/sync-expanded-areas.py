@@ -58,7 +58,7 @@ for a in copy:
         'CANONICAL': url, 'OG_IMAGE': origin + img['src'],
         'METADATA': json.dumps(metadata, ensure_ascii=False, separators=(',', ':')),
         'QUOTE_URL': '/request-a-quote/?area=' + slug, 'AREA_NAME': escape(name),
-        'HERO': escape(a['hero']), 'IMAGE_SRC': img['src'], 'IMAGE_ALT': escape(a['image_alt']),
+        'HERO': escape(a['hero']), 'IMAGE_SRC': img['src'], 'IMAGE_ALT': escape(img.get('alt', a['image_alt'])),
         'IMAGE_WIDTH': img['width'], 'IMAGE_HEIGHT': img['height'],
         'PLANNING_TITLE': escape(a['planningTitle']), 'PLANNING': planning,
         'INTERIOR_PRICE': prices['interior-only']['base'], 'FULL_PRICE': prices['essential']['base'],

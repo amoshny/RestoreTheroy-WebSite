@@ -12,9 +12,10 @@
       "height": 600
     },
     "hero_image": {
-      "src": "/images/results/categories/ford-interior-preview.webp",
-      "width": 720,
-      "height": 900
+      "src": "/images/results/categories/cadillac-driveway-preview.webp",
+      "width": 960,
+      "height": 1200,
+      "alt": "Black Cadillac SUV after exterior detailing"
     },
     "interior_image": {
       "src": "/images/results/categories/ford-interior-preview.webp",
@@ -41,10 +42,10 @@
       "height": 1200
     },
     "interior_image": {
-      "src": "/images/results/categories/brown-leather-cabin-preview.webp",
-      "width": 540,
-      "height": 720,
-      "alt": "Finished brown leather cabin"
+      "src": "/images/portfolio/normalized/lincoln-front-after.jpg",
+      "width": 600,
+      "height": 750,
+      "alt": "Clean Lincoln front cabin with dark leather seating"
     }
   },
   {
@@ -281,13 +282,13 @@
       "src": "/images/areas/owner-clairemont-hero.webp",
       "width": 900,
       "height": 959,
-      "alt": "Dark blue Toyota SUV after exterior detailing"
+      "alt": "Dark Toyota RAV4 after exterior detailing"
     },
     "interior_image": {
-      "src": "/images/results/categories/white-seat-interior-preview.webp",
-      "width": 540,
-      "height": 720,
-      "alt": "Detailed white seating"
+      "src": "/images/results/categories/maserati-cognac-preview.webp",
+      "width": 472,
+      "height": 800,
+      "alt": "Clean Maserati cabin with cognac leather seating"
     }
   },
   {
@@ -306,7 +307,7 @@
       "src": "/images/areas/owner-mission-valley-hero.webp",
       "width": 900,
       "height": 965,
-      "alt": "White BMW SUV during an exterior wash"
+      "alt": "White BMW SUV during a foam exterior wash"
     },
     "interior_image": {
       "src": "/images/results/categories/fabric-front-cabin-preview.webp",
@@ -379,7 +380,7 @@
       "src": "/images/areas/owner-carmel-valley-hero.webp",
       "width": 900,
       "height": 925,
-      "alt": "White Audi Q8 after exterior detailing"
+      "alt": "White SUV rear three-quarter view after exterior detailing"
     },
     "interior_image": {
       "src": "/images/results/new/tundra-after-preview.webp",
@@ -452,7 +453,7 @@
       "src": "/images/areas/owner-escondido-hero.webp",
       "width": 900,
       "height": 1103,
-      "alt": "Silver Infiniti sedan after exterior detailing"
+      "alt": "Gray Infiniti sedan after exterior detailing"
     },
     "interior_image": {
       "src": "/images/portfolio/normalized/tesla-after.jpg",

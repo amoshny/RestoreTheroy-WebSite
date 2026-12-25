@@ -64,7 +64,7 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-pgh-site .rt-pgh-compare-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .rt-pgh-site .rt-pgh-project-card {margin:0;min-width:0}
 .rt-pgh-site .rt-pgh-project-card figcaption {padding:14px 2px 0;font-size:13px;color:var(--pgh-text);font-weight:700;letter-spacing:.04em}
-.rt-pgh-site .rt-pgh-split {position:relative;aspect-ratio:8/9;border:1px solid #536958;border-radius:16px;overflow:hidden;touch-action:none;cursor:ew-resize;box-shadow:0 20px 35px #0007}
+.rt-pgh-site .rt-pgh-split {position:relative;aspect-ratio:8/9;border:1px solid #536958;border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;box-shadow:0 20px 35px #0007}
 .rt-pgh-site .rt-pgh-split-after,.rt-pgh-site .rt-pgh-split-before {position:absolute;inset:0;overflow:hidden}
 .rt-pgh-site .rt-pgh-split-before {clip-path:inset(0 calc(100% - var(--compare-position,50%)) 0 0)}
 .rt-pgh-site .rt-pgh-split img {display:block;width:100%;height:100%;object-fit:cover}
@@ -237,7 +237,7 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
   .rt-pgh-site .rt-mobile-menu summary{cursor:pointer;list-style:none;display:grid;place-items:center;width:40px;min-height:44px;font-size:25px;color:#f5f6f3}
   .rt-pgh-site .rt-mobile-menu summary::-webkit-details-marker{display:none}
   .rt-pgh-site .rt-mobile-menu:not([open]) > nav{display:none}
-  .rt-pgh-site .rt-mobile-menu[open] > nav{position:absolute;top:calc(100% + 12px);right:0;display:grid;min-width:260px;width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;padding:12px 20px;background:#101b15;border:1px solid #45604a;border-radius:14px;box-shadow:0 16px 40px #0009;z-index:101}
+  .rt-pgh-site .rt-mobile-menu[open] > nav{position:absolute;top:calc(100% + 12px);right:0;left:auto;display:grid;grid-template-columns:1fr;min-width:0;width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;padding:12px 20px;background:#101b15;border:1px solid #45604a;border-radius:14px;box-shadow:0 16px 40px #0009;z-index:101}
   .rt-pgh-site .rt-mobile-menu > nav a{display:block;color:#f5f6f3;text-decoration:none;padding:11px 4px;font-size:15px}
   .rt-pgh-site .rt-mobile-menu > nav a:hover{color:#b8e9c3}
 }

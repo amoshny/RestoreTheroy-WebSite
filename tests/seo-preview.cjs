@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const kind = process.env.SEO_PREVIEW_KIND;
 const areaRoutes = require('../service-areas.json').map(a => '/mobile-detailing-' + a.slug + '/');
 const isArea = kind === 'areas' || kind === 'areas-stage3';
-const routes = kind === 'areas-stage3' ? ['/', '/service-areas/', ...['poway','clairemont','carmel-valley','mission-valley','escondido','mira-mesa'].map(s=>'/mobile-detailing-'+s+'/')]
+const routes = kind === 'areas-stage3' ? ['/', '/service-areas/', ...['poway','clairemont','carmel-valley','mission-valley','escondido','mira-mesa','4s-ranch'].map(s=>'/mobile-detailing-'+s+'/')]
   : kind === 'areas' ? areaRoutes
   : kind === 'cases'
     ? ['/results/toyota-prius-delivery-interior/', '/results/tesla-model-3-sale-prep-torrey-highlands/', '/results/toyota-tundra-work-truck-full-detail/']
@@ -55,26 +55,42 @@ function lighthouse(origin, label, preset, sample, route = comparison) {
           width: innerWidth,
           h1: document.querySelector('main h1')?.innerText || '',
           booking: !!document.querySelector('main a[href*="request-a-quote"]'),
-          images: [...document.querySelectorAll('main img')].map(i => ({ alt: i.alt, src: i.currentSrc, loaded: i.complete && i.naturalWidth > 0,
-            inInitialView: i.getBoundingClientRect().top < innerHeight * 1.5,
-            loading: i.loading, srcset: i.getAttribute('srcset') })),
+          images: [...document.querySelectorAll('main img')].map(i => {
+            const r = i.getBoundingClientRect(), card = i.closest('.rt-area-image-card');
+            return { alt: i.getAttribute('alt'), src: i.currentSrc, loaded: i.complete && i.naturalWidth > 0,
+              hidden: r.width === 0 && r.height === 0 && !i.getClientRects().length,
+              decorative: i.getAttribute('alt') === '' && Boolean(card?.querySelector('span')?.textContent.trim()),
+              inInitialView: r.bottom > 0 && r.top < innerHeight * 1.5,
+              loading: i.loading, srcset: i.getAttribute('srcset') };
+          }),
           requestCount: performance.getEntriesByType('resource').length + 1,
           initialResourceBytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.encodedBodySize || r.transferSize || 0), 0),
         }));
         const record = { route, width, status: response.status(), ...initial, pageErrors, consoleErrors };
         report.pages.push(record);
-        const hub = route === '/' || route === '/service-areas/';
         if (record.status !== 200 || !record.h1 || !record.booking || record.scrollWidth > width + 1 ||
-            record.pageErrors.length || (!hub && record.images.some(i => !i.alt || (i.inInitialView && !i.loaded)))) {
+            record.pageErrors.length || record.images.some(i => !i.hidden && ((!i.alt && !i.decorative) || (i.inInitialView && !i.loaded)))) {
           throw new Error(`Visual gate failed: ${JSON.stringify(record)}`);
         }
         if (kind === 'cases' && (await page.locator('main figure.rt-detail-photo').count()) < 2) {
           throw new Error(`Missing before/after figures: ${route}`);
         }
+        const more = page.locator('main .rt-compare-more');
+        if (await more.count() && await more.isVisible() && await more.getAttribute('aria-expanded') === 'false') {
+          await more.click();
+          await more.evaluate(el => { if (el.getAttribute('aria-expanded') !== 'true') throw Error('Results did not reveal'); });
+        }
         for (const image of await page.locator('main img').all()) {
-          if (!(await image.isVisible())) continue;
+          const hidden = await image.evaluate(i => { const r=i.getBoundingClientRect(); return r.width===0 && r.height===0 && !i.getClientRects().length; });
+          if (hidden) continue;
           await image.scrollIntoViewIfNeeded();
-          await image.evaluate(async i => { await i.decode(); });
+          await image.evaluate(async i => {
+            await i.decode();
+            const card = i.closest('.rt-area-image-card');
+            if (!i.naturalWidth || (!i.getAttribute('alt') && !(i.getAttribute('alt') === '' && card?.querySelector('span')?.textContent.trim()))) {
+              throw Error('Visible image is broken or lacks accessible text: ' + i.src);
+            }
+          });
         }
         await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
         await page.waitForFunction(() => window.scrollY === 0);
