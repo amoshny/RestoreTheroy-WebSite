@@ -35,7 +35,7 @@ function htmlFiles(dir) {
   });
 }
 const publicHtml=htmlFiles(path.join(__dirname,'..'));
-assert.equal(publicHtml.length,54);
+assert.equal(publicHtml.length,55);
 for (const file of publicHtml) {
   const html=fs.readFileSync(file,'utf8');
   assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+version+'"'),file);
@@ -118,6 +118,14 @@ async function checkMobileNav(page, width) {
       assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),1);
     }
    }
+   assert.equal((await p.goto(base+'/blog/how-long-does-mobile-detailing-take/')).status(),200);
+   assert.equal(await p.locator('main h1').textContent(),'How Long Does Mobile Car Detailing Take in San Diego?');
+   assert.equal(await p.locator('main .rt-hero-actions a[href="/request-a-quote/"]').count(),1);
+   assert.equal(await p.locator('main .rt-hero-actions a[href="tel:+18588882707"]').count(),1);
+   const blogCover=p.locator('main .rt-blog-cover img');
+   await blogCover.evaluate(el=>el.decode());
+   assert.ok(await blogCover.evaluate(el=>el.naturalWidth>0),'appointment timing guide cover loads');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,'appointment timing guide overflow');
    assert.equal((await p.goto(base+'/blog/mobile-detailing-cost-san-diego/')).status(),200);
    const table=p.locator('main .rt-price-comparison table');
    assert.equal(await table.getByRole('caption').count(),1);
