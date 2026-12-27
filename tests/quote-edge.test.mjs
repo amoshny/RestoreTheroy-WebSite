@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openDummyStore,importStageBatch} from '../backend/quote-edge/dummy-consumer.mjs';
 import {handleRequest} from '../backend/quote-edge/worker.mjs';
 const ORIGIN='https://quote-stage.example.test';
 const HOST='https://stage-worker.example.test';
@@ -103,4 +106,30 @@ test('QA page restricted to stage origin, no indexing or embedded credentials',a
  assert.equal((await call(new Request(HOST+'/qa'),env)).status,404);
  assert.equal((await call(new Request(ORIGIN+'/qa'),{...env,MODE:'production'})).status,503);
  assert.equal(rows(env).length,0);
+});
+
+test('durable dummy lead and notification intent survive process restart, failed import and lost ACK',async()=>{
+ const env=envFixture();assert.equal((await call(post(payload()),env)).status,200);
+ const dir=mkdtempSync(join(tmpdir(),'rt-dummy-'));const filename=join(dir,'dummy.sqlite');let store=openDummyStore(filename);let failAck=false,ackCalls=0;
+ const fetcher=async(url,options)=>{if(url.endsWith('/internal/ack')){ackCalls++;if(failAck)return new Response('{}',{status:503});}return call(new Request(url,options),env);};
+ const options={origin:ORIGIN,token:TOKEN,fetcher};
+ try{
+  // Failing the durable commit must leave edge data queued and send no ACK.
+  assert.deepEqual(await importStageBatch({...options,store:{recordOnce:async()=>{throw new Error('dummy storage outage');}}}),{read:1,stored:0,acked:0,failed:1});
+  assert.equal(ackCalls,0);assert.ok(rows(env)[0].payload);
+  // Record and enqueue intent first; ACK failure must retain the source record.
+  failAck=true;
+  assert.deepEqual(await importStageBatch({...options,store}),{read:1,stored:1,acked:0,failed:1});
+  assert.ok(rows(env)[0].payload);assert.equal(store.db.prepare('SELECT count(*) AS n FROM dummy_lead').get().n,1);
+  assert.equal(store.db.prepare('SELECT count(*) AS n FROM notification_intent').get().n,1);
+  // Close/reopen durable store: exact duplicate is ignored; ACK succeeds.
+  store.close();store=openDummyStore(filename);failAck=false;
+  assert.deepEqual(await importStageBatch({...options,store}),{read:1,stored:1,acked:1,failed:0});
+  assert.equal(rows(env)[0].payload,null);assert.ok(rows(env)[0].ack_at);
+  assert.equal(store.db.prepare('SELECT count(*) AS n FROM dummy_lead').get().n,1);
+  assert.equal(store.db.prepare('SELECT count(*) AS n FROM notification_intent').get().n,1);
+  await store.simulateNotification(UUID);await store.simulateNotification(UUID);
+  assert.equal(store.db.prepare('SELECT state FROM notification_intent').get().state,'simulated');
+  assert.deepEqual(await importStageBatch({...options,store}),{read:0,stored:0,acked:0,failed:0});
+ }finally{store.close();rmSync(dir,{recursive:true,force:true});}
 });
