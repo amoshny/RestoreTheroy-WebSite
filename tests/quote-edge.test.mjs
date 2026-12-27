@@ -93,3 +93,14 @@ test('CORS preflight exact allowlist, bounded body, no public data retrieval',as
  assert.equal((await call(new Request(HOST+'/v1/quote',{headers:{Origin:ORIGIN}}),env)).status,405);
  assert.equal(rows(env).length,0);
 });
+
+test('QA page restricted to stage origin, no indexing or embedded credentials',async()=>{
+ const env=envFixture();
+ const r=await call(new Request(ORIGIN+'/qa'),env);
+ assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),'noindex,nofollow');
+ assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);
+ const html=await r.text();assert.match(html,/RT QA TEST ONLY STAGE/);assert.match(html,/measurementAllowed:false,testLead:true/);assert.ok(!html.includes(TOKEN));
+ assert.equal((await call(new Request(HOST+'/qa'),env)).status,404);
+ assert.equal((await call(new Request(ORIGIN+'/qa'),{...env,MODE:'production'})).status,503);
+ assert.equal(rows(env).length,0);
+});
