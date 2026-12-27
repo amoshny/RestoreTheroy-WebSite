@@ -207,7 +207,7 @@ quoteForm.addEventListener('submit', async event => {
     fields.disabled = true;
     quoteForm.setAttribute('aria-busy', 'true');
     submit.textContent = 'Sending…';
-    status.textContent = 'Sending your booking request…';
+    status.textContent = 'Sending your booking request… Please keep this page open until delivery is confirmed.';
     requestId ??= crypto.randomUUID();
     retryRequest = {...request, requestId, createdAt: identity.createdAt};
     if (identity.attribution) {
@@ -233,6 +233,17 @@ quoteForm.addEventListener('submit', async event => {
     }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 90000);
+    // The transport can take tens of seconds. Never imply success before acknowledgement
+    // or offer a second submission while the first one is in flight.
+    const slowNotice = setTimeout(() => {
+        if (phase !== 'sending') return;
+        status.textContent = 'Still sending. Please keep this page open and do not submit again. If you need help, mention reference ' + requestId + ' when you ';
+        const callLink = document.createElement('a');
+        callLink.href = 'tel:+18588882707';
+        callLink.textContent = 'call Ace';
+        status.append(callLink, '.');
+    }, 8000);
+
     // Mark the attempt before network I/O so refreshing during delivery cannot resend it.
     rememberUncertain(requestId);
     window.rtTrack?.('booking_submission_attempt', {service: request.service, delivery_provider: provider});
@@ -274,6 +285,7 @@ quoteForm.addEventListener('submit', async event => {
         return;
     } finally {
         clearTimeout(timeout);
+        clearTimeout(slowNotice);
     }
     clearUncertain(requestId);
     phase = 'accepted';

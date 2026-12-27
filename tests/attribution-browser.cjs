@@ -26,6 +26,28 @@ assert.match(await p.locator('#rt-estimate-amount').textContent(),/From \$239/);
 await p.locator('#rt-booking-submit').click();await p.getByText('Request received!',{exact:false}).waitFor();
 assert.equal(payloads[3].size,'Not specified');
 const minimum=JSON.parse(Buffer.from(payloads[3].rt_envelope.slice(5),'base64').toString('utf8'));assert.equal(minimum.size,'');assert.equal(minimum.condition,'');
+// A slow provider acknowledgement must never show success prematurely or enable a second request.
+await p.evaluate(()=>rtLeadTracking.setConsent(true)); await p.reload();
+await p.locator('#quote-zip').fill('92131');await p.locator('#quote-name').fill('SLOW DELIVERY LOCAL TEST');await p.locator('#quote-phone').fill('8585550101');
+let releaseSlow;const slowGate=new Promise(resolve=>{releaseSlow=resolve});
+let countBeforeSlow=payloads.length;
+await p.route('https://formsubmit.co/ajax/**',async r=>{payloads.push(r.request().postDataJSON());await slowGate;return r.fulfill({json:{success:true}})});
+try {
+ await p.locator('#rt-booking-submit').click();
+ await p.getByText('Still sending.',{exact:false}).waitFor({timeout:12000});
+ assert.equal(await p.locator('#rt-booking-submit').isDisabled(),true);
+ assert.equal(await p.locator('button[value="sms"]').isDisabled(),true);
+ assert.equal(await p.locator('#rt-quote-status a').getAttribute('href'),'tel:+18588882707');
+ assert.ok((await p.locator('#rt-quote-status').textContent()).includes(payloads[countBeforeSlow].requestId));
+ assert.equal(await p.evaluate(()=>dataLayer.filter(x=>x.event==='booking_request_submitted').length),0);
+ await p.locator('#rt-quote-form').evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ assert.equal(payloads.length,countBeforeSlow+1);
+} finally {releaseSlow();}
+await p.getByText('Request received!',{exact:false}).waitFor();
+assert.equal(await p.locator('#rt-quote-status a').count(),0);
+assert.equal(await p.evaluate(()=>dataLayer.filter(x=>x.event==='booking_request_submitted').length),1);
+await p.unroute('https://formsubmit.co/ajax/**');
+await p.evaluate(()=>rtLeadTracking.setConsent(false));
 // An explicit FormSubmit rejection in a 4xx JSON response is retryable.
 await p.reload();await p.locator('#quote-zip').fill('92129');await p.locator('#quote-name').fill('HTTP REJECTION LOCAL TEST');await p.locator('#quote-phone').fill('8585550101');
 await p.route('https://formsubmit.co/ajax/**',r=>{payloads.push(r.request().postDataJSON());return r.fulfill({status:422,json:{success:false,message:'Invalid request'}})});
