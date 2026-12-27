@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {handleRequest} from '../backend/quote-edge/worker.mjs';
 const ORIGIN='https://quote-stage.example.test';
 const HOST='https://stage-worker.example.test';
-const UUID='1dc36c1d-74f6-49c0-9dd3-5ccd800772aa';
+const UUID='11111111-1111-4111-8111-111111111111';
 const TOKEN='fake-test-only-outbox-token-012345678901234567890123';
 function dbFixture(){
  const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../backend/quote-edge/schema.sql',import.meta.url),'utf8'));
@@ -53,7 +53,7 @@ test('stage only, strict origin, required consent/test provenance, no real conta
  assert.equal((await call(post(payload({measurementAllowed:true})),env)).status,400);
  assert.equal((await call(post(payload({testLead:false})),env)).status,400);
  assert.equal((await call(post(payload({attribution_gclid:'fake-click'})),env)).status,400);
- assert.equal((await call(post(payload({phone:'8588882707'})),env)).status,400);
+ assert.equal((await call(post(payload({phone:'8585550200'})),env)).status,400);
  assert.equal((await call(post(payload({customerName:'Example Person'})),env)).status,400);
  assert.equal((await call(post(payload({email:'person@example.com'})),env)).status,400);
  assert.equal((await call(post(payload({notes:'a real note'})),env)).status,400);
