@@ -51,7 +51,7 @@ async function readJson(request) {
   }
   const bytes=new Uint8Array(size);let pos=0;
   for(const chunk of chunks){bytes.set(chunk,pos);pos+=chunk.byteLength;}
-  const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(bytes));
   if(!obj||typeof obj!=='object'||Array.isArray(obj))reject(400,'invalid_body');
   return obj;
  } catch(e){if(e instanceof Reject)throw e;reject(400,'invalid_body');}
