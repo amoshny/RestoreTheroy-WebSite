@@ -1,4 +1,4 @@
-# Isolated fast quote acceptance experiment (not deployed)
+# Isolated fast quote acceptance experiment (isolated staging deployed; production inactive)
    
 ## Why
 An actual owner-submitted website QA request took approximately 56 seconds from
@@ -48,7 +48,7 @@ Tests use actual SQLite schema in memory with a D1-shaped adapter, mocked
 Turnstile and rate limiter; no remote calls. This is contract logic and SQL
 verification, not measured Cloudflare latency or account deployment.
 
-## Owner approval and free-only deployment steps (not performed)
+## Free-only deployment and production gates
 1. Confirm a separate owner-controlled Cloudflare Free account/project (no card
    or paid upgrade, no DNS move) and grant only necessary Worker/D1 permissions.
    Create a dedicated dummy staging D1 and private staging origin, no live users.
@@ -112,5 +112,16 @@ verification, not measured Cloudflare latency or account deployment.
 - FormSubmit AJAX documentation does not promise response latency:
   https://formsubmit.co/ajax-documentation
 
-No account created, no secrets, no service deployment, no charges, no live form
-or advertising changes. This is a reviewable staging prototype only.
+Stage Worker and isolated D1 provisioned on the owner-confirmed Free plan. No paid features, billing/card, production form, DNS, Ads, GA4, external email, or live CRM changes. Secrets exist only in stage configuration; never in the repository. Production is inactive.
+
+
+## Verified staging results — 2026-12-27
+- Free plan confirmed native ($0). Stage Worker active version 581c8889; single dedicated workers.dev hostname, D1 binding plus 5 requests/min rate limiter, Managed Turnstile and server-side hostname/action verification, no preclearance, logging/tracing disabled. The example config remains inactive; no production domains.
+- Actual single new synthetic request: HTTP 200 in 389 ms submit-to-confirmed-durable-commit, measured after Turnstile readiness. Exact UUID retry 135 ms HTTP 200, one pending row; altered payload 409 in 106 ms; unauthenticated outbox 401; authenticated poll 200 returned one synthetic-only row; acknowledge 200, subsequent pending count zero; replay after acknowledgement 133 ms HTTP 200, pending count still zero. Independent SQL readback was blocked by expired dashboard session. Do not interpret these measurements as p95 or full website load-to-confirmation timing.
+- Local Node/SQLite 7/7 tests: durable dummy lead plus one notification intent in a private local SQLite file, storage outage leaves source pending and no ACK, lost ACK then process restart preserves deduplicated row and notification intent, successful ACK clears payload; duplicate notification simulation still one record. No actual Google spreadsheet, Gmail, SMS, or customer data used. A real private Apps Script consumer remains a later approval gate.
+
+## Exact next pilot and rollback
+1. Renew authorized stage dashboard session and rotate the stage-only outbox secret (never send a secret in chat). Run independent SQL aggregate readback: count records/ack timestamps/NULL payloads only, no personal fields. Verify no pending rows. Reuse the public dummy QA page with synthetic data only; 5–10 independent requests across windows respecting the 5/minute control, fresh valid challenge for each, p50/p95 separately for page-load to challenge readiness and submit to durable confirmation. ACK each only after dummy consumer persistence. Failure pre-ACK leaves source pending; repeated poll and ACK must be safe. No production conversion tracking or notifications.
+2. Implement a separate production adapter PR with exact customer schema, production-only origin, privacy notice/processor review, dedicated production DB/keys/widget, authenticated CRM provenance, explicit measurement permission, no ad-ID collection without consent; private polling consumer with a lock, unique request UUID and durable notification-intent ledger. Use owner-approved internal TEST marker and gate all test conversions/export. Review actual retry/reconciliation and quotas. Do NOT use the stage worker or production data in stage.
+3. Before cutover, run controlled private end-to-end production-equivalent synthetic pilot (separate test provider and test sheet), verify customer UI confirms only after exact UUID durable acceptance, private importer receives and widens no privileges, notification only to authorized owner if separately approved; no duplicate when provider returns unknown. Define monitoring: response errors, p50/p95, pending >10 min, storage rate limits; don't include test as real lead. No ad changes.
+4. Explicit owner approval for production switch; versioned site endpoint changes and feature toggle, one transport active per request. Keep FormSubmit as manually selectable whole-system rollback for future new submissions only. If abnormal errors or unresolved pending queue, revert website/config atomically; do not resend ambiguous accepted requests; continue private drain/reconcile by UUID for requests already accepted by edge, preserve durable records and exclude tests from reporting. Rollback must not turn on a second simultaneous sender. Verify the public form with no ad click and consent off, then monitor genuine customer conversions separately.
