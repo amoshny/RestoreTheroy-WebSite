@@ -232,7 +232,8 @@
         "U.S. CPSC portable generator safety guidance",
         "https://www.cpsc.gov/Safety-Education/Safety-Guides/Carbon-Monoxide-Home/Generators-and-Engine-Driven-Tools"
       ]
-    ]
+    ],
+    "seoTitle": "Apartment Mobile Detailing in San Diego"
   },
   {
     "slug": "tesla-detailer",
@@ -327,7 +328,8 @@
         "Request a detail",
         "/request-a-quote/"
       ]
-    ]
+    ],
+    "seoTitle": "Tesla Mobile Detailing in San Diego"
   },
   {
     "slug": "mobile-detailing-cost-san-diego",
@@ -507,7 +509,8 @@
         "/request-a-quote/"
       ]
     ],
-    "imagePreview": "/images/results/new/prius-after-preview.webp"
+    "imagePreview": "/images/results/new/prius-after-preview.webp",
+    "seoTitle": "Delivery Car Interior Detailing Tips"
   },
   {
     "slug": "used-work-truck-detailing",
@@ -558,6 +561,7 @@
         "/request-a-quote/"
       ]
     ],
-    "imagePreview": "/images/results/new/tundra-after-preview.webp"
+    "imagePreview": "/images/results/new/tundra-after-preview.webp",
+    "seoTitle": "Used Work Truck Detailing Checklist"
   }
 ]
