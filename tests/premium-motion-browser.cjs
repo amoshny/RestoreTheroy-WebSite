@@ -1,0 +1,178 @@
+// Isolated candidate/main comparison; no production requests, pixels, or form submission.
+const { chromium, webkit } = require('playwright');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const out = 'premium-motion-artifacts';
+fs.mkdirSync(out, { recursive: true });
+const baseline = 'http://127.0.0.1:8001';
+const candidate = 'http://127.0.0.1:8000';
+const dimensions = [[320,720],[375,812],[390,844],[430,932]];
+const routes = [
+  { path:'/', title:'home', select:'#rt-vehicle-size', prices:['[data-starting-price="essential"]','[data-starting-price="interior-only"]'], expected:['$289','$229'] },
+  { path:'/essential-detail/',title:'full', select:'#rt-service-size', prices:['#rt-service-price'], expected:['From $289'] },
+  { path:'/interior-detailing/',title:'interior',select:'#rt-service-size',prices:['#rt-service-price'],expected:['From $229'] }
+];
+const logs = [];
+async function makePage(browser, width, height, reducedMotion='no-preference', javaScriptEnabled=true) {
+  const ctx = await browser.newContext({ viewport:{width,height}, deviceScaleFactor:1, isMobile:width<701, hasTouch:width<701, reducedMotion, javaScriptEnabled });
+  await ctx.route('**/*', route => {
+    const url = new URL(route.request().url());
+    return url.origin===baseline || url.origin===candidate ? route.continue() : route.abort();
+  });
+  const page = await ctx.newPage();
+  const errors=[];
+  page.on('pageerror', err=>errors.push(err.message));
+  if(javaScriptEnabled) await page.addInitScript(() => {
+    window.rtMotionProbe = { events:[], cls:0, lcp:0 };
+    const original=Element.prototype.animate;
+    if(original) Element.prototype.animate=function(frames, opts) {
+      if (opts && typeof opts.id==='string' && opts.id.startsWith('rt-premium-')) {
+        window.rtMotionProbe.events.push({ id:opts.id, duration:opts.duration,
+          opacity:frames[0]?.opacity, target:this.tagName, source:this.getAttribute('src')||'',
+          text:this.id==='rt-service-price' || this.hasAttribute('data-starting-price') ? this.textContent : '' });
+      }
+      return original.call(this,frames,opts);
+    };
+    try { new PerformanceObserver(list=>{for(const entry of list.getEntries()) if(!entry.hadRecentInput) window.rtMotionProbe.cls+=entry.value;})
+      .observe({type:'layout-shift',buffered:true}); } catch {}
+    try { new PerformanceObserver(list=>{for(const entry of list.getEntries()) window.rtMotionProbe.lcp=entry.startTime;})
+      .observe({type:'largest-contentful-paint',buffered:true}); } catch {}
+  });
+  return { ctx, page, errors };
+}
+const foldGeometry = page => page.evaluate(() => {
+  const size = e=> {const r=e.getBoundingClientRect(); return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10);};
+  const hero = document.querySelector('main header');
+  return { header:size(hero), h1:size(hero.querySelector('h1')), cta:size(hero.querySelector('a.rt-primary')),
+    scrollWidth:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight,
+    title:document.title, canonical:document.querySelector('link[rel="canonical"]').href,
+    heroSrc:hero.querySelector('img').getAttribute('src'), heroText:hero.innerText };
+});
+const scrollTo = async locator => locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+const events = page=>page.evaluate(()=>window.rtMotionProbe.events);
+async function sample(browser, browserName, origin, config, width, height, kind) {
+  const { ctx, page, errors } = await makePage(browser,width,height);
+  const result = {browser:browserName,page:config.title,width,height,kind};
+  try {
+    await page.goto(origin+config.path,{waitUntil:'load'});
+    await page.evaluate(()=>document.fonts.ready);
+    const before = await events(page);
+    assert.equal(before.length,0,'initial viewport must never be animated');
+    const geometry=await foldGeometry(page);
+    assert.equal(geometry.scrollWidth,width,'no horizontal overflow');
+    if(width===390) await page.screenshot({path:out+'/'+browserName+'-'+config.title+'-'+kind+'-fold.png',animations:'disabled'});
+    const select=page.locator(config.select);
+    await select.selectOption('large-suv');
+    const prices=await Promise.all(config.prices.map(s=>page.locator(s).innerText()));
+    assert.deepEqual(prices,config.expected);
+    const links=await page.locator(config.path==='/' ? '#auto-detailing .rt-card-book[href^="/request-a-quote/"]':'a[href^="/request-a-quote/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+    assert.ok(links.some(l=>new URL(l,origin).searchParams.get('size')==='large-suv'));
+    const priceEvents=(await events(page)).filter(e=>e.id==='rt-premium-price');
+    if(kind==='candidate') {
+      assert.equal(priceEvents.length,config.prices.length,'only changed prices animate');
+      assert.deepEqual(priceEvents.map(e=>e.text).sort(),[...config.expected].sort(),'new real price visible immediately');
+      assert.ok(priceEvents.every(e=>e.opacity>=.8&&e.duration<=200));
+    } else assert.equal(priceEvents.length,0);
+    await select.selectOption('large-suv');
+    assert.equal((await events(page)).filter(e=>e.id==='rt-premium-price').length,priceEvents.length,'same value should not animate');
+    const slider=page.locator('.rt-pgh-split[role="slider"]').first();
+    await scrollTo(slider);
+    if(kind==='candidate') await page.waitForFunction(()=>window.rtMotionProbe.events.some(e=>e.id==='rt-premium-compare'));
+    if(width===390) await page.screenshot({path:out+'/'+browserName+'-'+config.title+'-'+kind+'-gallery.png'});
+    await slider.focus();
+    assert.equal(await slider.getAttribute('aria-valuenow'),'50');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.getAttribute('aria-valuenow'),'55');
+    await slider.press('Home');
+    assert.equal(await slider.getAttribute('aria-valuenow'),'0');
+    await slider.press('End');
+    assert.equal(await slider.getAttribute('aria-valuenow'),'100');
+    await slider.press('Home');
+    if(width<701) {
+      const rect=await slider.boundingBox();
+      assert.ok(rect.width>0&&rect.height>0);
+      await page.touchscreen.tap(rect.x+rect.width*.25,Math.max(5,Math.min(height-5,rect.y+rect.height/2)));
+      const value=Number(await slider.getAttribute('aria-valuenow'));
+      assert.ok(value>=23&&value<=27,'tap must choose physical quarter; got '+value);
+      assert.equal(await slider.evaluate(e=>getComputedStyle(e).touchAction),'pan-y');
+      // Real Chromium touch events: vertical movement must scroll instead of dragging.
+      if(browserName==='chromium' && width===390) {
+        const session=await ctx.newCDPSession(page);
+        const box=await slider.boundingBox(), x=Math.round(box.x+box.width*.5);
+        const y=Math.round(Math.min(height-80,box.y+box.height*.75));
+        const start=await page.evaluate(()=>window.scrollY);
+        const point=(x,y)=>({x,y,id:1});
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(x,y)]});
+        for(let i=1;i<=5;i++) { await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(x,y-i*24)]}); }
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await page.waitForFunction(start=>window.scrollY>start+10,start);
+        assert.equal(Number(await slider.getAttribute('aria-valuenow')),value,'vertical swipe must not change before/after');
+        await session.detach();
+      }
+    }
+    // A genuine below-fold portfolio image animates once, never on repeat scroll.
+    const img=page.locator(config.path==='/' ? '.rt-area-image-card img':'.rt-service-gallery-item img').first();
+    const src=await img.getAttribute('src');
+    await scrollTo(img);
+    if(kind==='candidate') {
+      await page.waitForFunction(src=>window.rtMotionProbe.events.some(e=>e.id==='rt-premium-photo'&&e.source===src),src);
+      assert.equal((await events(page)).filter(e=>e.id==='rt-premium-photo'&&e.source===src).length,1);
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await scrollTo(img);
+      assert.equal((await events(page)).filter(e=>e.id==='rt-premium-photo'&&e.source===src).length,1,'photographic entrance runs once');
+    }
+    if(width===390) await page.screenshot({path:out+'/'+browserName+'-'+config.title+'-'+kind+'-photo.png'});
+    const settled = await page.evaluate(()=>({ events:window.rtMotionProbe.events, cls:window.rtMotionProbe.cls,lcp:window.rtMotionProbe.lcp,
+      fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0,
+      dom:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0,
+      extra:performance.getEntriesByType('resource').filter(e=>e.name.includes('/premium-motion.js')).map(e=>({size:e.transferSize,duration:e.duration})) }));
+    Object.assign(result,{ geometry, links, prices, errors, ...settled });
+    assert.ok(settled.events.every(e=>e.opacity>=.8&&e.duration<=420),'no motion hide or prolonged animation');
+    assert.deepEqual(errors,[],'runtime error');
+    return result;
+  } finally { await ctx.close(); }
+}
+async function checkFallback(browser,name,config, js, reduced) {
+  const {ctx,page}=await makePage(browser,390,844,reduced?'reduce':'no-preference',js);
+  try{
+    await page.goto(candidate+config.path);
+    const hero=page.locator('main header h1');
+    assert.equal(await hero.isVisible(),true);
+    assert.equal(await page.locator('main header a.rt-primary').isVisible(),true);
+    const slider=page.locator('.rt-pgh-split').first();
+    await scrollTo(slider);
+    assert.equal(await slider.isVisible(),true);
+    assert.equal(await slider.evaluate(e=>getComputedStyle(e).opacity),'1');
+    if(js) {
+      await page.locator(config.select).selectOption('large-suv');
+      assert.deepEqual(await Promise.all(config.prices.map(s=>page.locator(s).innerText())),config.expected);
+      await slider.focus();
+      await slider.press('ArrowRight');
+      assert.equal(await slider.getAttribute('aria-valuenow'),'55');
+      assert.equal((await events(page)).length,0,'reduced motion must never animate');
+    } else {
+      assert.ok((await page.locator(config.prices[0]).innerText()).includes(config.path==='/'?'239':config.expected[0].includes('289')?'239':'179'));
+    }
+    if(config.title==='home') await page.screenshot({path:out+'/'+name+'-'+(js?'reduced':'no-js')+'.png',animations:'disabled'});
+  } finally { await ctx.close(); }
+}
+(async () => {
+  for(const [name,engine,sizes] of [['chromium',chromium,dimensions],['webkit',webkit,[[390,844]]]]) {
+    const browser=await engine.launch();
+    try{
+      for(const [w,h] of sizes) for(const route of routes) {
+        const a=await sample(browser,name,baseline,route,w,h,'baseline');
+        logs.push(a);
+        const b=await sample(browser,name,candidate,route,w,h,'candidate');
+        logs.push(b);
+        assert.deepEqual(b.geometry,a.geometry,'first fold and content geometry must not change');
+        assert.deepEqual(b.links,a.links,'real quote URLs preserved');
+        assert.equal(b.extra.length,1,'only one motion script');
+        console.log(name,route.title,w+'px',JSON.stringify({baseline:{fcp:a.fcp,lcp:a.lcp,cls:a.cls,dom:a.dom},candidate:{fcp:b.fcp,lcp:b.lcp,cls:b.cls,dom:b.dom},motion:b.events.length,script:b.extra}));
+        fs.writeFileSync(out+'/report.json',JSON.stringify(logs,null,2));
+      }
+      for(const route of routes){await checkFallback(browser,name,route,true,true);await checkFallback(browser,name,route,false,false);}
+    } finally {await browser.close();}
+  }
+  console.log('Premium motion comparison PASS: unchanged first fold, pricing, links, touch, keyboard, accessibility; network isolated.');
+})().catch(err=>{fs.writeFileSync(out+'/report.json',JSON.stringify(logs,null,2));console.error(err);process.exitCode=1;});

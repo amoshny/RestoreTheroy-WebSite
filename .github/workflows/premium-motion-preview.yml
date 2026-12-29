@@ -1,0 +1,49 @@
+name: Premium motion QA comparison
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'codex/premium-motion-preview-dec29'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install only test tools
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium webkit
+      - name: Compare exact candidate and base (isolated localhost)
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/motion-candidate.log 2>&1 &
+          CANDIDATE_PID=$!
+          python3 -m http.server 8001 --bind 127.0.0.1 --directory baseline >/tmp/motion-baseline.log 2>&1 &
+          BASELINE_PID=$!
+          trap 'kill "$CANDIDATE_PID" "$BASELINE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null && curl -fsS http://127.0.0.1:8001/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/premium-motion-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: premium-motion-comparison
+          path: premium-motion-artifacts/
+          retention-days: 7
+          if-no-files-found: warn
