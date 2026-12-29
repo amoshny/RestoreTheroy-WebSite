@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const url=new URL(await request.getAttribute('href'),base);
     assert.equal(url.pathname,'/request-a-quote/');
     assert.equal(url.searchParams.get('service'),service);
-    assert.equal(url.searchParams.get('size'),'sedan');
+    assert.equal(url.searchParams.get('size'),null);
     assert.equal(await call.getAttribute('href'),'tel:+18588882707');
     // The existing dock intentionally stays hidden while the hero buttons are in view.
     assert.equal(await dock.isVisible(),false);
@@ -39,7 +39,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       await page.waitForURL(target=>target.pathname==='/request-a-quote/'&&target.searchParams.get('service')===service);
       await page.locator('#quote-service').waitFor();
       assert.equal(await page.locator('#quote-service').inputValue(),service);
-      assert.equal(await page.locator('#quote-size').inputValue(),'sedan');
+      assert.equal(await page.locator('#quote-size').inputValue(),'');
     }
   }
   // Revoke through footer controls without losing form inputs or reloading.

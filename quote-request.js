@@ -32,7 +32,6 @@ if (Object.hasOwn(rtPricing.services, requestedService)) booking.service.value =
 const requestedSize = new URLSearchParams(location.search).get('size');
 if (Object.hasOwn(rtPricing.vehicles, requestedSize)) {
     booking.size.value = requestedSize;
-    document.getElementById('rt-optional-details').open = true;
 }
 if (requestedService === 'deep-clean' || new URLSearchParams(location.search).get('extra') === 'deep-clean') {
     booking.notes.value = 'Please quote deep cleaning or extraction as an extra treatment.';
@@ -74,6 +73,11 @@ function showEstimate() {
         : Number(booking.condition.value) >= 4
         ? 'Heavy buildup, stains or pet hair may need extra treatment. Ace will review your vehicle and agree any extra charge with you first.'
         : 'Starting estimate. Ace confirms the final price before work begins.';
+    const selectedVehicle = Object.hasOwn(rtPricing.vehicles, booking.size.value) ? rtPricing.vehicles[booking.size.value] : null;
+    if (selectedVehicle) estimateDetail.textContent = selectedVehicle.name + '. ' + estimateDetail.textContent;
+    document.querySelector('#rt-optional-details summary').textContent = selectedVehicle
+        ? 'Change vehicle size or add appointment details (optional)'
+        : 'Add vehicle details or preferred appointment (optional)';
     const zip = booking.zip.value;
     coverageStatus.textContent = /^[0-9]{5}$/.test(zip)
         ? (zip === '92131' ? '92131 is listed for Scripps Ranch. Ace will confirm the exact service location.'
