@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/service-landing.css?v=20261205c">
     <script defer src="/pgh-redesign.js?v=site-20261224-qa2"></script>
     <script defer src="/pricing.js?v=mobile-size-20261229"></script>
-    <script defer src="/service-landing.js?v=mobile-size-20261229"></script>
+    <script defer src="/service-landing.js?v=mobile-polish-20261229"></script>
 </head>
 <body class="rt-pgh-site rt-detail-page rt-service-page">
     <a class="rt-skip-link" href="#main-content">Skip to content</a>
@@ -81,9 +81,6 @@
     <h1>
      Mobile Full Car Detailing in San Diego
     </h1>
-    <p class="rt-service-lead">
-     A complete inside-and-out refresh, personally performed by Ace at your home or approved workplace.
-    </p>
     <div class="rt-service-hero-facts">
      <span>
       <strong>
@@ -249,9 +246,6 @@
    </h2>
    <div class="rt-service-included-layout">
     <div>
-     <p class="rt-service-intro">
-      One clear service, personally performed by the owner. Routine cleaning and light treatment are included; any additional work is discussed first.
-     </p>
      <ul class="rt-service-checklist">
       <li>
        Everything in the standard Interior Detail
@@ -285,14 +279,11 @@
    <h2 id="pricing-title">
     Find your starting price.
    </h2>
-   <p class="rt-service-intro">
-    Select a vehicle size. Final pricing depends on the vehicle's condition and any agreed optional treatment.
-   </p>
    <div class="rt-service-pricing-layout"><div class="rt-service-price-panel" data-service-id="essential">
     <label for="rt-service-size">
      Vehicle size
     </label>
-    <select id="rt-service-size" name="size">
+    <select id="rt-service-size" name="size" aria-describedby="rt-service-price-note">
      <option value="">
       Choose a size
      </option>
@@ -302,10 +293,10 @@
       Starting price
      </span>
      <strong id="rt-service-price">
-      $239
+      From $239
      </strong>
     </div>
-    <p id="rt-service-price-note">
+    <p class="sr-only" id="rt-service-price-note" role="status">
      Standard sedan price. Ace confirms the final quote.
     </p>
     <a class="rt-primary" data-service-book="" href="/request-a-quote/?service=essential">
