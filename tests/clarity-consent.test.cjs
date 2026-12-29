@@ -43,8 +43,8 @@ test('global measurement revoke / cross-tab revoke stops once and clears opt in'
  const f=fixture({persisted:grant});f.denyGoogle();assert.equal(f.c.selected(),false);
  assert.equal(JSON.parse(f.values.get('rt.clarity-consent.v1')).granted,false);
  assert.equal(f.scripts[0].removed,true);
- const g=fixture({persisted:grant});g.emit('storage',{key:'rt.ads-consent.v1',newValue:JSON.stringify({granted:false})});
- assert.equal(g.c.selected(),false);assert.equal(g.scripts[0].removed,true);
+ const g=fixture({persisted:grant});g.values.set('rt.ads-consent.v1',JSON.stringify({granted:false,at:Date.now()}));g.emit('storage',{key:'rt.ads-consent.v1',newValue:g.values.get('rt.ads-consent.v1')});
+ assert.equal(g.c.selected(),false);assert.equal(g.scripts[0].removed,true);g.c.set(true);assert.equal(g.c.selected(),false);
 });
 test('runtime navigation away stops; localStorage write failure does not load',()=>{
  const f=fixture({persisted:grant});f.win.location.pathname='/request-a-quote/';f.emit('popstate');assert.equal(f.scripts[0].removed,true);
