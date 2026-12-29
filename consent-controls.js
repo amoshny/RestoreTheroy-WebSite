@@ -1,7 +1,97 @@
+// Clarity is separate from existing Google measurement: explicit opt-in only.
+function createClarityConsent(win, doc, tracking) {
+    'use strict';
+    const key = 'rt.clarity-consent.v1';
+    const ttl = 180 * 86400000;
+    const isAllowed = () => win.navigator.globalPrivacyControl !== true && tracking.canMeasure();
+    const paths = new Set(['/', '/essential-detail/', '/interior-detailing/']);
+    const sensitive = 'form, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
+    const safePage = () => paths.has(win.location.pathname) && !win.location.search && !win.location.hash
+        && !doc.querySelector(sensitive)
+        && (!doc.referrer || (() => { try {
+            const ref = new URL(doc.referrer);
+            return !ref.search && !ref.hash && ref.pathname !== '/request-a-quote/';
+        } catch { return false; } })());
+    let script = null, stopped = false;
+    function saved() {
+        try {
+            const v = JSON.parse(win.localStorage.getItem(key));
+            return v?.granted === true && Number.isFinite(v.at) && v.at <= Date.now() && Date.now() - v.at < ttl;
+        } catch { return false; }
+    }
+    const selected = () => isAllowed() && saved();
+    function store(granted) {
+        try {
+            win.localStorage.setItem(key, JSON.stringify({granted, at: Date.now()}));
+        } catch { /* Fail closed when storage is unavailable. */ }
+    }
+    function signal(granted) {
+        if (typeof win.clarity === 'function') win.clarity('consentv2', {
+            analytics_Storage: granted ? 'granted' : 'denied',
+            ad_Storage: 'denied'
+        });
+    }
+    function stop(force = false) {
+        if (!script || (stopped && !force)) return;
+        stopped = true;
+        // Stop before revoking, and again after denial: denial alone can restart
+        // a cookieless session. The queued commands also cover an in-flight load.
+        if (typeof win.clarity === 'function') {
+            win.clarity('stop');
+            signal(false);
+            win.clarity('stop');
+        }
+        script.remove();
+    }
+    function sync() {
+        if (!selected() || !safePage()) { stop(); return; }
+        if (script || stopped || typeof win.clarity !== 'undefined'
+            || doc.querySelector('script[src*="clarity.ms/"]')) return;
+        win.clarity = function () { (win.clarity.q ||= []).push(arguments); };
+        signal(true);
+        script = doc.createElement('script');
+        script.async = true;
+        script.src = 'https://www.clarity.ms/tag/100ssr5lueg';
+        // Recheck on completion, including consent revoked during the network request.
+        script.addEventListener('load', () => {
+            if (stopped || !selected() || !safePage()) stop(true);
+        });
+        doc.head.append(script);
+    }
+    function set(granted) {
+        store(granted === true && isAllowed());
+        sync();
+    }
+    function changed() {
+        if (!isAllowed()) store(false);
+        sync();
+    }
+    win.addEventListener('rt-consent-change', changed);
+    win.addEventListener('storage', e => {
+        if (e.key === key || e.key === 'rt.ads-consent.v1' || e.key === null) {
+            if (e.key === 'rt.ads-consent.v1') {
+                try { if (JSON.parse(e.newValue)?.granted === false) store(false); }
+                catch { store(false); }
+            }
+            sync();
+        }
+    });
+    win.addEventListener('pageshow', sync);
+    win.addEventListener('popstate', sync);
+    win.addEventListener('hashchange', sync);
+    if (typeof win.MutationObserver === 'function') {
+        new win.MutationObserver(() => { if (script && !safePage()) stop(); })
+            .observe(doc.body, {childList: true, subtree: true});
+    }
+    changed();
+    return Object.freeze({set, selected, isAllowed, deferred: () => stopped});
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {createClarityConsent};
 // Optional measurement choices. These controls never block booking, phone or SMS.
-(() => {
+if (typeof window !== 'undefined') (() => {
     const tracking = window.rtLeadTracking;
     if (!tracking || document.getElementById('rt-privacy-choices')) return;
+    const clarity = createClarityConsent(window, document, tracking);
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.href = '/consent-controls.css?v=pr28-review';
@@ -13,7 +103,7 @@
     panel.innerHTML = `<div class="rt-privacy-inner"><h2 id="rt-privacy-title" tabindex="-1">Optional measurement</h2>
 <p>We use optional measurement to understand which ads bring inquiries. You can turn it off at any time without affecting booking, calls or texts. <a href="/privacy/#privacy-storage">Privacy details</a></p>
 <p class="rt-privacy-state" aria-live="polite"></p>
-<div class="rt-privacy-actions"><button type="button" data-choice="allow">Allow measurement</button><button type="button" data-choice="deny">No thanks</button><button type="button" data-choice="close">Close</button></div></div>`;
+<div class="rt-privacy-actions"><button type="button" data-choice="allow">Allow measurement</button><button type="button" data-choice="deny">No thanks</button></div><p>Optional Microsoft Clarity records clicks, scrolling and page interactions with masked content on eligible public service pages. Off unless you explicitly allow it. <a href="/privacy/#privacy-storage">Details</a></p><p class="rt-clarity-state" aria-live="polite"></p><div class="rt-privacy-actions"><button type="button" data-choice="clarity-allow">Allow session analytics</button><button type="button" data-choice="clarity-deny">Turn off session analytics</button><button type="button" data-choice="close">Close</button></div></div>`;
     // Normal document flow: does not cover the sticky call bar, forms or lightbox.
     document.body.insertBefore(panel, document.body.firstChild);
     const openButton = document.createElement('button');
@@ -27,7 +117,15 @@
     const state = panel.querySelector('.rt-privacy-state');
     const allow = panel.querySelector('[data-choice="allow"]');
     const deny = panel.querySelector('[data-choice="deny"]');
+    const clarityState = panel.querySelector('.rt-clarity-state');
+    const allowClarity = panel.querySelector('[data-choice="clarity-allow"]');
+    const denyClarity = panel.querySelector('[data-choice="clarity-deny"]');
     function refresh() {
+        allowClarity.disabled = !clarity.isAllowed() || clarity.selected();
+        denyClarity.disabled = !clarity.selected();
+        clarityState.textContent = !clarity.selected() ? 'Session analytics is off.'
+            : clarity.deferred() ? 'Session analytics is allowed on your next eligible page.'
+            : 'Session analytics is allowed on eligible public pages.';
         const choice = tracking.consentState();
         allow.disabled = choice === 'gpc';
         deny.textContent = choice === 'granted' ? 'Turn off measurement' : 'No thanks';
@@ -56,9 +154,13 @@
     panel.addEventListener('click', event => {
         const action = event.target.closest('[data-choice]')?.dataset.choice;
         if (!action) return;
-        if (action !== 'close') tracking.setConsent(action === 'allow');
+        if (action === 'clarity-allow' || action === 'clarity-deny') {
+            clarity.set(action === 'clarity-allow');
+            refresh();
+        } else if (action !== 'close') tracking.setConsent(action === 'allow');
         close();
     });
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); close(); } });
     window.addEventListener('rt-consent-change', refresh);
+    window.addEventListener('storage', refresh);
 })();
