@@ -160,17 +160,17 @@ async function speedReveal(browser,speed){
   assert.ok(visible.length>4,'must observe visible heading frames');
   assert.ok(visible[0].opacity<.60,'section still visibly dim at first unobscured frame: '+visible[0].opacity);
   assert.ok(visible.slice(1).every((s,i)=>s.opacity>=visible[i].opacity-.045),'no full-to-dim flicker');
-  await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#services-title')).opacity)>.995);
+  await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#services-title')).opacity)===1);
   const text=await heading.evaluate(e=>e.textContent.trim().slice(0,160));
   assert.equal(await page.evaluate(text=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')&&e.text===text).length,text),1);
-  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(heading);assert.equal(await heading.evaluate(e=>Number(getComputedStyle(e).opacity)),1);
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(heading);await page.waitForTimeout(100);assert.equal(await heading.evaluate(e=>Number(getComputedStyle(e).opacity)),1);assert.equal(await page.evaluate(text=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')&&e.text===text).length,text),1);
   assert.deepEqual(errors,[]);console.log('Visible scroll reveal '+speed+'px/s PASS first visible opacity '+visible[0].opacity+' frames '+visible.length);
  }finally{await ctx.close();}
 }
 async function instantAndReduced(browser){
  const{ctx,page}=await setup(browser,390,844);
  try{await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');
- const far=page.locator('#areas-title');await scroll(far);await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#areas-title')).opacity)>.995);
+ const far=page.locator('#areas-title');await scroll(far);await page.waitForTimeout(100);assert.equal(await far.evaluate(e=>Number(getComputedStyle(e).opacity)),1,'instant hash-style jump restores immediately');
  await page.emulateMedia({reducedMotion:'reduce'});const dim=await page.locator('main section h2').evaluateAll(els=>els.filter(e=>Number(getComputedStyle(e).opacity)<.995).length);assert.equal(dim,0);
  console.log('Instant anchor-style jump and reduced-motion restore PASS');}finally{await ctx.close();}
 }
