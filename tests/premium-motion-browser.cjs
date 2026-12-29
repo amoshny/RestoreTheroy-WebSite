@@ -48,6 +48,21 @@ const foldGeometry = page => page.evaluate(() => {
     title:document.title, canonical:document.querySelector('link[rel="canonical"]').href,
     heroSrc:hero.querySelector('img').getAttribute('src'), heroText:hero.innerText };
 });
+// Initial scrollHeight can vary until native lazy images settle in WebKit. Preserve
+// the exact first-fold requirement and separately compare decoded full-page layout.
+const stableLayout = page => page.evaluate(async () => {
+  const images=[...document.querySelectorAll('main img[src]')];
+  for(const image of images) image.loading='eager';
+  await Promise.all(images.map(image=>image.decode().catch(()=>{})));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  return {height:document.documentElement.scrollHeight,
+    sections:[...document.querySelectorAll('main > section, main > header')].map(section=>{
+      const rect=section.getBoundingClientRect();
+      return [section.id, Math.round((rect.top+window.scrollY)*10)/10,Math.round(rect.height*10)/10];
+    }),
+    loaded:images.map(image=>[image.getAttribute('src'),image.naturalWidth,image.naturalHeight])};
+});
+const foldOnly = ({height,...fold}) => fold;
 const scrollTo = async locator => locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
 const events = page=>page.evaluate(()=>window.rtMotionProbe.events);
 async function sample(browser, browserName, origin, config, width, height, kind) {
@@ -137,7 +152,8 @@ async function sample(browser, browserName, origin, config, width, height, kind)
       fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0,
       dom:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0,
       extra:performance.getEntriesByType('resource').filter(e=>e.name.includes('/premium-motion.js')).map(e=>({size:e.transferSize,duration:e.duration})) }));
-    Object.assign(result,{ geometry, links, prices, errors, ...settled,
+    const layout=await stableLayout(page);
+    Object.assign(result,{ geometry, layout, links, prices, errors, ...settled,
       fcp:initialPaint.fcp,lcp:initialPaint.lcp,dom:initialPaint.dom,initialCls:initialPaint.cls });
     assert.ok(settled.events.every(e=>e.opacity>=.8&&e.duration<=420),'no motion hide or prolonged animation');
     assert.deepEqual(errors,[],'runtime error');
@@ -211,6 +227,20 @@ async function slowPhoto(browser, mode) {
   } finally { release(); await ctx.close(); }
 }
 
+async function contactSheet() {
+  const browser=await chromium.launch();
+  try{
+    const page=await browser.newPage({viewport:{width:856,height:900},deviceScaleFactor:1});
+    const rows=['fold','gallery','photo'].map(stage=>{
+      const img=kind=>'<img alt="'+kind+' '+stage+'" src="data:image/png;base64,'+
+        fs.readFileSync(out+'/chromium-home-'+kind+'-'+stage+'.png').toString('base64')+'">';
+      return '<h2>'+stage+'</h2><div class="pair">'+img('baseline')+img('candidate')+'</div>';
+    }).join('');
+    await page.setContent('<!doctype html><style>body{margin:20px;background:#111;color:#f6f6f6;font:16px Arial}h1{font-size:24px}h2{text-transform:capitalize;font-size:18px;margin:18px 0 8px}.pair,.labels{display:grid;grid-template-columns:390px 390px;gap:18px}.pair img{width:390px;height:844px;object-fit:contain;border:1px solid #555}.labels{font-weight:bold}.note{font-size:13px;color:#ccc}</style><h1>Restore Theory — mobile visual comparison (390 × 844)</h1><p class="note">Exact base versus non-deployed candidate. Motion runs only in interaction; still images are not proof of animation.</p><div class="labels"><div>Current base</div><div>Motion preview</div></div>'+rows);
+    await page.screenshot({path:out+'/home-mobile-before-after-contact-sheet.png',fullPage:true});
+  } finally {await browser.close();}
+}
+
 (async () => {
   for(const [name,engine,sizes] of [['chromium',chromium,dimensions],['webkit',webkit,[[390,844]]]]) {
     const browser=await engine.launch();
@@ -220,7 +250,15 @@ async function slowPhoto(browser, mode) {
         logs.push(a);
         const b=await sample(browser,name,candidate,route,w,h,'candidate');
         logs.push(b);
-        assert.deepEqual(b.geometry,a.geometry,'first fold and content geometry must not change');
+        assert.deepEqual(foldOnly(b.geometry),foldOnly(a.geometry),'first fold, viewport width and content must not change');
+        assert.ok(Math.abs(b.layout.height-a.layout.height)<=1,'decoded document height must not change');
+        assert.deepEqual(b.layout.loaded,a.layout.loaded,'each real image must decode identically');
+        assert.equal(b.layout.sections.length,a.layout.sections.length);
+        a.layout.sections.forEach(([id,top,height],i)=>{
+          const [otherId,otherTop,otherHeight]=b.layout.sections[i];
+          assert.ok(otherId===id&&Math.abs(otherTop-top)<=1&&Math.abs(otherHeight-height)<=1,'decoded section geometry must not change: '+id);
+        });
+        if(b.geometry.height!==a.geometry.height) console.log('Initial lazy layout height (not first fold)',a.geometry.height,b.geometry.height,'decoded height',a.layout.height,b.layout.height);
         assert.deepEqual(b.links,a.links,'real quote URLs preserved');
         assert.equal(b.extra.length,1,'only one motion script');
         console.log(name,route.title,w+'px',JSON.stringify({baseline:{fcp:a.fcp,lcp:a.lcp,cls:a.cls,dom:a.dom},candidate:{fcp:b.fcp,lcp:b.lcp,cls:b.cls,dom:b.dom},motion:b.events.length,script:b.extra}));
@@ -230,5 +268,6 @@ async function slowPhoto(browser, mode) {
       if(name==='chromium') for(const mode of ['visible','offscreen','reduced','broken']) await slowPhoto(browser,mode);
     } finally {await browser.close();}
   }
+  await contactSheet();
   console.log('Premium motion comparison PASS: unchanged first fold, pricing, links, touch, keyboard, accessibility; network isolated.');
 })().catch(err=>{fs.writeFileSync(out+'/report.json',JSON.stringify(logs,null,2));console.error(err);process.exitCode=1;});
