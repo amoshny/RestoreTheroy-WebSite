@@ -3,6 +3,24 @@ const base='http://127.0.0.1:8000', services=[['essential','/essential-detail/',
 const variants=[['',0],['sedan',0],['mid-suv',25],['large-suv',50],['compact-suv',null],['truck',null],['rv','2x']];
 const params='gclid=TEST_ONLY&gbraid=TEST_GB&wbraid=TEST_WB&utm_source=google&utm_medium=cpc&utm_campaign=test&utm_content=test-ad&utm_term=detailing&utm_id=test-id&area=poway&extra=deep-clean';
 const expectedParams=new URLSearchParams(params);
+// Verify every sitemap page keeps links to the moved gallery and legacy heading target.
+{
+ const fs=require('node:fs'),path=require('node:path');
+ const sitemap=fs.readFileSync('sitemap.xml','utf8');
+ const routes=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+ const homepage=fs.readFileSync('index.html','utf8');
+ assert.equal((homepage.match(/\bid="gallery"/g)||[]).length,1);
+ assert.equal((homepage.match(/\bid="gallery-title"/g)||[]).length,1);
+ assert.equal((homepage.match(/\bid="rt-pgh-compare-title"/g)||[]).length,1);
+ let anchors=0;
+ for(const route of routes){
+  const file=route==='/'?'index.html':path.join(route.replace(/^\//,''),'index.html');
+  const html=fs.readFileSync(file,'utf8');
+  anchors+=(html.match(/href="\/(?:index\.html)?#(?:gallery|gallery-title|rt-pgh-compare-title)"/g)||[]).length;
+ }
+ assert.ok(anchors>0);console.log(routes.length+' sitemap pages checked; '+anchors+' legacy gallery fragment references remain valid');
+}
+
 const urlLink=async (link,service,size,checkParams=true)=>{
  const u=new URL(await link.getAttribute('href'),base);
  assert.equal(u.pathname,'/request-a-quote/');assert.equal(u.searchParams.get('service'),service);
@@ -20,7 +38,27 @@ async function testBrowser(browser,label,width,height){
  const homeSelect=page.locator('#rt-vehicle-size');
  await homeSelect.waitFor();assert.equal(await homeSelect.inputValue(),'');
  assert.equal(await homeSelect.isEnabled(),true);
- for(const [size,adjust] of variants){
+ assert.deepEqual(await homeSelect.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','sedan','mid-suv','large-suv']);
+ const fullCard=page.locator('#full-detail-panel .rt-package-featured');
+ const interiorCard=page.locator('#full-detail-panel .rt-package-interior');
+ const fullBox=await fullCard.boundingBox(),interiorBox=await interiorCard.boundingBox();
+ assert.ok(fullBox.y<interiorBox.y,'Full Detail must precede Interior on mobile');
+ assert.equal(await page.locator('#full-detail-panel').evaluate(e=>e.firstElementChild.classList.contains('rt-package-featured')),true);
+ assert.ok(fullBox.x>=0&&fullBox.x+fullBox.width<=width);
+ assert.ok(interiorBox.x>=0&&interiorBox.x+interiorBox.width<=width);
+ assert.equal(await page.locator('#gallery').count(),1);
+ assert.equal(await page.locator('#gallery [role="slider"]').count(),6);
+ assert.equal(await page.locator('#gallery a[href="/results/"]').count(),1);
+ const badge=page.locator('.rt-hero .rt-review-proof');
+ assert.equal(await badge.innerText(),'100+ Google reviews');
+ assert.equal(await badge.getAttribute('href'),'https://maps.app.goo.gl/646HvqYnGiE1Yz1LA');
+ assert.ok(await badge.evaluate(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth&&b.height>=44}));
+ assert.equal(await page.locator('.rt-results-compact').count(),0);
+ assert.equal(await page.locator('.rt-service-pricing-note').count(),0);
+ assert.equal(await page.locator('#gallery .rt-pgh-compare-head p:not(.rt-section-kicker)').count(),0);
+ assert.equal(await page.locator('#reviews .review-card').count(),6);
+ console.log(label,width+'px Full top '+fullBox.y+'px, Interior top '+interiorBox.y+'px; three choices, badge, anchors and uncluttered sections PASS');
+ for(const [size,adjust] of variants.filter(([s])=>['','sedan','mid-suv','large-suv'].includes(s))){
   await homeSelect.selectOption(size);
   for(const [service,,basePrice] of services){
    const link=page.locator('#auto-detailing .rt-card-book').filter({hasText:service==='essential'?'Full':'Interior'});
@@ -53,6 +91,10 @@ async function testBrowser(browser,label,width,height){
   await page.goto(base+route+'?'+params);
   const sel=page.locator('#rt-service-size'),links=page.locator('a[href^="/request-a-quote/"]');await sel.waitFor();
   assert.equal(await sel.inputValue(),'');
+  assert.equal(await page.locator('.rt-service-hero-copy .rt-service-fine').count(),0);
+  assert.equal(await page.locator('#results p.rt-service-intro').filter({hasText:'Drag the divider'}).count(),0);
+  assert.equal(await page.locator('#portfolio p.rt-service-intro').count(),0);
+  assert.equal(await page.locator('#reviews div.rt-service-review-grid blockquote').count(),4);
   assert.equal(await page.locator('#rt-service-price').textContent(),'From $'+basePrice);
   for(const [size,adjust] of variants){
    await sel.selectOption(size);
@@ -91,6 +133,7 @@ async function testBrowser(browser,label,width,height){
 (async()=>{
  const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
  try{for(const [width,height] of [[320,720],[375,812],[390,844],[430,932]])await testBrowser(b,'Chromium touch emulation',width,height);}finally{await b.close()}
+ let desktop=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});try{const p=await desktop.newPage({viewport:{width:1440,height:900}});await p.route('https://**/*',r=>r.abort());await p.goto(base+'/');await p.locator('#rt-vehicle-size').waitFor();assert.equal(await p.locator('#full-detail-panel').evaluate(e=>e.firstElementChild.classList.contains('rt-package-interior')),true);const a=await p.locator('#full-detail-panel .rt-package-interior').boundingBox(),b=await p.locator('#full-detail-panel .rt-package-featured').boundingBox();assert.ok(a.x<b.x);console.log('Desktop 1440px established Interior left, Full right PASS');}finally{await desktop.close()}
  let w;try{w=await webkit.launch({headless:true});}catch(e){console.log('WebKit not installed/available: '+e.message.split('\n')[0]);return;}
  try{await testBrowser(w,'WebKit touch emulation',390,844);}finally{await w.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
