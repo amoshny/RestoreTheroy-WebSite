@@ -39,15 +39,15 @@ async function visit(browser,engine,origin,config,w,h,label){
   if(label==='candidate'){
     const belowHeading=page.locator(name==='home'?'#services-title':'#results-title');
     await scroll(belowHeading);
-    await page.waitForFunction(()=>window.rtQA.motion.some(e=>e.id.startsWith('rt-premium-section-heading')&&e.tag==='H2'));
+    const headingText=await belowHeading.evaluate(e=>e.textContent.trim().slice(0,160));
+    await page.waitForFunction(text=>window.rtQA.motion.some(e=>e.id.startsWith('rt-premium-section-heading')&&e.tag==='H2'&&e.text===text),headingText);
     const count=await page.evaluate(()=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')).length);
     assert.ok(count>=1,'actual GSAP section entrance must occur');
     assert.ok(await page.evaluate(()=>window.rtQA.motion.every(e=>e.id.startsWith('rt-premium-section-heading')?e.tag==='H2'&&e.from.opacity===.18&&e.from.transform==='translateY(24px)':true)),'actual visible reveal is heading only');
     await page.waitForTimeout(760);
     assert.equal(await belowHeading.evaluate(e=>getComputedStyle(e).opacity),'1','heading settles fully visible');
-    const headingText=await belowHeading.innerText();
     const occurrences=()=>page.evaluate(text=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')&&e.text===text).length,headingText);
-    const seen=await occurrences();
+    const seen=await occurrences();assert.equal(seen,1,'selected heading revealed once');
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(belowHeading);assert.equal(await occurrences(),seen,'heading reveal only once');
   }
   await page.locator(select).selectOption('large-suv');

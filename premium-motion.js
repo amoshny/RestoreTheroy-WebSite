@@ -154,8 +154,11 @@ function initPremiumMotion() {
       autoRaf:false,anchors:false,
       // Wheel over the before/after region is normal page scrolling. Slider pointer
       // and keyboard controls remain untouched by Lenis, avoiding native/smooth races.
-      virtualScroll:({event})=>{
-        if(event.type==='wheel' && (event.ctrlKey || event.target?.closest?.('.rt-mobile-menu[open] nav, dialog, input, textarea, select, .rt-saved-reviews-track, [contenteditable], [data-lenis-prevent], [data-lenis-prevent-wheel]'))) {
+      virtualScroll:({event,deltaX,deltaY})=>{
+        const target=event.target;
+        const nativeControl=target?.closest?.('.rt-mobile-menu[open] nav, dialog, input, textarea, select, [contenteditable], [data-lenis-prevent], [data-lenis-prevent-wheel]');
+        const horizontalReviews=target?.closest?.('.rt-saved-reviews-track, .rt-service-review-grid')&&(event.shiftKey||Math.abs(deltaX)>Math.abs(deltaY));
+        if(event.type==='wheel' && (event.ctrlKey || nativeControl || horizontalReviews)) {
           // Public Lenis reset stops a pending glide and syncs to actual scroll before
           // yielding to a true native/nested control; no competing loop overrides it.
           lenis?.reset(); return false;
