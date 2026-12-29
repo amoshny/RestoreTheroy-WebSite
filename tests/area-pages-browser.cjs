@@ -115,7 +115,8 @@ async function checkMobileNav(page, width) {
    for (const entry of ['/', '/services/']) {
     assert.equal((await p.goto(base+entry)).status(),200);
     for (const guide of ['choose-a-detailing-package', 'prepare-for-mobile-detailing']) {
-      assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),1);
+      // Homepage pricing guide shortcuts intentionally removed; services retains discoverability.
+       assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),entry==='/'?0:1);
     }
    }
    assert.equal((await p.goto(base+'/blog/how-long-does-mobile-detailing-take/')).status(),200);
