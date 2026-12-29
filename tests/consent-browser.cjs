@@ -63,6 +63,38 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await c.close();
   console.log(width+'px consent UI passed: late grant, early grant, no pre-consent storage, revoke/draft retention, persisted decline, Escape/focus, no overflow');
  }
+ // Separately opted-in Clarity: no external traffic; intercept the exact vendor URL.
+ const ux=await browser.newContext({viewport:{width:390,height:844}}),up=await ux.newPage();
+ let clarityLoads=0;
+ await up.route('https://**/*',r=>r.abort());
+ await up.route('https://www.clarity.ms/tag/100ssr5lueg',async r=>{
+   clarityLoads++;
+   await r.fulfill({contentType:'application/javascript',body:'window.clarityTestCalls=Array.from(window.clarity.q||[],a=>Array.from(a));window.clarity=(...a)=>window.clarityTestCalls.push(a);'});
+ });
+ await up.goto('http://127.0.0.1:8000/');
+ await up.locator('.rt-privacy-open').click();
+ assert.equal(clarityLoads,0);
+ await up.locator('[data-choice="clarity-allow"]').click();
+ await up.waitForFunction(()=>Array.isArray(window.clarityTestCalls));
+ assert.equal(clarityLoads,1);
+ assert.deepEqual(await up.evaluate(()=>window.clarityTestCalls[0]),['consentv2',{analytics_Storage:'granted',ad_Storage:'denied'}]);
+ await up.locator('.rt-privacy-open').click();
+ await up.locator('[data-choice="clarity-deny"]').click();
+ assert.deepEqual(await up.evaluate(()=>window.clarityTestCalls.slice(-3)),[['stop'],['consentv2',{analytics_Storage:'denied',ad_Storage:'denied'}],['stop']]);
+ await up.locator('.rt-privacy-open').click();
+ await up.locator('[data-choice="clarity-allow"]').click();
+ assert.equal(clarityLoads,1);
+ await up.goto('http://127.0.0.1:8000/request-a-quote/');
+ await up.locator('.rt-privacy-open').waitFor();
+ assert.equal(clarityLoads,1);
+ await up.locator('#quote-name').fill('UNSENT LOCAL DRAFT');
+ await up.locator('.rt-privacy-open').click();
+ await up.locator('[data-choice="clarity-deny"]').click();
+ assert.equal(await up.locator('#quote-name').inputValue(),'UNSENT LOCAL DRAFT');
+ await up.goto('http://127.0.0.1:8000/essential-detail/');
+ await up.locator('.rt-privacy-open').waitFor();
+ assert.equal(clarityLoads,1);
+ await ux.close();console.log('Clarity explicit opt-in, mock vendor, revoke, booking exclusion and draft retention passed');
  const c=await browser.newContext();await c.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true}));
  const p=await c.newPage();await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:8000/?gclid=TEST_GPC');
  await p.locator('.rt-privacy-open').click();assert.equal(await p.locator('[data-choice="allow"]').isDisabled(),true);assert.equal(await p.evaluate(()=>rtLeadTracking.canMeasure()),false);assert.equal(await p.evaluate(()=>localStorage.getItem('rt.attribution.v1')),null);await c.close();console.log('GPC UI passed');
