@@ -10,7 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     select.value = Object.hasOwn(rtPricing.vehicles, requestedSize) ? requestedSize : '';
     const update = () => {
         const price = rtStartingPrice(serviceId, select.value || 'sedan');
-        amount.textContent = price === null ? 'Quote required' : (!select.value ? 'From $' : '$') + price;
+        amount.textContent = price === null ? 'Quote required' : 'From $' + price;
+        note.classList.toggle('sr-only', price !== null);
         note.textContent = !select.value ? 'Starting price for a standard sedan. Choose a size for your vehicle. Ace confirms the final quote before work begins.'
             : price === null
             ? 'Send your vehicle details for an individual quote. Ace will confirm the price before work begins.'
