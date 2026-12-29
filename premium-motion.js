@@ -107,29 +107,71 @@ function initPremiumMotion() {
     below.forEach(element => observer.observe(element));
   }
 
-  // Once-only editorial section reveal, started at the scroll boundary. GSAP animates
-  // only non-interactive typography, never a link/button, full card, quote, form or hero.
-  // Offscreen content is not pre-hidden: without JS or GSAP it stays entirely readable.
-  let headingObserver;
+  // Progressive GSAP section reveals. Arm only still-offscreen, noninteractive
+  // typography once the real library is ready. No full-to-dim flash at fast wheel speed.
+  // Trigger below the 85% line, above the sticky mobile booking dock. Never arm CTA,
+  // links, controls or initially visible content. No JS/reduced-motion means fully visible.
+  let headingObserver, headingFrame=0,lastY=window.scrollY,lastJumpAt=-Infinity;
+  const armedHeadings=new Map(), animatedHeadingTargets=new Set();
+  const restoreHeading=element=>{
+    headingObserver?.unobserve(element);
+    armedHeadings.delete(element);
+    try {if(gsap)gsap.set(element,{clearProps:'opacity,transform'});}
+    catch {element.style.removeProperty('opacity');element.style.removeProperty('transform');}
+  };
+  const clearArmed=()=>{
+    for(const element of [...armedHeadings.keys()])restoreHeading(element);
+    if(headingFrame)cancelAnimationFrame(headingFrame);headingFrame=0;
+  };
   if(gsap && 'IntersectionObserver' in window) {
-    headingObserver=new IntersectionObserver(entries=>{
-      let order=0;
-      for(const entry of entries) {
-        if(!entry.isIntersecting) continue;
-        headingObserver.unobserve(entry.target);
-        const rect=entry.target.getBoundingClientRect();
-        if(rect.bottom<=0 || rect.top>window.innerHeight+12 || entry.target.contains(document.activeElement)) continue;
-        const small=!entry.target.matches('h2');
-        const delay=Math.min(order++,2)*70;
-        play(entry.target,[{opacity:small ? .36 : .18,transform:small?'translateY(18px)':'translateY(24px)'},
-          {opacity:1,transform:'translateY(0)'}],small?520:620,small?'rt-premium-card-copy':'rt-premium-section-heading',delay);
+    try {
+      headingObserver=new IntersectionObserver(entries=>{
+        let order=0;
+        for(const entry of entries) {
+          if(!entry.isIntersecting || !armedHeadings.has(entry.target)) continue;
+          const element=entry.target, config=armedHeadings.get(element);
+          headingObserver.unobserve(element);armedHeadings.delete(element);
+          const rect=element.getBoundingClientRect();
+          // Hash/keyboard jumps, inactive/hidden tabs, or a target already passed do
+          // not wait for an effect or remain faint. Slow/normal scroll gets the reveal.
+          if(reduced.matches || document.hidden || rect.bottom<=0 || rect.top<window.innerHeight*.22 || Math.abs(window.scrollY-lastY)>window.innerHeight*.72 || performance.now()-lastJumpAt<80 || element.contains(document.activeElement)) {
+            restoreHeading(element);continue;
+          }
+          try {animatedHeadingTargets.add(element);play(element,[config.from,{opacity:1,transform:'translateY(0)'}],
+            config.small?520:620,config.small?'rt-premium-card-copy':'rt-premium-section-heading',Math.min(order++,2)*70);}
+          catch {restoreHeading(element);}
+        }
+      },{threshold:0,rootMargin:'0px 0px -15% 0px'});
+      const text=document.querySelectorAll('main section h2, main section .rt-package-scope, main section .rt-package-highlights, main section .review-text, main section .rt-about-principles li, main section .rt-service-checklist, main section .rt-service-steps, main section .rt-service-review-grid blockquote');
+      // Batch geometry reads before writes, and never arm an initially visible element.
+      const eligible=[...text].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.height&&r.top>=window.innerHeight+1&&!el.querySelector('a,button,input,select,textarea,[tabindex]')&&!el.contains(document.activeElement);});
+      for(const element of eligible) {
+        const small=!element.matches('h2');
+        const from={opacity:small ? .36 : .18,transform:small?'translateY(18px)':'translateY(24px)'};
+        armedHeadings.set(element,{small,from});
+        gsap.set(element,from);
+        headingObserver.observe(element);
       }
-    },{threshold:0,rootMargin:'0px 0px 12px 0px'});
-    const text=document.querySelectorAll('main section h2, main section .rt-package-scope, main section .rt-package-highlights, main section .review-text, main section .rt-about-principles li, main section .rt-service-checklist, main section .rt-service-steps, main section .rt-service-review-grid blockquote');
-    for(const el of text) {
-      const r=el.getBoundingClientRect();
-      if(r.width && r.top>=window.innerHeight && !el.querySelector('a,button,input,select,textarea')) headingObserver.observe(el);
-    }
+      // Instant jumps can bypass an observer intersection entirely. Restore skipped
+      // targets immediately rather than leaving stale opacity on subsequent backscroll.
+      window.addEventListener('scroll',()=>{
+        if((!armedHeadings.size&&!animatedHeadingTargets.size)||headingFrame)return;
+        headingFrame=requestAnimationFrame(()=>{
+          headingFrame=0;
+          const y=window.scrollY,jump=Math.abs(y-lastY)>window.innerHeight*.72;
+          lastY=y;
+          if(jump){lastJumpAt=performance.now();for(const element of animatedHeadingTargets)if(active.has(element))cancel(element);}
+          for(const element of animatedHeadingTargets)if(!active.has(element))animatedHeadingTargets.delete(element);
+          const passed=[...armedHeadings.keys()].filter(el=>{const r=el.getBoundingClientRect();return r.bottom<=0||(jump&&r.top<window.innerHeight&&r.bottom>0);});
+          passed.forEach(restoreHeading);
+        });
+      },{passive:true});
+      document.addEventListener('focusin',event=>{
+        for(const element of armedHeadings.keys())if(element.contains(event.target))restoreHeading(element);
+        for(const element of active.keys())if(element.contains(event.target))cancel(element);
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden){clearArmed();for(const element of [...active.keys()])cancel(element);}});
+    } catch {clearArmed();headingObserver?.disconnect();}
   }
 
   // First viewport: keep the photo visible; a cinematic settling crop on actual photo only.
@@ -157,11 +199,11 @@ function initPremiumMotion() {
       virtualScroll:({event,deltaX,deltaY})=>{
         const target=event.target;
         const nativeControl=target?.closest?.('.rt-mobile-menu[open] nav, dialog, input, textarea, select, [contenteditable], [data-lenis-prevent], [data-lenis-prevent-wheel]');
-        const horizontalReviews=target?.closest?.('.rt-saved-reviews-track, .rt-service-review-grid')&&(event.shiftKey||Math.abs(deltaX)>Math.abs(deltaY));
-        if(event.type==='wheel' && (event.ctrlKey || nativeControl || horizontalReviews)) {
+        const horizontalGesture=event.shiftKey||Math.abs(deltaX)>Math.abs(deltaY)||Math.abs(event.deltaX||0)>Math.abs(event.deltaY||0);
+        if(event.type==='wheel' && (event.ctrlKey || nativeControl || horizontalGesture)) {
           // Public Lenis reset stops a pending glide and syncs to actual scroll before
           // yielding to a true native/nested control; no competing loop overrides it.
-          lenis?.reset(); return false;
+          if(lenis?.isScrolling==='smooth')lenis.reset(); return false;
         }
         return true;
       }});
@@ -190,7 +232,7 @@ function initPremiumMotion() {
     },{threshold:.2});
     islandObserver.observe(accent);
   }
-  window.addEventListener('pagehide',()=>{stopLenis();headingObserver?.disconnect();islandObserver?.disconnect();islandCleanup?.();});
+  window.addEventListener('pagehide',()=>{stopLenis();clearArmed();headingObserver?.disconnect();islandObserver?.disconnect();islandCleanup?.();});
   // The existing pricing handlers synchronously set the real amount and href first.
   // This listener decorates the new value only; no counter, interpolation or delay.
   for (const [selector, priceSelector] of [
@@ -248,7 +290,7 @@ function initPremiumMotion() {
   // Stop decorative effects immediately if the user's motion preference changes.
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
-    observer?.disconnect();headingObserver?.disconnect();
+    observer?.disconnect();clearArmed();headingObserver?.disconnect();
     stopLenis(); islandObserver?.disconnect(); islandCleanup?.();
     [...pending.values()].forEach(cleanup => cleanup());
     [...active.keys()].forEach(cancel);

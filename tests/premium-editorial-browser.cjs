@@ -38,7 +38,10 @@ async function visit(browser,engine,origin,config,w,h,label){
   if(w===390){await page.waitForTimeout(1050);await page.screenshot({path:out+'/'+engine+'-'+name+'-'+label+'-fold.png'});}
   if(label==='candidate'){
     const belowHeading=page.locator(name==='home'?'#services-title':'#results-title');
-    await scroll(belowHeading);
+    await belowHeading.evaluate(async el=>{
+      const absolute=el.getBoundingClientRect().top+scrollY,target=Math.max(0,absolute-innerHeight*.65);
+      while(scrollY<target-1){scrollTo({top:Math.min(target,scrollY+innerHeight*.14),behavior:'instant'});await new Promise(requestAnimationFrame);}
+    });
     const headingText=await belowHeading.evaluate(e=>e.textContent.trim().slice(0,160));
     await page.waitForFunction(text=>window.rtQA.motion.some(e=>e.id.startsWith('rt-premium-section-heading')&&e.tag==='H2'&&e.text===text),headingText);
     const count=await page.evaluate(()=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')).length);
@@ -132,6 +135,55 @@ async function delayedPhoto(browser){
  assert.equal(await count(),0,'no effect on delayed bytes');release();await page.waitForFunction(src=>document.querySelector('img[src="'+src+'"]').complete,src);await page.waitForFunction(src=>window.rtQA.motion.some(e=>e.id.startsWith('rt-premium-photo')&&e.source===src&&e.loaded),src);assert.equal(await count(),1);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(img);assert.equal(await count(),1);assert.deepEqual(errors,[]);console.log('Delayed real photo GSAP once-only PASS');
  }finally{release();await ctx.close();}
 }
+async function speedReveal(browser,speed){
+ const{ctx,page,errors}=await setup(browser,390,844);
+ try{
+  await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');
+  const heading=page.locator('#services-title');await page.waitForFunction(()=>Math.abs(Number(getComputedStyle(document.querySelector('#services-title')).opacity)-.18)<.02);
+  // Start just below the fold with the heading genuinely armed but offscreen.
+  await heading.evaluate(el=>{const top=el.getBoundingClientRect().top+scrollY-24;scrollTo({top:Math.max(0,top-innerHeight-60),behavior:'instant'});});
+  await page.waitForTimeout(80);
+  const samples=await heading.evaluate(async(el,speed)=>{
+    const data=[];const start=performance.now();let prev=start;
+    // Wheel speed represented in actual pixels/sec using a real browser frame loop.
+    while(performance.now()-start<2800){
+      const now=performance.now(),delta=Math.max(1,speed*(now-prev)/1000);prev=now;
+      const r=el.getBoundingClientRect();
+      if(r.top>innerHeight*.34)scrollTo({top:scrollY+delta,behavior:'instant'});
+      data.push({top:r.top,bottom:r.bottom,opacity:Number(getComputedStyle(el).opacity),dockTop:document.querySelector('.rt-mobile-call-dock')?.getBoundingClientRect().top||innerHeight});
+      await new Promise(requestAnimationFrame);
+      if(r.top<=innerHeight*.34&&Number(getComputedStyle(el).opacity)>.995)break;
+    }
+    return data;
+  },speed);
+  const visible=samples.filter(s=>s.top<Math.min(s.dockTop,844)&&s.bottom>0);
+  assert.ok(visible.length>4,'must observe visible heading frames');
+  assert.ok(visible[0].opacity<.60,'section still visibly dim at first unobscured frame: '+visible[0].opacity);
+  assert.ok(visible.slice(1).every((s,i)=>s.opacity>=visible[i].opacity-.045),'no full-to-dim flicker');
+  await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#services-title')).opacity)>.995);
+  const text=await heading.evaluate(e=>e.textContent.trim().slice(0,160));
+  assert.equal(await page.evaluate(text=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')&&e.text===text).length,text),1);
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(heading);assert.equal(await heading.evaluate(e=>Number(getComputedStyle(e).opacity)),1);
+  assert.deepEqual(errors,[]);console.log('Visible scroll reveal '+speed+'px/s PASS first visible opacity '+visible[0].opacity+' frames '+visible.length);
+ }finally{await ctx.close();}
+}
+async function instantAndReduced(browser){
+ const{ctx,page}=await setup(browser,390,844);
+ try{await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');
+ const far=page.locator('#areas-title');await scroll(far);await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#areas-title')).opacity)>.995);
+ await page.emulateMedia({reducedMotion:'reduce'});const dim=await page.locator('main section h2').evaluateAll(els=>els.filter(e=>Number(getComputedStyle(e).opacity)<.995).length);assert.equal(dim,0);
+ console.log('Instant anchor-style jump and reduced-motion restore PASS');}finally{await ctx.close();}
+}
+async function desktopCarousel(browser,origin){
+ const{ctx,page,errors}=await setup(browser,1366,900);
+ try{await page.goto(origin);if(origin===candidate)await page.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
+ const track=page.locator('#rt-saved-reviews-track');await scroll(track);await page.waitForTimeout(250);
+ const box=await track.boundingBox();await page.mouse.move(box.x+box.width*.5,Math.max(70,Math.min(800,box.y+box.height*.5)));
+ await page.mouse.wheel(650,0);await page.waitForTimeout(120);await page.mouse.wheel(350,0);await page.waitForTimeout(1500);
+ const left=await track.evaluate(e=>e.scrollLeft);assert.ok(left>0,'native horizontal carousel should remain scrolled, not spring to first');assert.deepEqual(errors,[]);
+ console.log('Horizontal review carousel',origin===base?'baseline':'candidate',left);return left;
+ }finally{await ctx.close();}
+}
 async function capture(browser){
  const{ctx,page}=await setup(browser,390,844,{recordVideo:{dir:out,size:{width:390,height:844}}});
  await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');await page.waitForTimeout(1100);
@@ -140,7 +192,7 @@ async function capture(browser){
 }
 (async()=>{
  for(const[engine,launcher,sizes]of[['chromium',chromium,[[320,720],[375,812],[390,844],[430,932]]],['webkit',webkit,[[390,844]]]]){
- const browser=await launcher.launch();try{for(const[w,h]of sizes)for(const config of pages){const a=await visit(browser,engine,base,config,w,h,'baseline'),b=await visit(browser,engine,candidate,config,w,h,'candidate');assert.equal(a.first.h1,b.first.h1);assert.equal(a.first.canonical,b.first.canonical);assert.ok(b.first.ctaBottom<=a.first.ctaBottom+20,'no buried CTA');assert.deepEqual(a.links,b.links);results.push(a,b);fs.writeFileSync(out+'/report.json',JSON.stringify(results,null,2));console.log(engine,config[0],w,'PASS',JSON.stringify({before:a.first,after:b.first,beforeFCP:a.initial.fcp,afterFCP:b.initial.fcp,beforeCLS:a.final.cls,afterCLS:b.final.cls}));}await fallback(browser,'no-js');await fallback(browser,'reduced');if(engine==='chromium'){await desktop(browser);await delayedHero(browser);await delayedPhoto(browser);await capture(browser);}}finally{await browser.close();}
+ const browser=await launcher.launch();try{for(const[w,h]of sizes)for(const config of pages){const a=await visit(browser,engine,base,config,w,h,'baseline'),b=await visit(browser,engine,candidate,config,w,h,'candidate');assert.equal(a.first.h1,b.first.h1);assert.equal(a.first.canonical,b.first.canonical);assert.ok(b.first.ctaBottom<=a.first.ctaBottom+20,'no buried CTA');assert.deepEqual(a.links,b.links);results.push(a,b);fs.writeFileSync(out+'/report.json',JSON.stringify(results,null,2));console.log(engine,config[0],w,'PASS',JSON.stringify({before:a.first,after:b.first,beforeFCP:a.initial.fcp,afterFCP:b.initial.fcp,beforeCLS:a.final.cls,afterCLS:b.final.cls}));}await fallback(browser,'no-js');await fallback(browser,'reduced');if(engine==='chromium'){await desktop(browser);const ca=await desktopCarousel(browser,base),cb=await desktopCarousel(browser,candidate);assert.ok(Math.abs(ca-cb)<=30,'native horizontal carousel parity '+ca+' vs '+cb);await delayedHero(browser);await delayedPhoto(browser);for(const speed of [300,800,1800])await speedReveal(browser,speed);await instantAndReduced(browser);await capture(browser);}}finally{await browser.close();}
  }
  console.log('Actual GSAP, Lenis and React Bits editorial comparison PASS');
 })().catch(err=>{fs.writeFileSync(out+'/report.json',JSON.stringify(results,null,2));console.error(err);process.exitCode=1;});
