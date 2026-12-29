@@ -55,7 +55,18 @@ async function sample(browser, browserName, origin, config, width, height, kind)
   const result = {browser:browserName,page:config.title,width,height,kind};
   try {
     await page.goto(origin+config.path,{waitUntil:'load'});
-    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      const hero=document.querySelector('main header img');
+      if(hero?.decode) await hero.decode().catch(()=>{});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    // Capture initial paint before any screenshot, synthetic inputs, or scrolls.
+    const initialPaint=await page.evaluate(()=>({
+      cls:window.rtMotionProbe.cls, lcp:window.rtMotionProbe.lcp,
+      fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0,
+      dom:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0
+    }));
     const before = await events(page);
     assert.equal(before.length,0,'initial viewport must never be animated');
     const geometry=await foldGeometry(page);
@@ -126,7 +137,8 @@ async function sample(browser, browserName, origin, config, width, height, kind)
       fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0,
       dom:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0,
       extra:performance.getEntriesByType('resource').filter(e=>e.name.includes('/premium-motion.js')).map(e=>({size:e.transferSize,duration:e.duration})) }));
-    Object.assign(result,{ geometry, links, prices, errors, ...settled });
+    Object.assign(result,{ geometry, links, prices, errors, ...settled,
+      fcp:initialPaint.fcp,lcp:initialPaint.lcp,dom:initialPaint.dom,initialCls:initialPaint.cls });
     assert.ok(settled.events.every(e=>e.opacity>=.8&&e.duration<=420),'no motion hide or prolonged animation');
     assert.deepEqual(errors,[],'runtime error');
     return result;
@@ -156,6 +168,49 @@ async function checkFallback(browser,name,config, js, reduced) {
     if(config.title==='home') await page.screenshot({path:out+'/'+name+'-'+(js?'reduced':'no-js')+'.png',animations:'disabled'});
   } finally { await ctx.close(); }
 }
+// Hold the actual first area image request: test old pop-in failure and late-load guards.
+async function slowPhoto(browser, mode) {
+  const {ctx,page,errors}=await makePage(browser,390,844);
+  const src='/images/areas/portfolio-rancho-penasquitos.webp';
+  let release, startedResolve;
+  const started=new Promise(resolve=>{startedResolve=resolve;});
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route(candidate+src,async route=>{
+    startedResolve();
+    await gate;
+    try { if(mode==='broken') await route.abort(); else await route.continue(); } catch {}
+  });
+  const photoEvents=async()=> (await events(page)).filter(e=>e.id==='rt-premium-photo'&&e.source===src);
+  try {
+    await page.goto(candidate+'/',{waitUntil:'load'});
+    const img=page.locator('.rt-area-image-card img[src="'+src+'"]');
+    await scrollTo(img);
+    await Promise.race([started,new Promise((_,reject)=>setTimeout(()=>reject(Error('delayed lazy image did not request')),5000))]);
+    // Longer than the old 420ms effect, while bytes are still held.
+    await page.waitForTimeout(550);
+    assert.equal(await img.evaluate(i=>i.complete),false);
+    assert.equal((await photoEvents()).length,0,'must not animate an unloaded image');
+    if(mode==='offscreen') await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    if(mode==='reduced') await page.emulateMedia({reducedMotion:'reduce'});
+    release();
+    await page.waitForFunction(src=>document.querySelector('img[src="'+src+'"]').complete,src);
+    if(mode==='visible') {
+      assert.ok(await img.evaluate(i=>i.naturalWidth>0));
+      await page.waitForFunction(src=>window.rtMotionProbe.events.some(e=>e.id==='rt-premium-photo'&&e.source===src),src);
+      assert.equal((await photoEvents()).length,1);
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await scrollTo(img);
+      assert.equal((await photoEvents()).length,1,'no replay');
+    } else {
+      await page.waitForTimeout(100);
+      assert.equal((await photoEvents()).length,0,mode+' late image must not animate');
+    }
+    assert.equal(await img.evaluate(e=>getComputedStyle(e).visibility),'visible','never hidden');
+    assert.deepEqual(errors,[]);
+    console.log('Slow image '+mode+' PASS');
+  } finally { release(); await ctx.close(); }
+}
+
 (async () => {
   for(const [name,engine,sizes] of [['chromium',chromium,dimensions],['webkit',webkit,[[390,844]]]]) {
     const browser=await engine.launch();
@@ -172,6 +227,7 @@ async function checkFallback(browser,name,config, js, reduced) {
         fs.writeFileSync(out+'/report.json',JSON.stringify(logs,null,2));
       }
       for(const route of routes){await checkFallback(browser,name,route,true,true);await checkFallback(browser,name,route,false,false);}
+      if(name==='chromium') for(const mode of ['visible','offscreen','reduced','broken']) await slowPhoto(browser,mode);
     } finally {await browser.close();}
   }
   console.log('Premium motion comparison PASS: unchanged first fold, pricing, links, touch, keyboard, accessibility; network isolated.');

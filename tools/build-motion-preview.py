@@ -41,15 +41,21 @@ class PublicHTMLAssets(HTMLParser):
             self.assets.append(values["href"])
 
 def collect(root):
-    todo = list(PAGES)
+    todo = [(name, True) for name in PAGES]
     found = set()
+    optional_missing = set()
     while todo:
-        name = todo.pop()
+        name, required = todo.pop()
         if name in found:
             continue
         file = (root / name).resolve()
-        if not file.is_relative_to(root) or not file.is_file():
-            raise RuntimeError("Missing or non-public local asset: " + name)
+        if not file.is_relative_to(root):
+            raise RuntimeError("Non-public local asset: " + name)
+        if not file.is_file():
+            if required:
+                raise RuntimeError("Missing direct page asset: " + name)
+            optional_missing.add(name)
+            continue
         found.add(name)
         suffix = file.suffix.lower()
         if suffix == ".html":
@@ -66,12 +72,12 @@ def collect(root):
         for value in raw:
             path = asset_path(name, value)
             if path and path not in found:
-                todo.append(path)
-    return sorted(found)
+                todo.append((path, suffix == '.html'))
+    return sorted(found), sorted(optional_missing)
 
 def build(root, destination):
     root = root.resolve()
-    paths = collect(root)
+    paths, optional_missing = collect(root)
     sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     destination.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=5) as archive:
@@ -84,6 +90,7 @@ This is a non-deployed visual/functional comparison, not a production site.
 Block all outbound network requests (including analytics) during QA; do not submit the quote form.
 Only public page files and their local assets are included. No repository metadata, credentials, customer records or private configs.
 Other internal page links will not resolve in this limited three-page review bundle.
+Pre-existing optional CSS/JS assets absent from source (not fabricated): {', '.join(optional_missing) or 'none'}.
 """)
     print(sha, len(paths), "files", destination.stat().st_size, "bytes", destination)
 
