@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="styles.css?v=seo-20261123">
     <link rel="stylesheet" href="mobile.css" media="(max-width: 700px)">
     <link rel="stylesheet" href="detail-pages.css?v=areas-20261224-qa">
-    <link rel="stylesheet" href="/quote-flow.css?v=mobile-cleanup-20261229">
+    <link rel="stylesheet" href="/quote-flow.css?v=mobile-polish-20261229">
     <link rel="stylesheet" href="/pgh-redesign.css?v=site-20261224-qa2">
     <script type="application/ld+json" data-site-metadata>
     {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://restoretheory.net/#business", "name": "Restore Theory", "url": "https://restoretheory.net/", "telephone": "+18588882707", "areaServed": ["4S Ranch", "Carmel Mountain Ranch", "Mira Mesa", "Miramar", "Poway", "Rancho Bernardo", "Rancho Peñasquitos", "Sabre Springs", "Scripps Ranch", "Torrey Highlands", "Pacific Beach", "Clairemont", "Mission Valley", "La Jolla", "University City", "Carmel Valley", "Del Mar", "Rancho Santa Fe", "Escondido"], "sameAs": ["https://maps.app.goo.gl/646HvqYnGiE1Yz1LA", "https://instagram.com/restoretheorysd"]}, {"@type": "WebSite", "@id": "https://restoretheory.net/#website", "url": "https://restoretheory.net/", "name": "Restore Theory", "publisher": {"@id": "https://restoretheory.net/#business"}}]}
@@ -70,12 +70,11 @@
                 <p class="rt-eyebrow"><span aria-hidden="true"></span> OWNER-OPERATED · PREMIUM MOBILE DETAILING</p>
                 <h1>Mobile Auto Detailing <em>in San Diego</em></h1>
                 <p class="rt-hero-promise">Mobile detailing at your doorstep, personally done by Ace.</p>
-                <p class="rt-hero-description">Interior from $179 · Full Detail from $239 for standard sedans. I bring my own water, power and equipment to your home or permitted workplace parking, and confirm the price before work begins.</p>
                 <div class="rt-hero-actions">
                     <a class="rt-primary rt-hero-text rt-book-primary" href="/request-a-quote/"><svg class="rt-contact-icon" aria-hidden="true"><use href="#rt-icon-calendar"></use></svg>Request a Detail</a>
                     <a href="sms:+18588882707" class="rt-quote-secondary"><svg class="rt-contact-icon" aria-hidden="true"><use href="#rt-icon-message"></use></svg>Text Ace</a>
                 </div>
-                <a class="rt-review-proof" href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer" aria-label="100+ Google reviews received historically; open Google for current reviews"><strong>100+ Google reviews</strong></a>
+                <a class="rt-review-proof" href="https://maps.app.goo.gl/646HvqYnGiE1Yz1LA" target="_blank" rel="noopener noreferrer" aria-label="100+ Google reviews received historically; open Google for current reviews"><svg class="rt-review-google-mark" viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9h12.94c-.58 2.97-2.24 5.49-4.75 7.19l7.73 6C44.43 38.02 46.98 31.87 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.26-3.14.76-4.59l-7.98-6.19A24 24 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.92-5.81l-7.73-6c-2.15 1.45-4.92 2.31-8.19 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><strong>100+ Google reviews</strong></a>
             </div>
             <div class="rt-hero-media">
               <div class="rt-hero-visual">
@@ -98,11 +97,11 @@
     <!-- Two primary packages. Intensive restoration is assessed separately. -->
     <section class="section rt-services" id="auto-detailing" aria-labelledby="services-title">
         <div class="container">
-            <div class="rt-services-heading"><div><p class="rt-section-kicker">SERVICES &amp; PRICING</p><h2 id="services-title">Choose your level of care.</h2></div><p>Compare starting prices for your vehicle.</p></div>
+            <div class="rt-services-heading"><div><p class="rt-section-kicker">SERVICES &amp; PRICING</p><h2 id="services-title">Choose your level of care.</h2></div></div>
             <div class="rt-vehicle-pricing">
                 <label for="rt-vehicle-size">Vehicle size</label>
                 <select id="rt-vehicle-size" aria-describedby="rt-vehicle-estimate" disabled></select>
-                <p id="rt-vehicle-estimate" role="status">Starting prices for a standard sedan.</p>
+                <p class="sr-only" id="rt-vehicle-estimate" role="status">Starting prices for a standard sedan.</p>
                 <noscript><p>Mid-size SUVs add $25. Large SUVs and minivans add $50.</p></noscript>
             </div>
             <div id="full-detail-panel" class="rt-package-grid rt-comparison-pricing rt-two-packages">
@@ -110,7 +109,6 @@
                     <p class="rt-package-scope">INTERIOR CARE</p>
                     <h3><a class="rt-package-title-link" href="/interior-detailing/">Interior Detail</a></h3>
                     <p class="rt-package-price"><span>From</span> <strong data-starting-price="interior-only">$179</strong></p>
-                    <p class="rt-package-for">Best for a cabin-only refresh. Allow <span data-service-time="interior-only">about 2 hours</span>.</p>
                     <p class="rt-package-includes">HERE’S WHAT I DO</p>
                     <ul class="rt-package-highlights"><li>Vacuum seats, carpets and trunk</li><li>Clean interior surfaces, storage pockets and door jambs</li><li>Interior glass, mirrors and UV protection</li><li>Light spots and small amounts of pet hair addressed where practical</li></ul>
                     <a class="rt-primary rt-card-book rt-card-book-secondary" href="/request-a-quote/?service=interior-only">Request Interior Detail</a>
@@ -121,7 +119,6 @@
                     <p class="rt-package-scope">INSIDE &amp; OUT</p>
                     <h3><a class="rt-package-title-link" href="/essential-detail/">Full Detail</a></h3>
                     <p class="rt-package-price"><span>From</span> <strong data-starting-price="essential">$239</strong></p>
-                    <p class="rt-package-for">Best for inside and outside care in one visit. Allow <span data-service-time="essential">about 3 hours</span>.</p>
                     <p class="rt-package-includes">HERE’S WHAT I DO</p>
                     <ul class="rt-package-highlights"><li>Everything in Interior Detail</li><li>Exterior foam hand wash</li><li>Clean wheels and wheel wells; finish tires</li><li>Spray wax for gloss and paint protection</li></ul>
                     <a class="rt-primary rt-card-book" href="/request-a-quote/?service=essential">Request Full Detail</a>
@@ -203,7 +200,6 @@
         <div class="container">
             <p class="rt-section-kicker">SERVICE AREAS</p>
             <h2 id="areas-title">Areas I serve.</h2>
-            <p class="rt-area-intro">Owner-operated mobile detailing at homes and permitted workplaces across North and Central San Diego and nearby North County communities. Tierrasanta, Solana Beach and Encinitas are also available by appointment; check your ZIP and parking details before booking.</p>
             <div class="rt-area-image-grid">
                     <a class="rt-area-image-card" href="/mobile-detailing-rancho-penasquitos/"><img src="/images/areas/portfolio-rancho-penasquitos.webp" width="480" height="600" loading="lazy" decoding="async" alt=""><span>Rancho Peñasquitos</span></a>
                     <a class="rt-area-image-card" href="/mobile-detailing-scripps-ranch/"><img src="/images/areas/portfolio-scripps-ranch.webp" width="480" height="600" loading="lazy" decoding="async" alt=""><span>Scripps Ranch</span></a>

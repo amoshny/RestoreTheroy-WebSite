@@ -49,3 +49,11 @@ jobs:
           done
           npm run test:browser
           node tests/area-pages-browser.cjs
+      - name: Upload synthetic mobile UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-ui-screenshots
+          path: test-artifacts/mobile-polish/
+          retention-days: 3
+          if-no-files-found: ignore
