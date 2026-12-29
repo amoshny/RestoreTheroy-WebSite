@@ -84,16 +84,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await up.locator('.rt-privacy-open').click();
  await up.locator('[data-choice="clarity-allow"]').click();
  assert.equal(clarityLoads,1);
+ // Real service pages must each accept the stored permission without
+ // sensitive-input false positives; wait for the intercepted vendor to execute.
+ for(const [route,expected] of [['/essential-detail/',2],['/interior-detailing/',3]]){
+   await up.goto('http://127.0.0.1:8000'+route);
+   await up.waitForFunction(()=>Array.isArray(window.clarityTestCalls));
+   assert.equal(clarityLoads,expected,route+' eligible Clarity load');
+   assert.deepEqual(await up.evaluate(()=>window.clarityTestCalls[0]),['consentv2',{analytics_Storage:'granted',ad_Storage:'denied'}]);
+ }
+ await up.goto('http://127.0.0.1:8000/?gclid=SYNTHETIC');
+ await up.locator('.rt-privacy-open').waitFor();
+ assert.equal(await up.evaluate(()=>typeof window.clarity),'undefined');
+ assert.equal(clarityLoads,3);
  await up.goto('http://127.0.0.1:8000/request-a-quote/');
  await up.locator('.rt-privacy-open').waitFor();
- assert.equal(clarityLoads,1);
+ assert.equal(await up.evaluate(()=>typeof window.clarity),'undefined');
+ assert.equal(clarityLoads,3);
  await up.locator('#quote-name').fill('UNSENT LOCAL DRAFT');
  await up.locator('.rt-privacy-open').click();
  await up.locator('[data-choice="clarity-deny"]').click();
  assert.equal(await up.locator('#quote-name').inputValue(),'UNSENT LOCAL DRAFT');
  await up.goto('http://127.0.0.1:8000/essential-detail/');
  await up.locator('.rt-privacy-open').waitFor();
- assert.equal(clarityLoads,1);
+ assert.equal(await up.evaluate(()=>typeof window.clarity),'undefined');
+ assert.equal(clarityLoads,3);
  await ux.close();console.log('Clarity explicit opt-in, mock vendor, revoke, booking exclusion and draft retention passed');
  const c=await browser.newContext();await c.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true}));
  const p=await c.newPage();await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:8000/?gclid=TEST_GPC');
