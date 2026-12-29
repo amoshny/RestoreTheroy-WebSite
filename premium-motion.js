@@ -1,27 +1,39 @@
 /* Progressive, decorative motion only. Content is never hidden or deferred. */
 function initPremiumMotion() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches || typeof Element.prototype.animate !== 'function') return;
+  if (reduced.matches || (!window.gsap && typeof Element.prototype.animate !== 'function')) return;
 
   const active = new Map();
+  const gsap=window.gsap;
+  let serial=0;
   const cancel = element => {
-    active.get(element)?.cancel();
-    active.delete(element);
+    const animation=active.get(element);
+    if (animation) {
+      active.delete(element);
+      if (animation.kill) { animation.kill(); gsap.set(element,{clearProps:'opacity,transform,clipPath'}); }
+      else animation.cancel();
+    }
   };
   function play(element, keyframes, duration, id) {
     if (!element || reduced.matches || document.hidden) return;
     cancel(element);
-    const animation = element.animate(keyframes, {
-      duration, easing: 'cubic-bezier(.22,.61,.36,1)', id
-    });
-    active.set(element, animation);
-    const cleanup = () => {
-      if (active.get(element) === animation) active.delete(element);
-    };
-    animation.addEventListener('finish', cleanup, { once: true });
-    animation.addEventListener('cancel', cleanup, { once: true });
+    if (gsap) {
+      const token=++serial;
+      const start={...keyframes[0]}, end={...keyframes[1]};
+      // GSAP handles the same photo/price/handle targets as PR76. Never animate layout.
+      const tween=gsap.fromTo(element,start,{...end,duration:duration/1000,ease:'power3.out',
+        id:id+'-'+token,overwrite:'auto',onComplete:()=>{
+          if (active.get(element)===tween) { active.delete(element); gsap.set(element,{clearProps:'opacity,transform,clipPath'}); }
+        }});
+      active.set(element,tween);
+    } else {
+      const animation = element.animate(keyframes, {duration,easing:'cubic-bezier(.22,.61,.36,1)',id});
+      active.set(element,animation);
+      const cleanup=()=>{ if(active.get(element)===animation) active.delete(element); };
+      animation.addEventListener('finish',cleanup,{once:true});
+      animation.addEventListener('cancel',cleanup,{once:true});
+    }
   }
-
   // One decorative entrance, only after the real lazy photo(s) have loaded.
   // Content is never hidden, and no late effect runs after leaving the viewport.
   let observer;
@@ -37,13 +49,13 @@ function initPremiumMotion() {
     if (!inView(target) || reduced.matches) return;
     if (target.matches('.rt-pgh-split')) {
       // Never transform the slider: its physical drag coordinate stays exact.
-      play(target, [{ opacity: .88 }, { opacity: 1 }], 360, 'rt-premium-compare');
+      play(target, [{ opacity: .88 }, { opacity: 1 }], 470, 'rt-premium-compare');
     } else {
       // The photo, not its label/link, moves inside its existing frame.
       const frames = target.matches('.rt-area-image-card img, .rt-service-gallery-item img')
-        ? [{ opacity: .85, transform: 'scale(1.035)' }, { opacity: 1, transform: 'scale(1)' }]
+        ? [{ opacity: .85, transform: 'scale(1.09)' }, { opacity: 1, transform: 'scale(1)' }]
         : [{ opacity: .88 }, { opacity: 1 }];
-      play(target, frames, 420, 'rt-premium-photo');
+      play(target, frames, 720, 'rt-premium-photo');
     }
   }
   function prepareReveal(target) {
@@ -94,6 +106,52 @@ function initPremiumMotion() {
     below.forEach(element => observer.observe(element));
   }
 
+  // First viewport: keep the photo visible; a cinematic settling crop on actual photo only.
+  const hero=document.querySelector('.rt-hero-photo, .rt-service-hero-image img');
+  const animateHero=()=>{ if(hero?.naturalWidth && inView(hero) && !reduced.matches) {
+    play(hero,[{opacity:1,transform:'scale(1.075)'},{opacity:1,transform:'scale(1)'}],1050,'rt-premium-hero');
+  }};
+  if(hero) { if(hero.complete) animateHero(); else hero.addEventListener('load',animateHero,{once:true}); }
+  const loadScript = src => new Promise((resolve,reject)=>{
+    const script=document.createElement('script'); script.src=src; script.async=true;
+    script.onload=resolve; script.onerror=reject; document.head.append(script);
+  });
+  // Lenis is deliberately desktop mouse-wheel only. No touch emulation, no anchor takeover.
+  let lenis, raf, islandCleanup, islandObserver;
+  const desktop=window.matchMedia('(hover: hover) and (pointer: fine)');
+  const canSmooth=()=>desktop.matches && !navigator.maxTouchPoints && !reduced.matches;
+  const stopLenis=()=>{ if(lenis) {lenis.destroy(); lenis=null;} if(raf) cancelAnimationFrame(raf); raf=0; };
+  if(canSmooth()) loadScript('/vendor/lenis-1.3.32.min.js').then(()=>{
+    if(!canSmooth() || typeof window.Lenis!=='function') return;
+    lenis=new window.Lenis({duration:.7,lerp:.14,smoothWheel:true,syncTouch:false,
+      autoRaf:false,anchors:false,
+      prevent:el=>Boolean(el.closest?.('.rt-pgh-split, .rt-mobile-menu, dialog, input, textarea, select, button, form, .rt-saved-reviews-track, [contenteditable], [data-lenis-prevent]'))});
+    const step=t=>{ if(!lenis) return; lenis.raf(t);raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step);
+  }).catch(()=>{});
+  desktop.addEventListener('change',()=>{ if(!canSmooth()) stopLenis(); });
+  // Real React Bits AnimatedContent is isolated to a non-semantic accent below the fold.
+  // Static accent and original heading stay visible if vendor loading fails or JS is off.
+  const accent=document.querySelector('.rt-editorial-accent');
+  if(gsap && accent && 'IntersectionObserver' in window) {
+    let islandLoading=false,scrollPlugin;
+    islandObserver=new IntersectionObserver(async entries=>{
+      if(!entries.some(entry=>entry.isIntersecting) || reduced.matches || islandLoading || islandCleanup) return;
+      islandLoading=true;
+      try {
+        scrollPlugin=scrollPlugin||loadScript('/vendor/ScrollTrigger-3.15.1.min.js');
+        await scrollPlugin;
+        const mod=await import('/vendor/reactbits-island.js');
+        if(!reduced.matches && inView(accent)) {
+          islandCleanup=mod.mountEditorialAccent(accent);
+          islandObserver.disconnect();
+        }
+      } catch { islandObserver.disconnect(); }
+      finally { islandLoading=false; }
+    },{threshold:.2});
+    islandObserver.observe(accent);
+  }
+  window.addEventListener('pagehide',()=>{stopLenis();islandObserver?.disconnect();islandCleanup?.();});
   // The existing pricing handlers synchronously set the real amount and href first.
   // This listener decorates the new value only; no counter, interpolation or delay.
   for (const [selector, priceSelector] of [
@@ -152,6 +210,7 @@ function initPremiumMotion() {
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
     observer?.disconnect();
+    stopLenis(); islandObserver?.disconnect(); islandCleanup?.();
     [...pending.values()].forEach(cleanup => cleanup());
     [...active.keys()].forEach(cancel);
   });
@@ -159,5 +218,14 @@ function initPremiumMotion() {
 
 // Optional motion loads asynchronously, and only starts after core page handlers.
 // A slow or failed extra request can never hold up DOMContentLoaded or booking.
-if (document.readyState === 'complete') initPremiumMotion();
-else window.addEventListener('load', initPremiumMotion, { once: true });
+function startPremiumMotion() {
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const domReady=document.readyState==='complete' || performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd>0;
+  const ready=domReady?Promise.resolve():new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+  const vendor = window.gsap ? Promise.resolve() : new Promise(resolve=>{
+    const script=document.createElement('script'); script.async=true;script.src='/vendor/gsap-3.15.1.min.js';
+    script.onload=resolve;script.onerror=resolve; document.head.append(script);
+  });
+  Promise.all([ready,vendor]).then(initPremiumMotion);
+}
+startPremiumMotion();
