@@ -171,7 +171,7 @@ async function instantAndReduced(browser){
  const{ctx,page}=await setup(browser,390,844);
  try{await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');
  const far=page.locator('#areas-title');await scroll(far);await page.waitForTimeout(100);assert.equal(await far.evaluate(e=>Number(getComputedStyle(e).opacity)),1,'instant hash-style jump restores immediately');
- await page.emulateMedia({reducedMotion:'reduce'});const dim=await page.locator('main section h2').evaluateAll(els=>els.filter(e=>Number(getComputedStyle(e).opacity)<.995).length);assert.equal(dim,0);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>[...document.querySelectorAll('main section h2')].every(e=>Number(getComputedStyle(e).opacity)===1),{},{timeout:500});const dim=await page.locator('main section h2').evaluateAll(els=>els.filter(e=>Number(getComputedStyle(e).opacity)<.995).length);assert.equal(dim,0);
  console.log('Instant anchor-style jump and reduced-motion restore PASS');}finally{await ctx.close();}
 }
 async function desktopCarousel(browser,origin){
