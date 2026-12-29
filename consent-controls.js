@@ -3,7 +3,16 @@ function createClarityConsent(win, doc, tracking) {
     'use strict';
     const key = 'rt.clarity-consent.v1';
     const ttl = 180 * 86400000;
-    const isAllowed = () => win.navigator.globalPrivacyControl !== true && tracking.canMeasure();
+    const isAllowed = () => {
+        if (win.navigator.globalPrivacyControl === true || !tracking.canMeasure()) return false;
+        // The existing Google controller does not synchronize its in-memory
+        // setting across tabs; honor a persisted denial independently.
+        try {
+            const choice = JSON.parse(win.localStorage.getItem('rt.ads-consent.v1'));
+            return !(choice?.granted === false && Number.isFinite(choice.at)
+                && choice.at <= Date.now() && Date.now() - choice.at < ttl);
+        } catch { return false; }
+    };
     const paths = new Set(['/', '/essential-detail/', '/interior-detailing/']);
     const sensitive = 'form, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
     const safePage = () => paths.has(win.location.pathname) && !win.location.search && !win.location.hash
