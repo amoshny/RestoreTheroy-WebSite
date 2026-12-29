@@ -182,7 +182,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const prices = document.querySelectorAll('#auto-detailing [data-starting-price]');
     const status = document.getElementById('rt-vehicle-estimate');
     size.add(new Option('Choose vehicle size (optional)', ''));
-    rtPopulateVehicleSizes(size);
+    const displayedSizes = ['sedan', 'mid-suv', 'large-suv'];
+    for (const id of displayedSizes) {
+        const vehicle = rtPricing.vehicles[id];
+        size.add(new Option(vehicle.name + ' · ' + vehicle.adjustment, id));
+    }
+    const packages = document.getElementById('full-detail-panel');
+    const full = packages?.querySelector('.rt-package-featured');
+    const interior = packages?.querySelector('.rt-package-interior');
+    const mobile = window.matchMedia('(max-width: 700px)');
+    const orderPackages = () => {
+        if (mobile.matches && full && interior && packages.firstElementChild !== full) packages.insertBefore(full, interior);
+        else if (!mobile.matches && full && interior && packages.firstElementChild !== interior) packages.insertBefore(interior, full);
+    };
+    mobile.addEventListener('change', orderPackages);
+    orderPackages();
     const requestedSize = new URLSearchParams(location.search).get('size');
     const update = () => {
         for (const price of prices) {
@@ -199,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'Starting prices for ' + rtPricing.vehicles[size.value].name + '.'
             : 'Text or book online and I’ll confirm pricing for this vehicle size.';
     };
-    size.value = Object.hasOwn(rtPricing.vehicles, requestedSize) ? requestedSize : '';
+    size.value = displayedSizes.includes(requestedSize) ? requestedSize : '';
     size.disabled = false;
     size.addEventListener('change', update);
     window.addEventListener('pageshow', update);
