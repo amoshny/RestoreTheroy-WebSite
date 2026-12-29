@@ -36,6 +36,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install only test tools
+        timeout-minutes: 6
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium webkit
