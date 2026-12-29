@@ -20,9 +20,10 @@ function initPremiumMotion() {
     if (gsap) {
       const token=++serial;
       const start={...keyframes[0]}, end={...keyframes[1]};
+      const heroCycle=id==='rt-premium-hero';
       // GSAP handles the same photo/price/handle targets as PR76. Never animate layout.
-      const tween=gsap.fromTo(element,start,{...end,duration:duration/1000,ease:'power3.out',
-        id:id+'-'+token,overwrite:'auto',onComplete:()=>{
+      const tween=gsap.fromTo(element,start,{...end,duration:duration/(heroCycle?2000:1000),ease:heroCycle?'sine.inOut':'power3.out',
+        ...(heroCycle?{repeat:1,yoyo:true}:{}),id:id+'-'+token,overwrite:'auto',onComplete:()=>{
           if (active.get(element)===tween) { active.delete(element); gsap.set(element,{clearProps:'opacity,transform,clipPath'}); }
         }});
       active.set(element,tween);
@@ -109,7 +110,8 @@ function initPremiumMotion() {
   // First viewport: keep the photo visible; a cinematic settling crop on actual photo only.
   const hero=document.querySelector('.rt-hero-photo, .rt-service-hero-image img');
   const animateHero=()=>{ if(hero?.naturalWidth && inView(hero) && !reduced.matches) {
-    play(hero,[{opacity:1,transform:'scale(1.075)'},{opacity:1,transform:'scale(1)'}],1050,'rt-premium-hero');
+    // Match the painted photo exactly at start and end; late GSAP arrival never snaps the crop.
+    play(hero,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.045)'},{opacity:1,transform:'scale(1)'}],1100,'rt-premium-hero');
   }};
   if(hero) { if(hero.complete) animateHero(); else hero.addEventListener('load',animateHero,{once:true}); }
   const loadScript = src => new Promise((resolve,reject)=>{
@@ -125,7 +127,16 @@ function initPremiumMotion() {
     if(!canSmooth() || typeof window.Lenis!=='function') return;
     lenis=new window.Lenis({duration:.7,lerp:.14,smoothWheel:true,syncTouch:false,
       autoRaf:false,anchors:false,
-      prevent:el=>Boolean(el.closest?.('.rt-pgh-split, .rt-mobile-menu, dialog, input, textarea, select, button, form, .rt-saved-reviews-track, [contenteditable], [data-lenis-prevent]'))});
+      // Wheel over the before/after region is normal page scrolling. Slider pointer
+      // and keyboard controls remain untouched by Lenis, avoiding native/smooth races.
+      virtualScroll:({event})=>{
+        if(event.type==='wheel' && (event.ctrlKey || event.target?.closest?.('.rt-mobile-menu[open] nav, dialog, input, textarea, select, .rt-saved-reviews-track, [contenteditable], [data-lenis-prevent], [data-lenis-prevent-wheel]'))) {
+          // Public Lenis reset stops a pending glide and syncs to actual scroll before
+          // yielding to a true native/nested control; no competing loop overrides it.
+          lenis?.reset(); return false;
+        }
+        return true;
+      }});
     const step=t=>{ if(!lenis) return; lenis.raf(t);raf=requestAnimationFrame(step); };
     raf=requestAnimationFrame(step);
   }).catch(()=>{});
