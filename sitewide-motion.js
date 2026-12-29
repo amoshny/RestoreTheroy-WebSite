@@ -10,8 +10,8 @@
   });
   const desktop=matchMedia('(hover: hover) and (pointer: fine)');
   const controls='a,button,input,select,textarea,summary,details,[tabindex],[contenteditable],[role="slider"],[role="button"],form,dialog';
-  const headingSelector='main section.rt-detail-section h2, main section.rt-detail-section h3';
-  const imageSelector='main section.rt-detail-section .rt-detail-photo img, main section.rt-detail-section .rt-interior-grid img, main section.rt-detail-section .rt-case-card img, main section.rt-detail-section .rt-blog-card img, main section.rt-detail-section .rt-area-image-card img';
+  const headingSelector='main :is(section,article).rt-detail-section h2, main :is(section,article).rt-detail-section h3';
+  const imageSelector='main :is(section,article).rt-detail-section .rt-detail-photo img, main :is(section,article).rt-detail-section .rt-interior-grid img, main :is(section,article).rt-detail-section .rt-case-card img, main :is(section,article).rt-detail-section .rt-blog-card img, main :is(section,article).rt-detail-section .rt-area-image-card img';
   const geometry=el=>el.getBoundingClientRect();
   const focused=el=>{const a=document.activeElement;return a&&a!==document.body&&a!==document.documentElement&&(el.contains(a)||a.contains(el));};
   const offscreen=el=>{const b=geometry(el);return b.width>0&&b.height>0&&b.top>=innerHeight+2;};

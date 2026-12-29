@@ -143,6 +143,9 @@ function record(a,b){const diff=compare(a,b);results.push(a,b);fs.writeFileSync(
 (async()=>{
  const chrome=await chromium.launch();try{
  for(const route of routes){const a=await sample(chrome,'chromium',route,390,844,'baseline',{screenshot:screenshotRoutes.has(route)}),b=await sample(chrome,'chromium',route,390,844,'candidate',{animate:true,screenshot:screenshotRoutes.has(route)});record(a,b);}
+ const allMarketing=results.filter(x=>x.engine==='chromium'&&x.w===390&&x.kind==='candidate'&&marketing(x.route));
+ assert.equal(allMarketing.length,49);assert.deepEqual(allMarketing.filter(x=>x.result?.state!=='actual-gsap-reveal').map(x=>x.route),[],'every one of the 49 marketing templates must visibly use GSAP on reachable offscreen content');
+ console.log('All 49 additional marketing routes actually ran GSAP reveal on mobile.');
  for(const[w,h]of [[320,720],[430,932]])for(const route of representatives.filter(r=>!staticOnly.has(r))){const a=await sample(chrome,'chromium',route,w,h,'baseline'),b=await sample(chrome,'chromium',route,w,h,'candidate');record(a,b);}
  for(const route of ['/mobile-detailing-poway/','/results/tesla-model-3-sale-prep-torrey-highlands/','/blog/how-long-does-mobile-detailing-take/','/service-areas/']){const a=await sample(chrome,'chromium',route,390,844,'baseline',{slow:true}),b=await sample(chrome,'chromium',route,390,844,'candidate',{slow:true});record(a,b);}
  await quote(chrome);for(const mode of ['no-js','reduced','blocked'])await fallback(chrome,mode);await desktopCheck(chrome);
