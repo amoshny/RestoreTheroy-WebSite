@@ -16,7 +16,7 @@ async function setup(browser,w,h,opts={}){
    try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.rtQA.lcp=e.startTime)).observe({type:'largest-contentful-paint',buffered:true});}catch{}
    document.addEventListener('load',e=>{if(e.target.tagName==='SCRIPT'&&e.target.src.includes('/vendor/gsap-')&&window.gsap){
      const old=gsap.fromTo;gsap.fromTo=function(target,from,to,...rest){
-       if(to?.id?.startsWith('rt-premium-'))window.rtQA.motion.push({id:to.id,from,to:to.duration,loaded:target.tagName==='IMG'?target.complete&&target.naturalWidth>0:true,source:target.getAttribute?.('src')||''});
+       if(to?.id?.startsWith('rt-premium-'))window.rtQA.motion.push({id:to.id,from,to:to.duration,loaded:target.tagName==='IMG'?target.complete&&target.naturalWidth>0:true,source:target.getAttribute?.('src')||'',tag:target.tagName,text:target.textContent?.trim().slice(0,160)||''});
        return old.call(this,target,from,to,...rest);
      };
    }},true);
@@ -36,6 +36,20 @@ async function visit(browser,engine,origin,config,w,h,label){
   assert.equal(first.scrollWidth,w);assert.ok(first.ctaBottom<=h,'primary CTA must fit first viewport');
   const initial=await stats(page);
   if(w===390){await page.waitForTimeout(1050);await page.screenshot({path:out+'/'+engine+'-'+name+'-'+label+'-fold.png'});}
+  if(label==='candidate'){
+    const belowHeading=page.locator(name==='home'?'#services-title':'#results-title');
+    await scroll(belowHeading);
+    await page.waitForFunction(()=>window.rtQA.motion.some(e=>e.id.startsWith('rt-premium-section-heading')&&e.tag==='H2'));
+    const count=await page.evaluate(()=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')).length);
+    assert.ok(count>=1,'actual GSAP section entrance must occur');
+    assert.ok(await page.evaluate(()=>window.rtQA.motion.every(e=>e.id.startsWith('rt-premium-section-heading')?e.tag==='H2'&&e.from.opacity===.18&&e.from.transform==='translateY(24px)':true)),'actual visible reveal is heading only');
+    await page.waitForTimeout(760);
+    assert.equal(await belowHeading.evaluate(e=>getComputedStyle(e).opacity),'1','heading settles fully visible');
+    const headingText=await belowHeading.innerText();
+    const occurrences=()=>page.evaluate(text=>window.rtQA.motion.filter(e=>e.id.startsWith('rt-premium-section-heading')&&e.text===text).length,headingText);
+    const seen=await occurrences();
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await scroll(belowHeading);assert.equal(await occurrences(),seen,'heading reveal only once');
+  }
   await page.locator(select).selectOption('large-suv');
   assert.deepEqual(await Promise.all(priceSelectors.map(s=>page.locator(s).innerText())),expected);
   const links=await page.locator('a[href^="/request-a-quote/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
@@ -121,7 +135,7 @@ async function delayedPhoto(browser){
 async function capture(browser){
  const{ctx,page}=await setup(browser,390,844,{recordVideo:{dir:out,size:{width:390,height:844}}});
  await page.goto(candidate);await page.waitForFunction(()=>window.gsap?.version==='3.15.1');await page.waitForTimeout(1100);
- const accent=page.locator('.rt-editorial-accent');await page.locator('#auto-detailing').evaluate(el=>el.scrollIntoView({block:'start',behavior:'smooth'}));await page.waitForTimeout(1300);await page.locator('#rt-vehicle-size').selectOption('large-suv');await page.waitForTimeout(800);await accent.evaluate(el=>el.scrollIntoView({block:'center',behavior:'smooth'}));await page.waitForTimeout(1800);
+ const accent=page.locator('.rt-editorial-accent');await page.locator('#auto-detailing').evaluate(el=>el.scrollIntoView({block:'start',behavior:'smooth'}));await page.waitForTimeout(1600);await page.locator('#rt-vehicle-size').selectOption('large-suv');await page.waitForTimeout(800);await accent.evaluate(el=>el.scrollIntoView({block:'center',behavior:'smooth'}));await page.waitForTimeout(1800);
  const photo=page.locator('.rt-area-image-card img').first();await photo.evaluate(el=>el.scrollIntoView({block:'center',behavior:'smooth'}));await page.waitForTimeout(1400);const video=page.video();await ctx.close();await video.saveAs(out+'/mobile-motion-demo.webm');
 }
 (async()=>{

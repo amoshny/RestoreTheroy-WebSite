@@ -14,7 +14,7 @@ function initPremiumMotion() {
       else animation.cancel();
     }
   };
-  function play(element, keyframes, duration, id) {
+  function play(element, keyframes, duration, id, delay=0) {
     if (!element || reduced.matches || document.hidden) return;
     cancel(element);
     if (gsap) {
@@ -23,12 +23,12 @@ function initPremiumMotion() {
       const heroCycle=id==='rt-premium-hero';
       // GSAP handles the same photo/price/handle targets as PR76. Never animate layout.
       const tween=gsap.fromTo(element,start,{...end,duration:duration/(heroCycle?2000:1000),ease:heroCycle?'sine.inOut':'power3.out',
-        ...(heroCycle?{repeat:1,yoyo:true}:{}),id:id+'-'+token,overwrite:'auto',onComplete:()=>{
+        ...(heroCycle?{repeat:1,yoyo:true}:{}),delay:delay/1000,id:id+'-'+token,overwrite:'auto',onComplete:()=>{
           if (active.get(element)===tween) { active.delete(element); gsap.set(element,{clearProps:'opacity,transform,clipPath'}); }
         }});
       active.set(element,tween);
     } else {
-      const animation = element.animate(keyframes, {duration,easing:'cubic-bezier(.22,.61,.36,1)',id});
+      const animation = element.animate(keyframes, {duration,delay,easing:'cubic-bezier(.22,.61,.36,1)',id});
       active.set(element,animation);
       const cleanup=()=>{ if(active.get(element)===animation) active.delete(element); };
       animation.addEventListener('finish',cleanup,{once:true});
@@ -50,13 +50,13 @@ function initPremiumMotion() {
     if (!inView(target) || reduced.matches) return;
     if (target.matches('.rt-pgh-split')) {
       // Never transform the slider: its physical drag coordinate stays exact.
-      play(target, [{ opacity: .88 }, { opacity: 1 }], 470, 'rt-premium-compare');
+      play(target, [{ opacity: .56 }, { opacity: 1 }], 600, 'rt-premium-compare');
     } else {
       // The photo, not its label/link, moves inside its existing frame.
       const frames = target.matches('.rt-area-image-card img, .rt-service-gallery-item img')
-        ? [{ opacity: .85, transform: 'scale(1.09)' }, { opacity: 1, transform: 'scale(1)' }]
-        : [{ opacity: .88 }, { opacity: 1 }];
-      play(target, frames, 720, 'rt-premium-photo');
+        ? [{ opacity: .30, transform: 'scale(1.105)' }, { opacity: 1, transform: 'scale(1)' }]
+        : [{ opacity: .35 }, { opacity: 1 }];
+      play(target, frames, 650, 'rt-premium-photo');
     }
   }
   function prepareReveal(target) {
@@ -105,6 +105,31 @@ function initPremiumMotion() {
       return rect.width === 0 || rect.top >= window.innerHeight;
     });
     below.forEach(element => observer.observe(element));
+  }
+
+  // Once-only editorial section reveal, started at the scroll boundary. GSAP animates
+  // only non-interactive typography, never a link/button, full card, quote, form or hero.
+  // Offscreen content is not pre-hidden: without JS or GSAP it stays entirely readable.
+  let headingObserver;
+  if(gsap && 'IntersectionObserver' in window) {
+    headingObserver=new IntersectionObserver(entries=>{
+      let order=0;
+      for(const entry of entries) {
+        if(!entry.isIntersecting) continue;
+        headingObserver.unobserve(entry.target);
+        const rect=entry.target.getBoundingClientRect();
+        if(rect.bottom<=0 || rect.top>window.innerHeight+12 || entry.target.contains(document.activeElement)) continue;
+        const small=!entry.target.matches('h2');
+        const delay=Math.min(order++,2)*70;
+        play(entry.target,[{opacity:small ? .36 : .18,transform:small?'translateY(18px)':'translateY(24px)'},
+          {opacity:1,transform:'translateY(0)'}],small?520:620,small?'rt-premium-card-copy':'rt-premium-section-heading',delay);
+      }
+    },{threshold:0,rootMargin:'0px 0px 12px 0px'});
+    const text=document.querySelectorAll('main section h2, main section .rt-package-scope, main section .rt-package-highlights, main section .review-text, main section .rt-about-principles li, main section .rt-service-checklist, main section .rt-service-steps, main section .rt-service-review-grid blockquote');
+    for(const el of text) {
+      const r=el.getBoundingClientRect();
+      if(r.width && r.top>=window.innerHeight && !el.querySelector('a,button,input,select,textarea')) headingObserver.observe(el);
+    }
   }
 
   // First viewport: keep the photo visible; a cinematic settling crop on actual photo only.
@@ -162,7 +187,7 @@ function initPremiumMotion() {
     },{threshold:.2});
     islandObserver.observe(accent);
   }
-  window.addEventListener('pagehide',()=>{stopLenis();islandObserver?.disconnect();islandCleanup?.();});
+  window.addEventListener('pagehide',()=>{stopLenis();headingObserver?.disconnect();islandObserver?.disconnect();islandCleanup?.();});
   // The existing pricing handlers synchronously set the real amount and href first.
   // This listener decorates the new value only; no counter, interpolation or delay.
   for (const [selector, priceSelector] of [
@@ -220,7 +245,7 @@ function initPremiumMotion() {
   // Stop decorative effects immediately if the user's motion preference changes.
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
-    observer?.disconnect();
+    observer?.disconnect();headingObserver?.disconnect();
     stopLenis(); islandObserver?.disconnect(); islandCleanup?.();
     [...pending.values()].forEach(cleanup => cleanup());
     [...active.keys()].forEach(cancel);
