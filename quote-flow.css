@@ -318,3 +318,8 @@
 @media (max-width: 370px) {
     .rt-nav > .rt-nav-cta {max-width: 96px; white-space: normal; text-align: center; line-height: 1.3;}
 }
+
+/* Compact homepage results link; mobile source and visual order agree after JS. */
+.rt-pgh-site #gallery .rt-compare-portfolio-link {text-align:center; margin-top:10px;}
+.rt-pgh-site #gallery .rt-compare-portfolio-link .rt-inline-link {display:inline-flex;align-items:center;min-height:44px;}
+@media(max-width:700px){.rt-pgh-site #full-detail-panel > .rt-package-featured {order:-1;}}
