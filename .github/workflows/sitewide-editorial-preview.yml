@@ -1,0 +1,106 @@
+name: Sitewide editorial motion QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.head_ref == 'codex/sitewide-editorial-motion-dec29'
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c7688cdc576b2e5a88f926bcbbf88b9c5591fea
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact public-only independent review bundles
+        run: |
+          python3 tools/build-sitewide-review.py baseline sitewide-review-bundles/base-1c7688c.zip
+          python3 tools/build-sitewide-review.py . sitewide-review-bundles/candidate.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitewide-review-bundles
+          path: sitewide-review-bundles/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Install browser test tools
+        timeout-minutes: 6
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium webkit
+      - name: Exact all-page and throttled comparative browser tests
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/sitewide-candidate.log 2>&1 &
+          A=$!
+          python3 -m http.server 8001 --bind 127.0.0.1 --directory baseline >/tmp/sitewide-baseline.log 2>&1 &
+          B=$!
+          trap 'kill "$A" "$B" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null && curl -fsS http://127.0.0.1:8001/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/sitewide-editorial-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sitewide-editorial-comparison
+          path: sitewide-editorial-artifacts/
+          retention-days: 7
+          if-no-files-found: warn
+  lighthouse:
+    if: github.head_ref == 'codex/sitewide-editorial-motion-dec29'
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c7688cdc576b2e5a88f926bcbbf88b9c5591fea
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install free Lighthouse and Chromium locally for test only
+        timeout-minutes: 6
+        run: |
+          npm ci --ignore-scripts
+          npm install --no-save --package-lock=false lighthouse@12
+          npx playwright install --with-deps chromium
+      - name: Representative baseline/candidate mobile Lighthouse
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/sitewide-lh-candidate.log 2>&1 &
+          A=$!
+          python3 -m http.server 8001 --bind 127.0.0.1 --directory baseline >/tmp/sitewide-lh-baseline.log 2>&1 &
+          B=$!
+          trap 'kill "$A" "$B" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null && curl -fsS http://127.0.0.1:8001/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/sitewide-lighthouse.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sitewide-lighthouse-comparison
+          path: sitewide-lighthouse-artifacts/
+          retention-days: 7
+          if-no-files-found: warn

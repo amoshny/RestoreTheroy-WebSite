@@ -29,7 +29,7 @@
     </script>
     <script defer src="/tracking-config.js?v=activation-20261122"></script>
     <script defer src="/lead-tracking.js?v=default-on-20261201"></script>
-    <link rel="stylesheet" href="/pgh-redesign.css?v=site-20261224-qa2">
+    <link rel="stylesheet" href="/pgh-redesign.css?v=editorial-sitewide-20261229">
     <script defer src="/pgh-redesign.js?v=site-20261224-qa2"></script>
 </head>
 <body class="rt-pgh-site rt-detail-page">
@@ -169,5 +169,5 @@
     <script defer src="/script.js?v=ops-20261118"></script>
     <script defer src="/mobile.js?v=ops-20261118"></script>
     <script defer src="/analytics.js?v=two-packages-20261127e"></script>
-</body>
+<script>/* Noncritical editorial motion: only after actual scrolling and initial page load. */(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)'),c=navigator.connection;if(m.matches||c?.saveData||/^(slow-)?2g$/.test(c?.effectiveType||'')||!('IntersectionObserver'in window))return;let started=false;const start=()=>{if(started||m.matches||document.hidden)return;started=true;window.removeEventListener('scroll',start);const run=()=>{if(m.matches||document.hidden)return;const s=document.createElement('script');s.src='/sitewide-motion.js?v=20261229';s.async=true;document.head.append(s);};if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});};window.addEventListener('scroll',start,{passive:true});})();</script></body>
 </html>

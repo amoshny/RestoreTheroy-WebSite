@@ -254,3 +254,56 @@ body.rt-pgh-site {--pgh-ink:#080b09;--pgh-panel:#0b3d2e;--pgh-line:#004b3b;--pgh
 .rt-area-page .rt-interior-grid figure {display:flex;flex-direction:column;align-items:center;}
 .rt-area-page .rt-interior-grid figcaption {text-align:center;}
 .rt-area-page .rt-interior-copy .rt-detail-link-list {margin-top:20px;}
+
+/* Sitewide editorial continuation: unchanged semantic content and layout dimensions.
+   Existing three landing pages retain their dedicated PR77 sheet. */
+.rt-pgh-site.rt-detail-page:not(.rt-service-page) .rt-nav {
+  background:#111211;border-color:#393d39;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page) .rt-nav-cta {
+  border-radius:6px;box-shadow:none;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) {
+  background:#111211;--rt-detail-border:#565e566b;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-hero {
+  background:#111211;color:#f5f6f3;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-hero h1 {
+  color:#e9e7dd;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-section h2 {
+  font-family:Manrope,Inter,Arial,sans-serif;font-weight:600;text-transform:none;
+  color:#e9e7dd;letter-spacing:-.035em;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-hero-actions .rt-primary,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-contact .rt-primary,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-card-book {
+  border-radius:6px;box-shadow:none;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-hero-actions .rt-quote-secondary {
+  border-radius:6px;background:transparent;border-color:#737a71;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-package {
+  background:#18201b;border-color:#474e48;border-radius:8px;box-shadow:none;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-photo,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-interior-grid img,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-case-card img,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-blog-card img,
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-area-image-card {
+  border-radius:6px;box-shadow:none;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-detail-contact .container {
+  background:#18201b;border-color:#474e48;border-radius:8px;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-interior-feature {
+  background:#151915;
+}
+.rt-pgh-site.rt-detail-page:not(.rt-service-page):not(.rt-quote-body) .rt-blog-card {
+  background:#18201b;border-color:#474e48;border-radius:8px;
+}
+/* Legal reading pages: contrast and separators only; no motion or typography reflow. */
+body.rt-pgh-site:has(>main#main) {background:#111211;color:#e8eee5;}
+body.rt-pgh-site:has(>main#main)>header,body.rt-pgh-site:has(>main#main)>footer {border-color:#454945;}
+html.lenis {scroll-behavior:auto!important;}
