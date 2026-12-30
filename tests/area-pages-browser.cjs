@@ -38,7 +38,10 @@ const publicHtml=htmlFiles(path.join(__dirname,'..'));
 assert.equal(publicHtml.length,55);
 for (const file of publicHtml) {
   const html=fs.readFileSync(file,'utf8');
-  assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+version+'"'),file);
+  const relative=path.relative(path.join(__dirname,'..'),file).split(path.sep).join('/');
+  const originalLanding=['index.html','essential-detail/index.html','interior-detailing/index.html'].includes(relative);
+  const stylesheetVersion=originalLanding?version:'editorial-sitewide-20261229';
+  assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+stylesheetVersion+'"'),file);
   for(const match of html.matchAll(/pgh-redesign\.js(?:\?[^"']*)?["']/g)) {
     assert.equal(match[0].slice(0,-1),'pgh-redesign.js?v='+version,file);
   }

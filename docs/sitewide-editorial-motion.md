@@ -1,0 +1,12 @@
+# Sitewide editorial motion continuation — preview only
+
+Base: 1c7688cdc576b2e5a88f926bcbbf88b9c5591fea.
+55 canonical sitemap URLs: the existing home, Full and Interior remain byte-for-byte unchanged. 49 additional marketing pages get a shared noncritical progressive-motion bootstrap; 3 sensitive reading/quote pages use static editorial nav/surface treatment only. The GitHub repository also contains an OpenAI verification HTML and two internal tools templates, not public marketing pages; never alter them.
+
+No new dependency subscriptions, images, text, tags, canonical, schema, links, sitemap, robots, service/price, form, ads, tracking or deployment changes. Shared existing pgh-redesign.css appended (no new render-blocking request), version bump on the 52 previously unstyled pages. Static styling follows PR77 near-black backgrounds and neutral photos/cards, restrained controls and section typography while hero geometry remains untouched.
+
+On 49 routes, the tiny inline bootstrap loads sitewide-motion.js only after actual scrolling AND original window.load. GSAP 3.15.1 is the exact existing verified self-hosted official vendor (no initial-viewport traffic, no CDN). Only offscreen noninteractive headings and already-loaded real photos are armed; at the visible 85% scroll boundary GSAP rises/fades once. When loaded late while visible, a photo is intentionally left undimmed rather than flashing. Focus, large jumps, tab visibility, pagehide, reduced motion and failures restore static state. No-JS pages remain fully visible; data saver/slow 2G/reduced motion skip the optional loader. No animation of forms, links, CTA, pricing, legal or initial hero. Desktop actual existing Lenis 1.3.32 loads only after user scroll, native mobile/touch and horizontal input stay untouched. React Bits stays on homepage where already useful; no React runtime/ScrollTrigger is added to additional pages.
+
+QA: exact raw HTML equality after undoing only stylesheet version and optional bootstrap; unchanged robots/sitemap and existing scripts/vendor hashes, 55 baseline/candidate browser route pairs, actual motion, CTA/booking, 320/430 Chromium, WebKit390, controlled slow network/CPU, no-JS/reduced/blocked script, desktop Lenis, representative mobile Lighthouse. QA uses local checkout servers and blocks external requests; no production form/analytics. Lab metrics are not guaranteed real-world speed or ranking.
+
+Publish only after exact CI and separate visual QA/owner review. Roll back by reverting PR.
