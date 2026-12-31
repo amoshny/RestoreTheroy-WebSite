@@ -29,12 +29,15 @@ test('five marked test package/size scenarios durable, encrypted, no click IDs, 
  const e=fixture(),cases=[['essential','sedan'],['essential','mid-suv'],['essential','large-suv'],['interior-only','sedan'],['interior-only','large-suv']];
  for(let i=0;i<cases.length;i++){const [service,size]=cases[i],data=p(i+1,{service,size});const res=await call(post(data),e);
  assert.equal(res.status,200);assert.deepEqual(await res.json(),{ok:true,requestId:data.requestId});assert.equal((await call(post(data),e)).status,200);}
- assert.equal(rows(e).length,5);assert.ok(rows(e).every(x=>/^RTE1:/.test(x.payload)&&!x.payload.includes('555-0101')));
+ assert.equal(rows(e).length,5);assert.equal((await call(internal('/internal/health','GET',null,'wrong'),e)).status,401);
+ const health=await(await call(internal('/internal/health'),e)).json();assert.equal(health.total,5);assert.equal(health.pending,5);assert.ok(health.oldestPending);
+ assert.ok(rows(e).every(x=>/^RTE1:/.test(x.payload)&&!x.payload.includes('555-0101')));
  const q=await(await call(internal('/internal/outbox'),e)).json();assert.equal(q.leads.length,5);
  for(const l of q.leads){assert.equal(l.payload.testLead,true);assert.equal(l.payload.measurementAllowed,false);assert.ok(!Object.keys(l.payload).some(k=>k.startsWith('attribution_')));
  assert.equal((await call(internal('/internal/ack','POST',{requestId:l.requestId}),e)).status,200);
  assert.equal((await call(internal('/internal/ack','POST',{requestId:l.requestId}),e)).status,200);}
  assert.ok(rows(e).every(x=>x.payload===null&&x.ack_at));
+ assert.deepEqual(await(await call(internal('/internal/health'),e)).json(),{ok:true,total:5,pending:0,oldestPending:null});
 });
 test('stage origin/host and disabled production cannot touch storage; test requires different token and protected route',async()=>{
  const e=fixture();assert.equal((await call(post(p()),{...e,PRODUCTION_ENABLED:'false'})).status,503);

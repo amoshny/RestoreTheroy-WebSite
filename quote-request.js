@@ -172,7 +172,7 @@ function startEdgeChallenge() {
     if(!container){container=document.createElement('div');container.id='rt-edge-challenge';submit.parentElement.before(container);}
     const render=()=>{
         edgeLoading=false;
-        try { edgeWidget=window.turnstile.render(container,{sitekey:edgeConfig.siteKey,action:'quote_request',size:'flexible',appearance:'interaction-only','response-field':false,
+        try { edgeWidget=window.turnstile.render(container,{sitekey:edgeConfig.siteKey,action:'quote_request',size:window.innerWidth<390?'compact':'flexible',appearance:'interaction-only','response-field':false,
             callback:token=>{edgeToken=token;},'expired-callback':()=>{edgeToken='';},'error-callback':()=>{edgeToken='';},'timeout-callback':()=>{edgeToken='';}}); }
         catch { edgeToken=''; }
     };

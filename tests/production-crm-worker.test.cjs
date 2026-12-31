@@ -10,7 +10,7 @@ const stamp='2026-12-31T21:00:00.000Z';
 function lead(i=1,patch={}){const id=uuid(i);return{requestId:id,receivedAt:stamp,payload:{version:1,requestId:id,createdAt:stamp,customerName:'Not provided',phone:'8585550101',zip:'92131',
  service:i%2?'essential':'interior-only',size:i%3?'sedan':'large-suv',vehicle:'Sedan / Coupe',condition:'',date:'',time:'Flexible',email:'',notes:'Preferred appointment: Flexible',requestedArea:'',measurementAllowed:false,testLead:true,...patch}};}
 function fixture(opts={}){
- const leads=opts.leads||[RT_HEADERS.slice()],journal=opts.journal||[['At','ID','Event']],pending=opts.pending||new Map([[uuid(1),lead()]]),acked=opts.acked||new Set(),mail=[],calls=[];
+ const leads=opts.leads||[RT_HEADERS.slice()],journal=opts.journal||[['At','ID','Event']],pending=opts.pending||new Map([[uuid(1),lead()]]),acked=opts.acked||new Set(),mail=[],calls=[],triggers=[];
  const flags={saveFail:false,loseAck:false,mailFail:false,lock:false,...opts.flags};
  const props={RT_WORKER_ENABLED:'true',RT_WORKER_ORIGIN:HOST,RT_WORKER_OUTBOX_TOKEN:TOKEN,LEADS_SHEET_ID:BOOK,...opts.props};
  function sheet(rows){return{getLastRow:()=>rows.length,getRange:(r,c,n=1,w=1)=>({getValues:()=>rows.slice(r-1,r-1+n).map(x=>x.slice(c-1,c-1+w))}),
@@ -19,6 +19,7 @@ function fixture(opts={}){
  const response=(code,obj)=>({getResponseCode:()=>code,getContentText:()=>JSON.stringify(obj)});
  const ctx=vm.createContext({Date,rtBook_:()=>book,PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},
  LockService:{getScriptLock:()=>({tryLock:()=>!flags.lock,releaseLock:()=>{}})},SpreadsheetApp:{flush:()=>{}},
+ ScriptApp:{getProjectTriggers:()=>triggers.map(name=>({getHandlerFunction:()=>name})),newTrigger:name=>({timeBased:()=>({everyMinutes:minutes=>({create:()=>{assert.ok([1,5].includes(minutes));triggers.push(name);}})})})},
  MailApp:{sendEmail:m=>{mail.push(m);assert.ok(journal.some(r=>r[2]==='WORKER_NOTIFICATION_ATTEMPTED'));if(flags.mailFail)throw Error('unknown delivery');}},
  UrlFetchApp:{fetch:(url,o)=>{
   assert.equal(o.headers.Authorization,'Bearer '+TOKEN);assert.equal(o.followRedirects,false);calls.push(url);
@@ -30,7 +31,7 @@ function fixture(opts={}){
   return response(acked.has(requestId)?200:404,{ok:true,requestId});
  }}});
  vm.runInContext(core,ctx);vm.runInContext(source,ctx);
- return{leads,journal,pending,acked,mail,calls,flags,props,poll:()=>JSON.parse(JSON.stringify(ctx.rtWorkerPollOnce())),notify:()=>JSON.parse(JSON.stringify(ctx.rtWorkerNotifyOne()))};
+ return{leads,journal,pending,acked,mail,calls,flags,props,triggers,install:()=>JSON.parse(JSON.stringify(ctx.rtInstallWorkerTrigger())),cycle:()=>JSON.parse(JSON.stringify(ctx.rtWorkerRunCycle())),poll:()=>JSON.parse(JSON.stringify(ctx.rtWorkerPollOnce())),notify:()=>JSON.parse(JSON.stringify(ctx.rtWorkerNotifyOne()))};
 }
 test('five simulated booking receipts map existing CRM schema and exact test flags; one note/ACK each; no export provenance',()=>{
  const r=fixture({pending:new Map(Array.from({length:5},(_,i)=>[uuid(i+1),lead(i+1)]))});
@@ -68,4 +69,13 @@ test('notification timeout or crash remains unknown, never automatically resent'
 test('existing different payload for same reference is not overwritten or ACKed',()=>{
  const r=fixture();r.leads.push([uuid(1),new Date(stamp),'Different Name','8585550101','','essential','Sedan / Coupe','92131','Unknown','','','','','','','New','','','','','','',false,false,true]);
  assert.equal(r.poll().failures,1);assert.equal(r.pending.size,1);assert.equal(r.leads.length,2);assert.equal(r.journal.length,1);
+});
+
+test('bounded cycle drains only five and trigger duplicate guard requires explicit enable',()=>{
+ const r=fixture({pending:new Map(Array.from({length:6},(_,i)=>[uuid(i+1),lead(i+1)])),props:{RT_WORKER_NOTIFY_ENABLED:'true',RT_WORKER_NOTIFY_TO:'arsenij.moshko@gmail.com'}});
+ assert.throws(()=>r.install(),/WORKER_GUARD/);
+ r.triggers.push('rtImportMail');r.props.RT_WORKER_TRIGGER_ENABLED='true';
+ assert.equal(r.install().installed,1);assert.equal(r.install().existing,1);
+ assert.deepEqual(r.triggers,['rtImportMail','rtWorkerRunCycle']);
+ assert.equal(r.cycle().sentUnverified,5);assert.equal(r.cycle().sentUnverified,1);assert.equal(r.cycle().sentUnverified,0);
 });

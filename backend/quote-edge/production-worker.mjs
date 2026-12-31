@@ -77,6 +77,13 @@ export async function handleProductionRequest(request,env,{verifyToken=verifyTur
  try{
   productionGate(env,request);
   const path=new URL(request.url).pathname;
+  if(path==='/internal/health'){
+   if(request.method!=='GET')reject(405,'method_not_allowed');
+   if(!await safeEqual(request.headers.get('Authorization')||'','Bearer '+env.OUTBOX_TOKEN))reject(401,'not_authorized');
+   const result=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN ack_at IS NULL THEN 1 ELSE 0 END) AS pending, MIN(CASE WHEN ack_at IS NULL THEN received_at END) AS oldest_pending FROM quote_outbox").all();
+   const row=result?.results?.[0];if(!row||!Number.isInteger(row.total))reject(503,'storage_unavailable');
+   return reply(200,{ok:true,total:row.total,pending:Number(row.pending||0),oldestPending:row.oldest_pending||null});
+  }
   if(path==='/internal/outbox')return await poll(request,env,decrypt);
   if(path==='/internal/ack')return await ack(request,env);
   if(path!=='/v1/quote'&&path!=='/v1/internal-test-quote')reject(404,'not_found');

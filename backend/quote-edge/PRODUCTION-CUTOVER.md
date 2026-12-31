@@ -47,16 +47,22 @@ or site deployment is created by this draft. Main remains PR #79 at 96cc6ea0. Fl
   manual Gmail exact-reference verification required. Unknown/attempted state not
   automatically retried. No external customer mail.
 - Approve owner-only trigger schedule only after successful pilot: one shared project
-  lock; one poll every minute (review Apps Script Free execution quotas/actual duration),
-  and bounded notification draining. No automatic trigger installation in this draft.
-  Monitor pending age, failures, CRM exact UUID integrity, notification unresolved states,
+  lock; one guarded polling/notification cycle every 5 minutes by default (1 minute only after
+  quota review and measured execution time). Set RT_WORKER_TRIGGER_ENABLED=true and
+  RT_WORKER_POLL_MINUTES=5, then manually run rtInstallWorkerTrigger once after the
+  owner approves. The installer refuses duplicates (existing trigger stays unchanged),
+  and preserves rtImportMail. Set trigger flag false to halt automatic cycles; remove
+  only rtWorkerRunCycle after drain/approval. No automatic trigger installation in this draft.
+  Monitor authenticated /internal/health aggregate pending/oldest age, failures, CRM exact UUID integrity, notification unresolved states,
   quota; aggregate logs only, no secrets or customer PII.
 
 ## Approval and actual production test
 1. Owner approval to provision production separately, then explicit enable of the native
    production route and internal synthetic route. Use a unique temporary INTERNAL_TEST_TOKEN
    in controlled runner secure configuration; never browser bundle or user-facing link.
-2. Use the actual PR79/edge candidate mobile UI in a restricted preview test against
+2. Use a controlled browser against the canonical production page (inject only approved
+   candidate JS and edge flag into this isolated test browser; no public site switch)
+   with the actual PR79/edge mobile UI against
    protected /v1/internal-test-quote route, injected authorization header from controlled
    test runner only (not website source), testLead:true, reserved 858-555-0100..0199
    test phone; consent disabled/GPC true and no tags/ad identifiers. Keep the real UI
@@ -85,7 +91,8 @@ unconfirmed notifications, stop rollout. Atomically disable edge flag and, given
 known slow FormSubmit behavior, prefer direct-call/SMS-only mode (verified=false, no
 custom endpoint) pending owner decision. If separately approving FormSubmit rollback,
 only future NEW UUIDs may use it; never resend any unknown/accepted edge request. Keep
-production worker owner outbox accessible to drain/reconcile accepted UUIDs; do not
+production worker owner outbox accessible to drain/reconcile accepted UUIDs; retain the guarded consumer
+   cycle or manually run poll/notify until all accepted work is reconciled; do not
 turn off decryption keys or erase pending records. Do not dual-submit. Restore previous
 website commit/config only after endpoint/CRM state is reconciled. The stage Worker
 remains unchanged and never sees real PII.
@@ -101,3 +108,5 @@ remains unchanged and never sees real PII.
 - edge-quote-browser.cjs tests real local PR79 mobile guided entry with all external
   requests mocked/blocked; no live Cloudflare, Google, mail or Ads traffic. Only
   mock ACKs authorize success. No measured production SLO claimed until actual pilot.
+
+First candidate exact head e829d0010871c1e24db2b672cf4d26f7d0249a92: GitHub Actions run 53044064180 SUCCESS (logic/static and browser mock checks). Final follow-up hardens private aggregate health, narrow Turnstile sizing and guarded owner trigger; rerun CI on exact updated head before any review.

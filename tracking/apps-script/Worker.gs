@@ -121,5 +121,27 @@ function rtWorkerNotifyOne(){
   return {attempted:1,sentUnverified:1,unknown:0};
  }finally{lock.releaseLock();}
 }
-// No automatic trigger installation, no Google Ads calls, no export/provenance broadening.
+function rtWorkerRunCycle(){
+ rtWorkerAssert_(PropertiesService.getScriptProperties().getProperty('RT_WORKER_TRIGGER_ENABLED')==='true');
+ let polled=null,pollFailed=0;try{polled=rtWorkerPollOnce();}catch(e){pollFailed=1;}
+ let sentUnverified=0,unknown=0;
+ // A bounded owner-only notification drain; actual inbox delivery still requires readback.
+ for(let n=0;n<5;n++){const r=rtWorkerNotifyOne();sentUnverified+=r.sentUnverified;unknown+=r.unknown;if(!r.attempted)break;}
+ return {polled,pollFailed,sentUnverified,unknown};
+}
+function rtInstallWorkerTrigger(){
+ const s=rtWorkerSettings_(),p=PropertiesService.getScriptProperties();
+ rtWorkerAssert_(s.notify&&p.getProperty('RT_WORKER_TRIGGER_ENABLED')==='true');
+ const minutes=Number(p.getProperty('RT_WORKER_POLL_MINUTES')||'5');rtWorkerAssert_([1,5].includes(minutes));
+ const lock=LockService.getScriptLock();rtWorkerAssert_(lock.tryLock(5000));
+ try{
+  const existing=ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='rtWorkerRunCycle');
+  rtWorkerAssert_(existing.length<=1);
+  if(existing.length)return {installed:0,existing:1}; // never silently replace existing cadence
+  ScriptApp.newTrigger('rtWorkerRunCycle').timeBased().everyMinutes(minutes).create();
+  rtWorkerAssert_(ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='rtWorkerRunCycle').length===1);
+  return {installed:1,existing:0};
+ }finally{lock.releaseLock();}
+}
+// No trigger auto-installation, no Google Ads calls, no export/provenance broadening.
 // Existing FormSubmit auth Journal and export guard remain intact until separately reviewed.
