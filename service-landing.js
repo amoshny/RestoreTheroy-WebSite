@@ -6,25 +6,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const amount = panel.querySelector('#rt-service-price');
     const note = panel.querySelector('#rt-service-price-note');
     rtPopulateVehicleSizes(select);
-    select.value = 'sedan';
+    const requestedSize = new URLSearchParams(location.search).get('size');
+    select.value = Object.hasOwn(rtPricing.vehicles, requestedSize) ? requestedSize : '';
     const update = () => {
-        const price = rtStartingPrice(serviceId, select.value);
-        amount.textContent = price === null ? 'Quote required' : '$' + price;
-        note.textContent = price === null
+        const price = rtStartingPrice(serviceId, select.value || 'sedan');
+        amount.textContent = price === null ? 'Quote required' : 'From $' + price;
+        note.classList.toggle('sr-only', price !== null);
+        note.textContent = !select.value ? 'Starting price for a standard sedan. Choose a size for your vehicle. Ace confirms the final quote before work begins.'
+            : price === null
             ? 'Send your vehicle details for an individual quote. Ace will confirm the price before work begins.'
             : 'Starting price for ' + rtPricing.vehicles[select.value].name + '. Ace confirms the final quote before work begins.';
         for (const link of document.querySelectorAll('a[href^="/request-a-quote/"]')) {
-            const url = new URL('/request-a-quote/', location.origin);
-            url.searchParams.set('service', serviceId);
-            if (select.value) url.searchParams.set('size', select.value);
-            for (const key of ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-                const value = new URLSearchParams(location.search).get(key);
-                if (value) url.searchParams.set(key, value);
-            }
-            link.href = url.pathname + url.search;
+            link.href = rtQuoteLink(link, serviceId, select.value);
         }
     };
     select.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
     update();
     const dialog = document.querySelector('.rt-service-lightbox');
     if (!dialog) return;

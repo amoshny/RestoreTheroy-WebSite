@@ -11,7 +11,9 @@
     "service": "interior-only",
     "servicePath": "interior-detailing",
     "serviceName": "Interior Detail",
-    "note": "The paired image documents a visible result, not a guarantee that every stain or mark can be removed."
+    "note": "The paired image documents a visible result, not a guarantee that every stain or mark can be removed.",
+    "seoTitle": "Mercedes Interior Detail in Rancho Peñasquitos",
+    "seoDescription": "Compare real before and after images of a Mercedes cabin in Rancho Peñasquitos. Learn what Interior Detail covers and request a quote."
   },
   {
     "slug": "bmw-interior-detail",
@@ -25,7 +27,9 @@
     "service": "interior-only",
     "servicePath": "interior-detailing",
     "serviceName": "Interior Detail",
-    "note": "Lighting and camera position can affect apparent color. No upholstery repair or guaranteed stain removal is claimed."
+    "note": "Lighting and camera position can affect apparent color. No upholstery repair or guaranteed stain removal is claimed.",
+    "seoTitle": "BMW Interior Detail in Carmel Mountain Ranch",
+    "seoDescription": "Compare actual BMW cabin before and after photos from Carmel Mountain Ranch. See Restore Theory's real interior work and request a quote."
   },
   {
     "slug": "brown-leather-cabin-detail",
@@ -41,7 +45,9 @@
     "serviceName": "Interior Detail",
     "areaPath": "mobile-detailing-poway",
     "areaName": "Poway",
-    "note": "The photographs do not establish recoloring, leather repair or a particular protective product."
+    "note": "The photographs do not establish recoloring, leather repair or a particular protective product.",
+    "seoTitle": "Leather Cabin Detail in Poway",
+    "seoDescription": "Compare actual before and after photos of a brown leather cabin detailed in Poway. Ask Ace about interior detailing and leather care."
   },
   {
     "slug": "lincoln-rear-seat-deep-clean",
@@ -55,7 +61,8 @@
     "service": "deep-clean",
     "servicePath": "deep-clean-protect",
     "serviceName": "Deep Cleaning & Extraction",
-    "note": "The photos document the visible result. They do not establish the extraction method, treatment time or exact package used on this job."
+    "note": "The photos document the visible result. They do not establish the extraction method, treatment time or exact package used on this job.",
+    "seoTitle": "Lincoln Rear Seat Deep Clean"
   },
   {
     "slug": "chevrolet-front-cabin-detail",
@@ -83,7 +90,9 @@
     "service": "essential",
     "servicePath": "essential-detail",
     "serviceName": "Full Detail",
-    "note": "The package links describe currently available services, not a claim about the exact package or protective product used on this Range Rover."
+    "note": "The package links describe currently available services, not a claim about the exact package or protective product used on this Range Rover.",
+    "seoTitle": "Range Rover Detail in Sabre Springs",
+    "seoDescription": "See real Range Rover exterior detailing in Sabre Springs, including the rear quarter, lower bodywork and wheel. Request a mobile detail."
   },
   {
     "slug": "lexus-tan-interior-detail",
@@ -158,7 +167,9 @@
       }
     ],
     "beforePreview": "/images/results/new/prius-before-preview.webp",
-    "afterPreview": "/images/results/new/prius-after-preview.webp"
+    "afterPreview": "/images/results/new/prius-after-preview.webp",
+    "seoTitle": "Toyota Prius Detail in Torrey Highlands",
+    "seoDescription": "See a real Toyota Prius delivery-car Interior Detail in Torrey Highlands. Compare cabin results and ask about work for your own vehicle."
   },
   {
     "slug": "toyota-tundra-work-truck-full-detail",
@@ -205,7 +216,9 @@
       }
     ],
     "beforePreview": "/images/results/new/tundra-before-preview.webp",
-    "afterPreview": "/images/results/new/tundra-after-preview.webp"
+    "afterPreview": "/images/results/new/tundra-after-preview.webp",
+    "seoTitle": "Toyota Tundra Detail in Rancho Peñasquitos",
+    "seoDescription": "See a Toyota Tundra Full Detail in Rancho Peñasquitos, including seat extraction and exterior care. Compare real work and request a quote."
   },
   {
     "slug": "tesla-model-3-sale-prep-torrey-highlands",
@@ -252,6 +265,8 @@
       }
     ],
     "beforePreview": "/images/results/new/tesla-before-preview.webp",
-    "afterPreview": "/images/results/new/tesla-rear-after-preview.webp"
+    "afterPreview": "/images/results/new/tesla-rear-after-preview.webp",
+    "seoTitle": "Tesla Model 3 Detail in Torrey Highlands",
+    "seoDescription": "See a Tesla Model 3 Full Detail before sale in Torrey Highlands, including the cabin with heavy dirt and reported dog-related mess."
   }
 ]

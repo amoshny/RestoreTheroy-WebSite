@@ -31,3 +31,12 @@ test('qualification future/expired timestamps and manually added unknown-source 
  r[16]=new Date('2026-11-21T21:00:00Z');a.match(rtExportCandidate(r,evidence).reason,/time/);
  r[1]=new Date('2026-01-01');r[16]=new Date('2026-01-02');a.match(rtExportCandidate(r,evidence).reason,/expired/);
 });
+
+test('guided phone-only requests remain importable and preserve vehicle and preferred appointment',()=>{
+ const data={...sample,customerName:'Not provided',phone:'8585550101',size:'mid-suv',vehicle:'Mid-size SUV',zip:'92131',notes:'Preferred appointment: 2026-12-31 · Morning',email:'',measurementAllowed:false};
+ const raw='RTP1:'+Buffer.from(JSON.stringify(data)).toString('base64');
+ const row=rtLeadRow(rtEnvelope(raw,decode),new Date());
+ a.equal(row[2],'Not provided');a.equal(row[3],'8585550101');a.equal(row[4],'');
+ a.equal(row[6],'Mid-size SUV');a.equal(row[7],'92131');a.match(row[21],/Preferred appointment:/);
+ a.equal(row[15],'New');a.equal(row[23],false);a.equal(row[24],true);
+});

@@ -7,9 +7,9 @@ const SERVICES = new Set(['interior-only','essential']);
 const SIZES = new Set(['','sedan','compact-suv','mid-suv','large-suv','truck','rv']);
 const MAX_BODY_BYTES=12288;
 const enc=new TextEncoder();
-class Reject extends Error {constructor(status,code){super(code);this.status=status;this.code=code;}}
-const reject=(status,code)=>{throw new Reject(status,code);};
-function reply(status,data,origin='') {
+export class Reject extends Error {constructor(status,code){super(code);this.status=status;this.code=code;}}
+export const reject=(status,code)=>{throw new Reject(status,code);};
+export function reply(status,data,origin='') {
  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
  if(origin){headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Methods']='POST, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type';}
  return new Response(status===204?null:JSON.stringify(data),{status,headers});
@@ -24,8 +24,8 @@ function stageOrigin(request,env) {
    return origin;
  } catch {return '';}
 }
-function secret(value) {return typeof value==='string'&&value.length>=32;}
-async function safeEqual(a,b) {
+export function secret(value) {return typeof value==='string'&&value.length>=32;}
+export async function safeEqual(a,b) {
  if(typeof a!=='string'||typeof b!=='string')return false;
  const [x,y]=await Promise.all([a,b].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))));
  const xx=new Uint8Array(x),yy=new Uint8Array(y);let mismatch=0;
@@ -56,7 +56,7 @@ async function readJson(request) {
   return obj;
  } catch(e){if(e instanceof Reject)throw e;reject(400,'invalid_body');}
 }
-function validateText(value,max,required=false) {
+export function validateText(value,max,required=false) {
  if(typeof value!=='string'||value.length>max||/[\x00-\x1f\x7f]/.test(value))reject(400,'invalid_fields');
  const v=value.trim();if(required&&!v)reject(400,'invalid_fields');return v;
 }
@@ -98,7 +98,7 @@ async function fingerprint(payload,env) {
  const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(JSON.stringify(payload))));
  return Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
 }
-async function verifyTurnstile(token,origin,env) {
+export async function verifyTurnstile(token,origin,env) {
  if(typeof env.TURNSTILE_SECRET_KEY!=='string'||!env.TURNSTILE_SECRET_KEY)reject(503,'configuration_missing');
  const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
    method:'POST',headers:{'Content-Type':'application/json'},
@@ -110,7 +110,7 @@ async function verifyTurnstile(token,origin,env) {
  // Verify challenge action and exact staging origin hostname, not success alone.
  return result.success===true&&result.hostname===new URL(origin).hostname&&result.action==='quote_request';
 }
-async function acceptQuote(request,env,origin,verifyToken) {
+export async function acceptQuote(request,env,origin,verifyToken,{normalize=normalizeStageQuote,serialize=JSON.stringify}={}) {
  if(request.method==='OPTIONS')return reply(204,null,origin);
  if(request.method!=='POST')reject(405,'method_not_allowed');
  if(!env.QUOTE_RATE_LIMITER||!env.DB||!secret(env.IDEMPOTENCY_SECRET))reject(503,'configuration_missing');
@@ -119,30 +119,31 @@ async function acceptQuote(request,env,origin,verifyToken) {
  const limit=await env.QUOTE_RATE_LIMITER.limit({key:ip});
  if(!limit.success)reject(429,'rate_limited');
  const input=await readJson(request);
- const payload=normalizeStageQuote(input);
+ const payload=await normalize(input);
  const token=validateText(input.turnstileToken,2048,true);
  if(!await verifyToken(token,origin,env))reject(403,'verification_failed');
  const digest=await fingerprint(payload,env);
  const receivedAt=new Date().toISOString();
+ const stored=await serialize(payload,env);
  // Single D1 batch transaction: commit first; return success only after durable
  // row exists and exact payload fingerprint matches. UUID reuse never rewrites data.
  const [,selected]=await env.DB.batch([
-  env.DB.prepare('INSERT INTO quote_outbox (request_id, fingerprint, payload, received_at, ack_at) VALUES (?, ?, ?, ?, NULL) ON CONFLICT(request_id) DO NOTHING').bind(payload.requestId,digest,JSON.stringify(payload),receivedAt),
+  env.DB.prepare('INSERT INTO quote_outbox (request_id, fingerprint, payload, received_at, ack_at) VALUES (?, ?, ?, ?, NULL) ON CONFLICT(request_id) DO NOTHING').bind(payload.requestId,digest,stored,receivedAt),
   env.DB.prepare('SELECT fingerprint FROM quote_outbox WHERE request_id = ?').bind(payload.requestId)
  ]);
  if(!selected?.results?.[0])reject(503,'storage_unavailable');
  if(!await safeEqual(selected.results[0].fingerprint,digest))reject(409,'reference_conflict');
  return reply(200,{ok:true,requestId:payload.requestId},origin);
 }
-async function poll(request,env) {
+export async function poll(request,env,deserialize=JSON.parse) {
  if(request.method!=='GET')reject(405,'method_not_allowed');
  if(!await authenticated(request,env))reject(401,'not_authorized');
  if(!env.DB)reject(503,'configuration_missing');
  const result=await env.DB.prepare('SELECT request_id, payload, received_at FROM quote_outbox WHERE ack_at IS NULL ORDER BY received_at, request_id LIMIT 20').all();
- const leads=result.results.map(r=>({requestId:r.request_id,receivedAt:r.received_at,payload:JSON.parse(r.payload)}));
+ const leads=await Promise.all(result.results.map(async r=>({requestId:r.request_id,receivedAt:r.received_at,payload:await deserialize(r.payload,env)})));
  return reply(200,{ok:true,leads});
 }
-async function ack(request,env) {
+export async function ack(request,env) {
  if(request.method!=='POST')reject(405,'method_not_allowed');
  if(!await authenticated(request,env))reject(401,'not_authorized');
  if(!env.DB)reject(503,'configuration_missing');

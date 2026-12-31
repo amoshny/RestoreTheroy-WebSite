@@ -65,3 +65,20 @@ function rtPopulateVehicleSizes(select) {
         select.add(new Option(vehicle.name + ' · ' + vehicle.adjustment, id));
     }
 }
+
+// Preserve existing booking links and forward only recognized attribution and deep-link fields.
+function rtQuoteLink(link, serviceId, vehicleId) {
+    const url = new URL(link.getAttribute('href'), location.origin);
+    const current = new URLSearchParams(location.search);
+    url.searchParams.set('service', serviceId);
+    if (Object.hasOwn(rtPricing.vehicles, vehicleId)) url.searchParams.set('size', vehicleId);
+    else url.searchParams.delete('size');
+    for (const key of ['gclid','gbraid','wbraid','utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id']) {
+        const value = current.get(key);
+        if (value && !url.searchParams.has(key)) url.searchParams.set(key, value);
+    }
+    const area = current.get('area');
+    if (area && /^[a-z0-9-]{1,50}$/.test(area) && !url.searchParams.has('area')) url.searchParams.set('area', area);
+    if (current.get('extra') === 'deep-clean' && !url.searchParams.has('extra')) url.searchParams.set('extra', 'deep-clean');
+    return url.pathname + url.search + url.hash;
+}

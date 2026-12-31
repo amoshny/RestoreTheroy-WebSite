@@ -33,7 +33,27 @@
       "la-jolla",
       "mission-valley"
     ],
-    "image_alt": "Gray Tesla exterior parked on a driveway after detailing"
+    "image_alt": "Gray Tesla exterior parked on a driveway after detailing",
+    "localCase": {
+      "title": "A recent Ford detail in Pacific Beach",
+      "description": "This Full Detail took about two and a half hours of service time on December 26, 2026. The photos show the center console and storage area before and after loose debris and visible buildup were removed. Every vehicle is different: the condition and selected package affect the time and scope.",
+      "images": [
+        {
+          "src": "/images/portfolio/normalized/ford-pacific-beach-console-before.webp",
+          "width": 720,
+          "height": 960,
+          "alt": "Ford center console before detailing, with visible debris in the cupholders and storage area",
+          "caption": "Before · center console"
+        },
+        {
+          "src": "/images/portfolio/normalized/ford-pacific-beach-console-after.webp",
+          "width": 720,
+          "height": 960,
+          "alt": "Ford center console after detailing, with cleared cupholders and storage area",
+          "caption": "After · center console"
+        }
+      ]
+    }
   },
   {
     "name": "Clairemont",

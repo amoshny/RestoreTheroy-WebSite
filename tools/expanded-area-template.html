@@ -26,7 +26,7 @@
     </script>
     <script defer src="/tracking-config.js?v=activation-20261122"></script>
     <script defer src="/lead-tracking.js?v=default-on-20261201"></script>
-    <link rel="stylesheet" href="/pgh-redesign.css?v=site-20261224-qa2">
+    <link rel="stylesheet" href="/pgh-redesign.css?v=editorial-sitewide-20261229">
     <script defer src="/pgh-redesign.js?v=site-20261224-qa2"></script>
 </head>
 <body class="rt-pgh-site rt-detail-page rt-area-page">
@@ -64,13 +64,12 @@
             <p class="rt-detail-lead">{{HERO}}</p>
             <p class="rt-area-hero-prices"><a href="/interior-detailing/">Interior from ${{INTERIOR_PRICE}}</a><span aria-hidden="true"> · </span><a href="/essential-detail/">Full from ${{FULL_PRICE}}</a></p>
             <div class="rt-hero-actions"><a class="rt-primary rt-hero-text" href="{{QUOTE_URL}}">Request a Quote</a><a class="rt-quote-secondary" href="tel:+18588882707">Call Ace</a></div>
-            <p class="rt-detail-trust">Over 3 years of experience · 500+ vehicles detailed · <a href="/#reviews">Read customer reviews</a></p>
-        </div><figure class="rt-detail-photo"><img src="{{IMAGE_SRC}}" alt="{{IMAGE_ALT}}" width="{{IMAGE_WIDTH}}" height="{{IMAGE_HEIGHT}}" fetchpriority="high" decoding="async"><figcaption>Real Restore Theory work · portfolio example</figcaption></figure></div></header>
+        </div><figure class="rt-detail-photo"><img src="{{IMAGE_SRC}}" alt="{{IMAGE_ALT}}" width="{{IMAGE_WIDTH}}" height="{{IMAGE_HEIGHT}}" fetchpriority="high" decoding="async"><figcaption>Portfolio example</figcaption></figure></div></header>
         <section class="rt-detail-section" aria-labelledby="area-planning"><div class="container rt-detail-reading"><h2 id="area-planning">{{PLANNING_TITLE}}</h2>{{PLANNING}}</div></section>
         <section class="rt-detail-section" aria-labelledby="area-packages"><div class="container"><h2 id="area-packages">Choose the care your car needs</h2><p class="rt-detail-lead">Starting prices below are for standard sedans. I confirm the final quote before work begins.</p><div class="rt-detail-link-list"><a href="/interior-detailing/">Interior Detail · from <span data-starting-price="interior-only">${{INTERIOR_PRICE}}</span> · cabin care →</a><a href="/essential-detail/">Full Detail · from <span data-starting-price="essential">${{FULL_PRICE}}</span> · inside and out →</a></div><p>For heavy stains or extraction, <a href="/deep-clean-protect/">ask about extra treatment</a>.</p><p>Light spots and a small amount of pet hair are addressed where practical. Heavy buildup, extensive extraction and optional treatments are quoted separately.</p></div></section>
         {{INTERIOR_FEATURE}}
         <section class="rt-detail-section" aria-labelledby="area-questions"><div class="container rt-detail-reading"><h2 id="area-questions">Before requesting a visit</h2><div class="rt-faq-list">{{QUESTIONS}}</div></div></section>
-        <section class="rt-detail-section" aria-labelledby="area-proof"><div class="container rt-detail-reading"><h2 id="area-proof">See the work</h2><p>The photo comes from my wider San Diego portfolio. See additional documented work below.</p><p>{{PROOF}}</p><a class="rt-inline-link" href="{{PROOF_URL}}">{{PROOF_LABEL}} →</a></div></section>
+{{LOCAL_CASE}}        <section class="rt-detail-section" aria-labelledby="area-proof"><div class="container rt-detail-reading"><h2 id="area-proof">See the work</h2><p>The photo comes from my wider San Diego portfolio. See additional documented work below.</p><p>{{PROOF}}</p><a class="rt-inline-link" href="{{PROOF_URL}}">{{PROOF_LABEL}} →</a></div></section>
         <nav class="rt-detail-section" aria-label="Next steps"><div class="container rt-detail-link-list"><a href="{{QUOTE_URL}}">Request mobile detailing in {{AREA_NAME}} →</a>{{RELATED_LINKS}}<a href="/service-areas/">All service areas →</a></div></nav>
     </main>
     <footer class="rt-footer">
@@ -90,5 +89,5 @@
     <script defer src="/script.js?v=ops-20261118"></script>
     <script defer src="/mobile.js?v=ops-20261118"></script>
     <script defer src="/analytics.js?v=two-packages-20261127e"></script>
-</body>
+<script>/* Noncritical editorial motion: only after actual scrolling and initial page load. */(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)'),c=navigator.connection;if(m.matches||c?.saveData||/^(slow-)?2g$/.test(c?.effectiveType||'')||!('IntersectionObserver'in window))return;let started=false;const start=()=>{if(started||m.matches||document.hidden)return;started=true;window.removeEventListener('scroll',start);const run=()=>{if(m.matches||document.hidden)return;const s=document.createElement('script');s.src='/sitewide-motion.js?v=20261229';s.async=true;document.head.append(s);};if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});};window.addEventListener('scroll',start,{passive:true});})();</script></body>
 </html>

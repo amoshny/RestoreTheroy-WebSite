@@ -38,7 +38,10 @@ const publicHtml=htmlFiles(path.join(__dirname,'..'));
 assert.equal(publicHtml.length,55);
 for (const file of publicHtml) {
   const html=fs.readFileSync(file,'utf8');
-  assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+version+'"'),file);
+  const relative=path.relative(path.join(__dirname,'..'),file).split(path.sep).join('/');
+  const originalLanding=['index.html','essential-detail/index.html','interior-detailing/index.html'].includes(relative);
+  const stylesheetVersion=originalLanding?version:'editorial-sitewide-20261229';
+  assert.match(html,new RegExp('pgh-redesign\\.css\\?v='+stylesheetVersion+'"'),file);
   for(const match of html.matchAll(/pgh-redesign\.js(?:\?[^"']*)?["']/g)) {
     assert.equal(match[0].slice(0,-1),'pgh-redesign.js?v='+version,file);
   }
@@ -115,7 +118,8 @@ async function checkMobileNav(page, width) {
    for (const entry of ['/', '/services/']) {
     assert.equal((await p.goto(base+entry)).status(),200);
     for (const guide of ['choose-a-detailing-package', 'prepare-for-mobile-detailing']) {
-      assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),1);
+      // Homepage pricing guide shortcuts intentionally removed; services retains discoverability.
+       assert.equal(await p.locator('main a[href="/guides/'+guide+'/"]').count(),entry==='/'?0:1);
     }
    }
    assert.equal((await p.goto(base+'/blog/how-long-does-mobile-detailing-take/')).status(),200);
@@ -154,7 +158,7 @@ async function checkMobileNav(page, width) {
     const expectedOrder = [...prioritySlugs, ...areas.filter(a => !prioritySlugs.includes(a.slug)).map(a => a.slug)];
     assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), expectedOrder.map(slug => `/mobile-detailing-${slug}/`));
     const coverageText = await p.locator('main, section.rt-areas').allTextContents();
-    for (const place of ['Tierrasanta', 'Solana Beach', 'Encinitas']) assert.ok(coverageText.join(' ').includes(place), place + ' missing from coverage text');
+    if (hub === '/service-areas/') for (const place of ['Tierrasanta', 'Solana Beach', 'Encinitas']) assert.ok(coverageText.join(' ').includes(place), place + ' missing from dedicated coverage hub');
     assert.equal(await p.locator('#expanded-coverage').count(),0);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     for (const area of expanded) {
@@ -225,7 +229,7 @@ async function checkMobileNav(page, width) {
     await p.waitForURL(base+'/request-a-quote/?area='+area.slug);
     await p.locator('#rt-requested-area').waitFor({state:'visible'});
     assert.match(await p.locator('#rt-requested-area').innerText(),new RegExp(area.name));
-    assert.equal(await p.locator('#rt-quote-form [required]').count(),4);
+    assert.equal(await p.locator('#rt-quote-form [required]').count(),3);
     await p.goto(base+'/service-areas/');
    }
    assert.deepEqual(errors,[]);

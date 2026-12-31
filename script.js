@@ -181,18 +181,39 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!size || typeof rtPricing === 'undefined') return;
     const prices = document.querySelectorAll('#auto-detailing [data-starting-price]');
     const status = document.getElementById('rt-vehicle-estimate');
-    rtPopulateVehicleSizes(size);
+    size.add(new Option('Choose vehicle size (optional)', ''));
+    const displayedSizes = ['sedan', 'mid-suv', 'large-suv'];
+    for (const id of displayedSizes) {
+        const vehicle = rtPricing.vehicles[id];
+        size.add(new Option(vehicle.name + ' · ' + vehicle.adjustment, id));
+    }
+    const packages = document.getElementById('full-detail-panel');
+    const full = packages?.querySelector('.rt-package-featured');
+    const interior = packages?.querySelector('.rt-package-interior');
+    const mobile = window.matchMedia('(max-width: 700px)');
+    const orderPackages = () => {
+        if (mobile.matches && full && interior && packages.firstElementChild !== full) packages.insertBefore(full, interior);
+        else if (!mobile.matches && full && interior && packages.firstElementChild !== interior) packages.insertBefore(interior, full);
+    };
+    mobile.addEventListener('change', orderPackages);
+    orderPackages();
+    const requestedSize = new URLSearchParams(location.search).get('size');
     const update = () => {
         for (const price of prices) {
-            const amount = rtStartingPrice(price.dataset.startingPrice, size.value);
+            const amount = rtStartingPrice(price.dataset.startingPrice, size.value || 'sedan');
             price.textContent = amount === null ? 'Quote required' : '$' + amount;
             price.closest('.rt-package-price').classList.toggle('rt-individual-price', amount === null);
         }
-        status.textContent = Number.isFinite(rtPricing.vehicles[size.value].factor)
+        for (const link of document.querySelectorAll('#auto-detailing .rt-card-book[href^="/request-a-quote/"]')) {
+            const service = new URL(link.getAttribute('href'), location.origin).searchParams.get('service');
+            if (rtGetService(service)) link.href = rtQuoteLink(link, service, size.value);
+        }
+        status.textContent = !size.value ? 'Starting prices for a standard sedan. Choose a size for your vehicle.'
+            : Number.isFinite(rtPricing.vehicles[size.value].factor)
             ? 'Starting prices for ' + rtPricing.vehicles[size.value].name + '.'
             : 'Text or book online and I’ll confirm pricing for this vehicle size.';
     };
-    size.value = 'sedan';
+    size.value = displayedSizes.includes(requestedSize) ? requestedSize : '';
     size.disabled = false;
     size.addEventListener('change', update);
     window.addEventListener('pageshow', update);

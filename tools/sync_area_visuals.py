@@ -20,7 +20,7 @@ def interior_feature(area, index):
         f'aria-labelledby="interior-{area["slug"]}"><div class="container rt-interior-grid">'
         f'<figure><img src="{escape(image["src"])}" alt="{escape(image["alt"])}" '
         f'width="{image["width"]}" height="{image["height"]}" loading="lazy" decoding="async">'
-        '<figcaption>Real Restore Theory work · interior portfolio example</figcaption></figure>'
+        '</figure>'
         f'<div class="rt-interior-copy"><p class="rt-section-kicker">INSIDE THE DETAILS</p>'
         f'<h2 id="interior-{area["slug"]}">A clean cabin, down to the details.</h2>'
         '<p>This finished interior is from the wider Restore Theory portfolio. '

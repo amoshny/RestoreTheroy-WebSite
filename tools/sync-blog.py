@@ -97,9 +97,10 @@ for article in articles:
     slug = article['slug']
     url = 'https://restoretheory.net/blog/' + slug + '/'
     title = article['title']
+    seo_title = article.get('seoTitle', title)
     breadcrumbs = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://restoretheory.net/'},
                    {'@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': 'https://restoretheory.net/blog/'},
-                   {'@type': 'ListItem', 'position': 3, 'name': title, 'item': url}]
+                   {'@type': 'ListItem', 'position': 3, 'name': seo_title, 'item': url}]
     schema = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'BreadcrumbList', 'itemListElement': breadcrumbs},
         {'@type': 'BlogPosting', 'headline': title, 'description': article['description'],
@@ -130,7 +131,7 @@ for article in articles:
       <article class="rt-detail-section"><div class="container rt-detail-reading"><figure class="rt-detail-photo rt-blog-cover"><img {cover_source} alt="{escape(article['imageAlt'], quote=True)}" width="{article['imageDimensions'][0]}" height="{article['imageDimensions'][1]}" decoding="async" fetchpriority="high"><figcaption>Real Restore Theory work</figcaption></figure>{sections}{case_links}<h2>Explore your options</h2><ul>{links}</ul><p>Send photos of your own vehicle for an assessment. Pricing and results depend on its size, materials and condition.</p></div></article>
       <nav class="rt-detail-section" aria-label="Related detailing advice"><div class="container"><h2>Related articles</h2><div class="rt-detail-link-list">{related}</div><p><a href="/blog/">All detailing tips →</a></p></div></nav>
     </main>'''
-    write(Path('blog') / slug / 'index.html', render(title, article['description'], 'blog/' + slug + '/', article['image'], main, schema, True))
+    write(Path('blog') / slug / 'index.html', render(seo_title, article['description'], 'blog/' + slug + '/', article['image'], main, schema, True))
 
 existing = [
     ('Will interior detailing remove every stain?', 'Interior care', 'What is included and when extra extraction may be needed.', '/images/results/categories/lexus-interior-preview.webp', 'Real tan cabin after interior detailing', '/blog/interior-stains-and-extraction/', [720, 900]),

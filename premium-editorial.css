@@ -1,0 +1,47 @@
+/* Editorial styling on the three landing pages only. No copy or layout rewrite. */
+.rt-pgh-site .rt-hero,.rt-pgh-site .rt-service-hero {background:#111211!important;}
+.rt-pgh-site .rt-hero::before,.rt-pgh-site .rt-service-hero::before {display:none!important;}
+.rt-pgh-site .rt-nav {background:#111211;border-color:#393d39;}
+.rt-pgh-site .rt-hero h1 em {color:#e9e7dd;-webkit-text-stroke:0;}
+.rt-pgh-site .rt-hero h1 {letter-spacing:-.025em;}
+.rt-pgh-site .rt-hero-promise {color:#dedfd9;}
+.rt-pgh-site .rt-nav-cta,.rt-pgh-site .rt-primary,.rt-pgh-site .rt-card-book {
+  border-radius:6px;box-shadow:none;
+}
+.rt-pgh-site .rt-nav-cta:hover,.rt-pgh-site .rt-primary:hover {
+  box-shadow:none;transform:translateY(-1px);background:#0b4738;
+}
+.rt-pgh-site .rt-quote-secondary,.rt-pgh-site .rt-card-book-secondary {
+  border-radius:6px;background:transparent;border-color:#737a71;
+}
+.rt-pgh-site .rt-hero-visual,.rt-pgh-site .rt-hero-image-frame,.rt-pgh-site .rt-service-hero-image {
+  border-radius:6px;overflow:hidden;box-shadow:0 16px 45px #0004;
+}
+.rt-pgh-site .rt-hero-image-frame,.rt-pgh-site .rt-service-hero-image {position:relative;isolation:isolate;}
+.rt-pgh-site .rt-hero-photo,.rt-pgh-site .rt-service-hero-image img {border-radius:0;}
+.rt-pgh-site .rt-services,.rt-pgh-site .rt-reviews,.rt-pgh-site .rt-about,.rt-pgh-site .rt-areas,.rt-pgh-site .rt-faq {background:#111211!important;}
+.rt-pgh-site .rt-services-heading,.rt-pgh-site .rt-reviews-heading,.rt-pgh-site .rt-pgh-compare-head {border-color:#454945;}
+.rt-pgh-site .rt-services-heading h2,.rt-pgh-site .rt-reviews-heading h2,.rt-pgh-site .rt-pgh-compare-head h2,.rt-pgh-site .rt-areas h2 {
+  font:600 clamp(38px,5.5vw,84px)/1.06 Manrope,Inter,Arial,sans-serif;
+  text-transform:none;letter-spacing:-.045em;color:#e9e7dd;
+}
+.rt-pgh-site .rt-package {background:#18201b;border-color:#474e48;border-radius:8px;box-shadow:none;}
+.rt-pgh-site #full-detail-panel>.rt-package-featured {background:#192820;border-color:#73927d;box-shadow:none;}
+.rt-pgh-site .rt-pgh-split,.rt-pgh-site .rt-service-gallery-item,.rt-pgh-site .rt-area-image-card {border-radius:6px;}
+.rt-pgh-site .rt-pgh-split {border-color:#5a605a;box-shadow:none;}
+.rt-pgh-site .rt-pgh-project-card figcaption {border-bottom:1px solid #82968b52;padding-block:10px 15px;}
+.rt-pgh-site .rt-pgh-compare-head {position:relative;}
+/* An editorial rule, not a progress indicator. The same complete rule exists without JS. */
+.rt-pgh-site .rt-editorial-accent {display:block;position:relative;width:100%;height:10px;overflow:hidden;margin:12px 0 18px;pointer-events:none;}
+.rt-pgh-site .rt-editorial-accent::before,.rt-pgh-site .rt-editorial-accent-line {content:"";position:absolute;inset:4px 0 auto 0;height:1px;background:#afb6ab;display:block;}
+.rt-pgh-site .rt-editorial-accent .rt-editorial-live {position:absolute;inset:0;width:100%;height:100%;}
+.rt-pgh-site .rt-editorial-accent.rt-reactbits-running::before {opacity:.45;}
+.rt-pgh-site .rt-area-image-card {box-shadow:none;}
+@media(max-width:700px) {
+  .rt-pgh-site .rt-services-heading h2,.rt-pgh-site .rt-reviews-heading h2,.rt-pgh-site .rt-pgh-compare-head h2,.rt-pgh-site .rt-areas h2 {font-size:clamp(34px,9.5vw,48px);}
+  .rt-pgh-site .rt-pgh-project-card figcaption {font-size:13px;}
+}
+html.lenis {scroll-behavior:auto!important;}
+@media(prefers-reduced-motion:reduce) {
+ .rt-pgh-site .rt-area-image-card img {transition:none!important;}
+}
