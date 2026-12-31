@@ -273,6 +273,11 @@ quoteForm.addEventListener('submit', async event => {
     const selectedService = rtGetService(request.service);
     if (!selectedService || (request.size && !Object.hasOwn(rtPricing.vehicles, request.size))) return;
     const sizeName = rtPricing.vehicles[request.size]?.name || 'Not specified';
+    // Keep selected vehicle and preferred appointment visible in the existing CRM columns.
+    if (!request.vehicle && request.size) request.vehicle = sizeName;
+    const preferred = [request.date,request.time].filter(Boolean).join(' · ');
+    const originalNotes = request.notes;
+    request.notes = [originalNotes,preferred ? 'Preferred appointment: '+preferred : '',requestedAreaName ? 'Requested area: '+requestedAreaName : ''].filter(Boolean).join(' | ').slice(0,320);
 
     phase = 'preparing';
     fields.disabled = true;
@@ -303,10 +308,10 @@ quoteForm.addEventListener('submit', async event => {
             'ZIP: ' + request.zip,
             'Preferred appointment: ' + (request.date || 'Date flexible') + ' · ' + (request.time || 'Time flexible'),
         ];
-        if (request.vehicle) message.push('Vehicle: ' + request.vehicle);
+        if (request.vehicle && request.vehicle !== sizeName) message.push('Vehicle: ' + request.vehicle);
         if (request.requestedArea) message.push('Requested area: ' + request.requestedArea);
         if (request.email) message.push('Email: ' + request.email);
-        if (request.notes) message.push('Notes: ' + request.notes);
+        if (originalNotes) message.push('Notes: ' + originalNotes);
         lastDraft = performance.now();
         const text = message.join('\n');
         draftLink.href = rtSmsHref(text);

@@ -99,21 +99,26 @@ async function testBrowser(browser,label,width,height){
  await page.locator('#rt-step-next').tap();assert.equal(await page.locator('[data-step=0]').isVisible(),true);
  await page.locator('#quote-zip').fill('92131');await page.locator('#rt-step-next').tap();
  assert.equal(await page.locator('[data-step=1]').isVisible(),true);
+ if(process.env.CI&&label.startsWith('Chromium'))await page.screenshot({path:'test-artifacts/mobile-polish/quote-vehicles-'+width+'.png',animations:'disabled'});
  assert.equal(await page.locator('[data-size=large-suv]').getAttribute('aria-pressed'),'true');
  assert.deepEqual(await page.locator('#rt-vehicle-choices button').evaluateAll(b=>b.map(x=>x.dataset.size)),['sedan','mid-suv','large-suv']);
  await page.locator('[data-size=mid-suv]').tap();
  assert.equal(await page.locator('[data-step=2]').isVisible(),true);
  assert.equal(await page.locator('[data-service=essential] .rt-choice-price').textContent(),'From $264');
+ if(process.env.CI&&label.startsWith('Chromium'))await page.screenshot({path:'test-artifacts/mobile-polish/quote-services-'+width+'.png',animations:'disabled'});
  await page.locator('[data-service=essential]').tap();
- await page.locator('[data-skip-date]').tap();
+ const preferredDate=await page.locator('#quote-date').getAttribute('min');
+ await page.locator('#quote-date').fill(preferredDate);await page.locator('#quote-time').selectOption('Morning');
+ await page.locator('#rt-step-next').tap();
  assert.equal(await page.locator('[data-step=4]').isVisible(),true);
+ assert.match(await page.locator('#rt-wizard-summary').textContent(),/Morning/);
  assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$264');
  assert.equal(await page.locator('#quote-name').count(),0);
  assert.equal(await page.locator('#quote-phone').count(),1);
  assert.ok((await page.locator('#rt-booking-submit').boundingBox()).height>=44);
  await noClip();
  if(process.env.CI&&label.startsWith('Chromium'))await page.screenshot({path:'test-artifacts/mobile-polish/guided-quote-'+width+'.png',animations:'disabled'});
- await page.locator('#rt-step-back').tap();assert.equal(await page.locator('[data-step=3]').isVisible(),true);
+ await page.locator('#rt-step-back').tap();assert.equal(await page.locator('[data-step=3]').isVisible(),true);assert.equal(await page.locator('#quote-time').inputValue(),'Morning');
  await page.locator('#rt-step-back').tap();assert.equal(await page.locator('[data-service=essential]').getAttribute('aria-pressed'),'true');
   for(const [service,route,basePrice] of services){
   await page.goto(base+route+'?'+params);
