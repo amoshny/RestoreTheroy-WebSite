@@ -91,21 +91,31 @@ async function testBrowser(browser,label,width,height){
  assert.equal(await page.locator('#quote-size').inputValue(),'large-suv');
  assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$289');
  assert.match(await page.locator('#rt-estimate-detail').textContent(),/Large SUV/);
- assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),false);
- assert.equal(await page.locator('#rt-quote-form [required]').count(),4);
+ assert.equal(await page.locator('[data-step=0]').isVisible(),true);
+ assert.equal(await page.locator('#rt-quote-form [required]').count(),3);
  assert.match(await page.locator('#quote-notes').inputValue(),/deep cleaning/);
  await page.getByText(/Requested area: Poway/).waitFor();await noClip();
- // Compare fixed collapsed state with the same document expanded, representing
- // the old forced-open behavior. Do not click or submit the booking action.
- const closed=await absTop();
- const summary=page.locator('#rt-optional-details summary');
- assert.ok((await summary.boundingBox()).height>=44);await summary.tap();
- assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),true);
- const expanded=await absTop();assert.ok(expanded>closed+100);
- console.log(label,width+'px Full size CTA top collapsed '+closed+'px vs expanded '+expanded+'px (same page; delta '+(expanded-closed)+'px)');
- await page.locator('#quote-size').selectOption('mid-suv');assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$264');
- await summary.tap();assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),false);
- for(const [service,route,basePrice] of services){
+ // Real guided flow: invalid ZIP blocks advancement; card selection and back preserve values.
+ await page.locator('#rt-step-next').tap();assert.equal(await page.locator('[data-step=0]').isVisible(),true);
+ await page.locator('#quote-zip').fill('92131');await page.locator('#rt-step-next').tap();
+ assert.equal(await page.locator('[data-step=1]').isVisible(),true);
+ assert.equal(await page.locator('[data-size=large-suv]').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await page.locator('#rt-vehicle-choices button').evaluateAll(b=>b.map(x=>x.dataset.size)),['sedan','mid-suv','large-suv']);
+ await page.locator('[data-size=mid-suv]').tap();
+ assert.equal(await page.locator('[data-step=2]').isVisible(),true);
+ assert.equal(await page.locator('[data-service=essential] .rt-choice-price').textContent(),'From $264');
+ await page.locator('[data-service=essential]').tap();
+ await page.locator('[data-skip-date]').tap();
+ assert.equal(await page.locator('[data-step=4]').isVisible(),true);
+ assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$264');
+ assert.equal(await page.locator('#quote-name').count(),0);
+ assert.equal(await page.locator('#quote-phone').count(),1);
+ assert.ok((await page.locator('#rt-booking-submit').boundingBox()).height>=44);
+ await noClip();
+ if(process.env.CI&&label.startsWith('Chromium'))await page.screenshot({path:'test-artifacts/mobile-polish/guided-quote-'+width+'.png',animations:'disabled'});
+ await page.locator('#rt-step-back').tap();assert.equal(await page.locator('[data-step=3]').isVisible(),true);
+ await page.locator('#rt-step-back').tap();assert.equal(await page.locator('[data-service=essential]').getAttribute('aria-pressed'),'true');
+  for(const [service,route,basePrice] of services){
   await page.goto(base+route+'?'+params);
   const sel=page.locator('#rt-service-size'),links=page.locator('a[href^="/request-a-quote/"]');await sel.waitFor();
   assert.equal(await sel.inputValue(),'');
@@ -133,7 +143,7 @@ async function testBrowser(browser,label,width,height){
   await page.waitForURL(u=>u.pathname==='/request-a-quote/'&&u.searchParams.get('service')===service);
   assert.equal(await page.locator('#quote-size').inputValue(),'large-suv');
   assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$'+(basePrice+50));
-  assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),false);await noClip();
+  assert.equal(await page.locator('[data-step=0]').isVisible(),true);await noClip();
   // Untouched service CTA passes no inferred vehicle.
   await page.goto(base+route);
   assert.equal(await page.locator('#rt-service-size').inputValue(),'');
@@ -142,7 +152,7 @@ async function testBrowser(browser,label,width,height){
   assert.equal(new URL(page.url()).searchParams.get('size'),null);
   assert.equal(await page.locator('#quote-size').inputValue(),'');
   assert.match(await page.locator('#rt-estimate-amount').textContent(),new RegExp('From .'+basePrice+' \\(standard sedan\\)'));
-  assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),false);await noClip();
+  assert.equal(await page.locator('[data-step=0]').isVisible(),true);await noClip();
   // Explicit deep-linked compact SUV and pickup remain individual quotes.
   for(const s of ['compact-suv','truck']){
    await page.goto(base+route+'?size='+s);
@@ -150,11 +160,11 @@ async function testBrowser(browser,label,width,height){
    await page.locator('.rt-service-price-panel a[href^="/request-a-quote/"]').tap();
    await page.waitForURL(u=>u.pathname==='/request-a-quote/'&&u.searchParams.get('size')===s);
    assert.equal(await page.locator('#rt-estimate-amount').textContent(),'Individual quote required');
-   assert.equal(await page.locator('#rt-optional-details').evaluate(d=>d.open),false);await noClip();
+   assert.equal(await page.locator('[data-step=0]').isVisible(),true);await noClip();
   }
  }
  assert.deepEqual(errors,[]);
- console.log(label,width+'px all sizes, parameters, quote routes, no clipping and optional closed PASS');
+ console.log(label,width+'px all sizes, parameters, quote routes, no clipping and guided quote PASS');
  }finally{await ctx.close()}
 }
 (async()=>{

@@ -37,18 +37,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       assert.ok(buttons.every(box=>box && box.height>=44 && box.x>=0 && box.x+box.width<=width));
       await request.click();
       await page.waitForURL(target=>target.pathname==='/request-a-quote/'&&target.searchParams.get('service')===service);
-      await page.locator('#quote-service').waitFor();
+      await page.locator('#quote-service').waitFor({state:'attached'});
       assert.equal(await page.locator('#quote-service').inputValue(),service);
       assert.equal(await page.locator('#quote-size').inputValue(),'');
     }
   }
   // Revoke through footer controls without losing form inputs or reloading.
   await page.goto(base+'/request-a-quote/');
-  await page.locator('#quote-name').fill('UNSENT LOCAL DRAFT');
+  await page.locator('#quote-zip').fill('92131');await page.locator('#rt-step-next').click();await page.locator('[data-size=sedan]').click();await page.locator('[data-service=essential]').click();await page.locator('[data-skip-date]').click();await page.locator('#quote-phone').fill('8585550101');
   await page.locator('.rt-privacy-open').click();
   assert.equal(await page.locator('#rt-privacy-title').evaluate(e=>e===document.activeElement),true);
   await page.locator('[data-choice="deny"]').click();
-  assert.equal(await page.locator('#quote-name').inputValue(),'UNSENT LOCAL DRAFT');
+  assert.equal(await page.locator('#quote-phone').inputValue(),'8585550101');
   assert.equal(await page.locator('.rt-privacy-open').evaluate(e=>e===document.activeElement),true);
   assert.equal(await page.evaluate(()=>rtLeadTracking.canMeasure()),false);
   await page.reload();assert.equal(await page.locator('#rt-privacy-choices').isHidden(),true);
