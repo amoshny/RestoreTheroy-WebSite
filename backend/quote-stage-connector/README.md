@@ -43,3 +43,15 @@ Prior native D1 readback (Dec 29): total 1, pending 0, acked 1, erased 1
 from the Dec 27 stage pilot; query 0.38 ms (console response 475 ms). Prior edge
 sample 389 ms after Turnstile readiness: single measurement, not p50/p95.
 New multi-sample pilot awaits safe stage-only credential provisioning.
+
+## Optional owner-only stage notification pilot (not enabled)
+After separate approval and successful receipt/ACK, replace the Apps Script manifest with
+the contents of appsscript-notification.example.json (adds ONLY script.send_mail) and
+install Notify.gs alongside the current Stage.gs. Set RT_STAGE_NOTIFY_ENABLED=true and
+RT_STAGE_NOTIFY_TO=the exact confirmed business owner inbox. The destination is fixed in
+the code; external recipients are refused. Run rtStageNotifyOne manually; one ACKED row
+with QUEUED_NO_EMAIL is processed per run. The durable status EMAIL_ATTEMPTED is recorded
+before MailApp; EMAIL_SENT_UNVERIFIED means MailApp returned, NOT that mail arrived.
+Verify the exact internal QA reference subject in the owner inbox. EMAIL_UNKNOWN and
+EMAIL_ATTEMPTED are never automatically retried; inspect mailbox before any manual recovery.
+No customer data, Ads IDs, triggers or real CRM changes. 12 in-memory Apps Script tests pass.

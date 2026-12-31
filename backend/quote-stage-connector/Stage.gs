@@ -6,6 +6,7 @@ const RT_STAGE_TAB = 'Synthetic Lead Outbox';
 const RT_STAGE_HEADER = ['Stage reference','Received UTC','Test','Measurement Allowed','Provenance','Notification Intent','Ack State'];
 const RT_STAGE_PROVENANCE = 'AUTHENTICATED_STAGE_WORKER';
 const RT_STAGE_INTENT = 'QUEUED_NO_EMAIL';
+const RT_STAGE_INTENTS = [RT_STAGE_INTENT,'EMAIL_ATTEMPTED','EMAIL_SENT_UNVERIFIED','EMAIL_UNKNOWN'];
 const RT_STAGE_UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const RT_STAGE_PAYLOAD_KEYS = ['version','requestId','createdAt','customerName','phone','zip','service','size','vehicle','condition','date','time','email','notes','requestedArea','measurementAllowed','testLead'];
 function rtStageAssert_(value) { if (!value) throw new Error('ISOLATED_STAGE_GUARD'); }
@@ -38,7 +39,7 @@ function rtStageValidRow_(r) {
   return Array.isArray(r) && r.length===7 && RT_STAGE_UUID.test(r[0] || '') &&
     typeof r[1]==='string' && r[1].startsWith('UTC ') && rtStageIso_(r[1].slice(4)) &&
     r[2]===true && r[3]===false && r[4]===RT_STAGE_PROVENANCE &&
-    r[5]===RT_STAGE_INTENT && ['PENDING','ACKED'].includes(r[6]);
+    RT_STAGE_INTENTS.includes(r[5]) && ['PENDING','ACKED'].includes(r[6]);
 }
 function rtStageRows_(sheet) {
   rtStageAssert_(sheet.getLastRow()>=1 && sheet.getLastRow()<=10001 && sheet.getLastColumn()===7);
@@ -65,7 +66,7 @@ function rtStageHttp_(path, method, token, body) {
 function rtStageAck_(sheet, receipt, token) {
   // Prove the exact receipt still exists before ACK, including on restart/retry.
   const stored=sheet.getRange(receipt.index,1,1,7).getValues()[0];
-  rtStageAssert_(rtStageValidRow_(stored) && stored.slice(0,6).every((v,i)=>v===receipt.row[i]));
+  rtStageAssert_(rtStageValidRow_(stored) && stored.slice(0,5).every((v,i)=>v===receipt.row[i]));
   const id=stored[0];
   const ack=rtStageHttp_('/internal/ack','post',token,{requestId:id});
   rtStageAssert_(rtStageExactKeys_(ack,['ok','requestId']) && ack.ok===true && ack.requestId===id);
@@ -102,7 +103,7 @@ function rtStagePollOnce() {
       let receipt=receipts.get(candidate[0]);
       if(receipt) {
         // Do not acknowledge an inconsistent reference, even with valid token.
-        rtStageAssert_(candidate.slice(0,6).every((v,i)=>receipt.row[i]===v));
+        rtStageAssert_(candidate.slice(0,5).every((v,i)=>receipt.row[i]===v));
       } else {
         // Single durable row combines the deduplicated lead and owner
         // notification intent. No separate Sheet write that could be lost.

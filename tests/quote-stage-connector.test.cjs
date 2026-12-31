@@ -1,5 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../backend/quote-stage-connector/Stage.gs'),'utf8');
+const notifySource=fs.readFileSync(path.join(__dirname,'../backend/quote-stage-connector/Notify.gs'),'utf8');
 const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../backend/quote-stage-connector/appsscript.json'),'utf8'));
 const ID='11111111-1111-4111-8111-111111111111';
 const ID2='22222222-2222-4222-8222-222222222222';
@@ -16,9 +17,9 @@ function fixture(id=ID,overrides={}) {
 }
 function runtime(opts={}) {
  const rows=opts.rows||[HEADER.slice()], pending=opts.pending||new Map([[ID,fixture()]]);
- const acknowledged=opts.acknowledged||new Set(), calls=[], flags={saveFail:false,loseAck:false,writeFail:false,lock:false,bookName:'Restore Theory - Isolated Quote QA',sheetName:'Synthetic Lead Outbox',bookID:BOOK,extraSheet:false,...opts.flags};
+ const acknowledged=opts.acknowledged||new Set(), calls=[], flags={saveFail:false,loseAck:false,writeFail:false,lock:false,bookName:'Restore Theory - Isolated Quote QA',sheetName:'Synthetic Lead Outbox',bookID:BOOK,extraSheet:false,mailFail:false,...opts.flags};
  const props={RT_STAGE_ENABLED:'true',RT_STAGE_BOOK_ID:BOOK,RT_STAGE_OUTBOX_TOKEN:TOKEN,...opts.props};
- let lockReleased=false;
+ let lockReleased=false, mail=[];
  const sheet={getName:()=>flags.sheetName,getLastRow:()=>rows.length,getLastColumn:()=>7,
  getRange:(r,c,n=1,w=1)=>({getValues:()=>rows.slice(r-1,r-1+n).map(x=>x.slice(c-1,c-1+w)),
   getValue:()=>rows[r-1][c-1],
@@ -29,6 +30,7 @@ function runtime(opts={}) {
  const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},
   LockService:{getScriptLock:()=>({tryLock:()=>!flags.lock,releaseLock:()=>{lockReleased=true;}})},
   SpreadsheetApp:{getActiveSpreadsheet:()=>book,flush:()=>{}},
+  MailApp:{sendEmail:msg=>{mail.push(msg);if(flags.mailFail)throw Error('MOCK_SEND_UNKNOWN');}},
   UrlFetchApp:{fetch:(url,o)=>{
    assert.ok(url===origin+'/internal/outbox'||url===origin+'/internal/ack');
    assert.equal(o.headers.Authorization,'Bearer '+TOKEN);
@@ -44,8 +46,8 @@ function runtime(opts={}) {
    if(flags.loseAck){flags.loseAck=false;throw Error('MOCK_LOST_ACK_AFTER_COMMIT');}
    return response(acknowledged.has(requestId)?200:404,{ok:true,requestId});
   }}});
- vm.runInContext(source,ctx);
- return {rows,pending,acknowledged,calls,flags,props,run:()=>JSON.parse(JSON.stringify(ctx.rtStagePollOnce())),released:()=>lockReleased};
+ vm.runInContext(source,ctx);vm.runInContext(notifySource,ctx);
+ return {rows,pending,acknowledged,calls,flags,props,mail,notify:()=>JSON.parse(JSON.stringify(ctx.rtStageNotifyOne())),run:()=>JSON.parse(JSON.stringify(ctx.rtStagePollOnce())),released:()=>lockReleased};
 }
 test('manifest grants only isolated current workbook plus HTTPS, no notification or real CRM scopes',()=>{
  assert.deepEqual(manifest.oauthScopes,['https://www.googleapis.com/auth/spreadsheets.currentonly','https://www.googleapis.com/auth/script.external_request']);
@@ -92,4 +94,23 @@ test('rejects inconsistent existing receipt before acknowledging, with no raw da
 test('multiple synthetic records retain one notification intent each and distinct stage-only provenance',()=>{
  const r=runtime({pending:new Map([[ID,fixture()],[ID2,fixture(ID2)]])});assert.deepEqual(r.run(),{read:2,persisted:2,ackConfirmed:2,failures:0,pending:0});
  assert.equal(r.rows.length,3);assert.ok(r.rows.slice(1).every(x=>x[2]===true&&x[3]===false&&x[5]==='QUEUED_NO_EMAIL'));
+});
+
+test('notification remains disabled unless owner-only explicit enable and approved destination',()=>{
+ const r=runtime();r.run();assert.throws(()=>r.notify(),/ISOLATED_STAGE_GUARD/);
+ r.props.RT_STAGE_NOTIFY_ENABLED='true';r.props.RT_STAGE_NOTIFY_TO='not-owner@example.test';
+ assert.throws(()=>r.notify(),/ISOLATED_STAGE_GUARD/);assert.equal(r.mail.length,0);
+});
+test('stage notification only after ACK, stores attempt, sends marked test only to owner once',()=>{
+ const r=runtime({props:{RT_STAGE_NOTIFY_ENABLED:'true',RT_STAGE_NOTIFY_TO:'arsenij.moshko@gmail.com'}});
+ assert.equal(r.notify().attempted,0);r.run();assert.deepEqual(r.notify(),{attempted:1,sentUnverified:1,unknown:0});
+ assert.equal(r.mail.length,1);assert.match(r.mail[0].subject,/INTERNAL STAGE QA receipt/);
+ assert.equal(r.mail[0].to,'arsenij.moshko@gmail.com');assert.equal(r.rows[1][5],'EMAIL_SENT_UNVERIFIED');
+ assert.equal(r.notify().attempted,0);r.run();assert.equal(r.mail.length,1);
+});
+test('unknown email outcome is not retried; durable attempt state survives restart',()=>{
+ const r=runtime({props:{RT_STAGE_NOTIFY_ENABLED:'true',RT_STAGE_NOTIFY_TO:'arsenij.moshko@gmail.com'},flags:{mailFail:true}});
+ r.run();assert.equal(r.notify().unknown,1);assert.equal(r.rows[1][5],'EMAIL_UNKNOWN');
+ assert.equal(r.notify().attempted,0);assert.equal(r.mail.length,1);
+ r.rows[1][5]='EMAIL_ATTEMPTED';assert.equal(r.notify().attempted,0);assert.equal(r.mail.length,1);
 });
