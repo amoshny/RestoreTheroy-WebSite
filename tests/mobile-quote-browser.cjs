@@ -105,6 +105,7 @@ async function testBrowser(browser,label,width,height){
  await page.locator('[data-size=mid-suv]').tap();
  assert.equal(await page.locator('[data-step="2"]').isVisible(),true);
  assert.equal(await page.locator('[data-service=essential] .rt-choice-price').textContent(),'From $264');
+ await page.waitForFunction(()=>[...document.querySelectorAll('#rt-service-choices img')].length===2&&[...document.querySelectorAll('#rt-service-choices img')].every(i=>i.complete&&i.naturalWidth>0));
  if(process.env.CI&&label.startsWith('Chromium'))await page.screenshot({path:'test-artifacts/mobile-polish/quote-services-'+width+'.png',animations:'disabled'});
  await page.locator('[data-service=essential]').tap();
  const preferredDate=await page.locator('#quote-date').getAttribute('min');

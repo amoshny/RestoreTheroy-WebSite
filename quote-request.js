@@ -55,8 +55,10 @@ const localDate = () => new Intl.DateTimeFormat('en-CA', {
 }).format(new Date());
 booking.date.min = localDate();
 submit.disabled = !endpoint;
-document.getElementById('rt-delivery-notice').textContent = endpoint
-    ? 'No payment needed to request a detail.'
+const deliveryNotice = document.getElementById('rt-delivery-notice');
+deliveryNotice.hidden = Boolean(endpoint);
+deliveryNotice.textContent = endpoint
+    ? ''
     : 'Online requests are temporarily unavailable. You can send these details by text or call Ace.';
 document.getElementById('quote-delivery-help').textContent =
     'Ace will confirm your appointment and final price.';
@@ -131,8 +133,8 @@ for (const id of ['essential','interior-only']) {
     const button=document.createElement('button');
     button.type='button'; button.dataset.service=id; button.setAttribute('aria-pressed','false');
     const img=document.createElement('img');
-    img.src=id==='essential'?'/images/hero/mobile-detail-tesla-640.webp':'/images/portfolio/tesla-interior.webp';
-    img.alt=''; img.loading='lazy'; img.decoding='async'; img.width=320; img.height=160;
+    img.src=id==='essential'?'/images/areas/portfolio-poway.webp':'/images/areas/portfolio-university-city.webp';
+    img.alt=''; img.loading='eager'; img.decoding='async'; img.width=320; img.height=160;
     const name=document.createElement('strong'); name.textContent=rtPricing.services[id].name;
     const caption=document.createElement('span'); caption.className='rt-choice-sub'; caption.textContent=id==='essential'?'Inside & out':'Interior only';
     const price=document.createElement('span'); price.className='rt-choice-price';
