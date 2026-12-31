@@ -55,3 +55,17 @@ before MailApp; EMAIL_SENT_UNVERIFIED means MailApp returned, NOT that mail arri
 Verify the exact internal QA reference subject in the owner inbox. EMAIL_UNKNOWN and
 EMAIL_ATTEMPTED are never automatically retried; inspect mailbox before any manual recovery.
 No customer data, Ads IDs, triggers or real CRM changes. 12 in-memory Apps Script tests pass.
+
+## One-time email capability probe (not a receipt)
+If managed Turnstile blocks creating a new staged request, independently prove owner-only
+MailApp capability with rtStageMailCapabilityProbe. This is NOT an end-to-end acceptance
+or receipt test and must count against the owner's approved QA mail limit. After approval,
+use the existing alternate notification manifest and exact stage and owner-mail flags,
+then explicitly set RT_STAGE_MAIL_PROBE_ENABLED=true. Run once manually. The Script
+Property RT_STAGE_MAIL_PROBE_RECORD is durably persisted with reference+EMAIL_ATTEMPTED
+before MailApp. Successful API return marks EMAIL_SENT_UNVERIFIED; inspect the exact
+subject "Restore Theory INTERNAL QA — MAIL CAPABILITY ONLY <UUID>" in the owner mailbox.
+EMAIL_UNKNOWN/EMAIL_ATTEMPTED or invalid prior record means no automatic retry.
+Do not delete/reset the property to force another attempt. No stage request, D1 call,
+synthetic receipt, CRM row, actual customer or conversion is created. No new scopes needed
+beyond the separately approved MailApp scope. All 15 local mock tests pass.

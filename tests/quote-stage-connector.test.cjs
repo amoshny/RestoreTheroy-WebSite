@@ -27,7 +27,8 @@ function runtime(opts={}) {
  appendRow:r=>{if(flags.saveFail)throw Error('MOCK_STORAGE_OUTAGE');rows.push(Array.from(r));}};
  const book={getId:()=>flags.bookID,getName:()=>flags.bookName,getSheets:()=>flags.extraSheet?[sheet,sheet]:[sheet]};
  const response=(code,obj)=>({getResponseCode:()=>code,getContentText:()=>JSON.stringify(obj)});
- const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},
+ const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>{props[k]=v;}})},
+  Utilities:{getUuid:()=>ID2},
   LockService:{getScriptLock:()=>({tryLock:()=>!flags.lock,releaseLock:()=>{lockReleased=true;}})},
   SpreadsheetApp:{getActiveSpreadsheet:()=>book,flush:()=>{}},
   MailApp:{sendEmail:msg=>{mail.push(msg);if(flags.mailFail)throw Error('MOCK_SEND_UNKNOWN');}},
@@ -47,7 +48,7 @@ function runtime(opts={}) {
    return response(acknowledged.has(requestId)?200:404,{ok:true,requestId});
   }}});
  vm.runInContext(source,ctx);vm.runInContext(notifySource,ctx);
- return {rows,pending,acknowledged,calls,flags,props,mail,notify:()=>JSON.parse(JSON.stringify(ctx.rtStageNotifyOne())),run:()=>JSON.parse(JSON.stringify(ctx.rtStagePollOnce())),released:()=>lockReleased};
+ return {rows,pending,acknowledged,calls,flags,props,mail,probe:()=>JSON.parse(JSON.stringify(ctx.rtStageMailCapabilityProbe())),notify:()=>JSON.parse(JSON.stringify(ctx.rtStageNotifyOne())),run:()=>JSON.parse(JSON.stringify(ctx.rtStagePollOnce())),released:()=>lockReleased};
 }
 test('manifest grants only isolated current workbook plus HTTPS, no notification or real CRM scopes',()=>{
  assert.deepEqual(manifest.oauthScopes,['https://www.googleapis.com/auth/spreadsheets.currentonly','https://www.googleapis.com/auth/script.external_request']);
@@ -113,4 +114,31 @@ test('unknown email outcome is not retried; durable attempt state survives resta
  r.run();assert.equal(r.notify().unknown,1);assert.equal(r.rows[1][5],'EMAIL_UNKNOWN');
  assert.equal(r.notify().attempted,0);assert.equal(r.mail.length,1);
  r.rows[1][5]='EMAIL_ATTEMPTED';assert.equal(r.notify().attempted,0);assert.equal(r.mail.length,1);
+});
+
+test('standalone capability probe requires separate enable, owner and isolated workbook',()=>{
+ const r=runtime();assert.throws(()=>r.probe(),/ISOLATED_STAGE_GUARD/);
+ r.props.RT_STAGE_NOTIFY_ENABLED='true';r.props.RT_STAGE_NOTIFY_TO='arsenij.moshko@gmail.com';
+ assert.throws(()=>r.probe(),/ISOLATED_STAGE_GUARD/);r.props.RT_STAGE_MAIL_PROBE_ENABLED='true';
+ r.flags.bookName='Live CRM';assert.throws(()=>r.probe(),/ISOLATED_STAGE_GUARD/);
+ assert.equal(r.mail.length,0);assert.equal(r.rows.length,1);assert.equal(r.calls.length,0);
+});
+test('one-time owner mail capability probe has distinct subject, no edge/CRM/receipt write, persistent no retry',()=>{
+ const r=runtime({props:{RT_STAGE_NOTIFY_ENABLED:'true',RT_STAGE_NOTIFY_TO:'arsenij.moshko@gmail.com',RT_STAGE_MAIL_PROBE_ENABLED:'true'}});
+ assert.deepEqual(r.probe(),{attempted:1,reference:ID2,state:'EMAIL_SENT_UNVERIFIED'});
+ assert.equal(r.mail.length,1);assert.equal(r.mail[0].to,'arsenij.moshko@gmail.com');
+ assert.equal(r.mail[0].subject,'Restore Theory INTERNAL QA — MAIL CAPABILITY ONLY '+ID2);
+ assert.match(r.mail[0].body,/No booking, D1 acceptance, CRM receipt/);
+ assert.equal(r.rows.length,1);assert.equal(r.pending.size,1);assert.equal(r.calls.length,0);
+ assert.equal(JSON.parse(r.props.RT_STAGE_MAIL_PROBE_RECORD).state,'EMAIL_SENT_UNVERIFIED');
+ const next=runtime({props:r.props,rows:r.rows,pending:r.pending});
+ assert.deepEqual(next.probe(),{attempted:0,reference:ID2,state:'EMAIL_SENT_UNVERIFIED'});assert.equal(next.mail.length,0);
+});
+test('capability mail unknown and prior durable ATTEMPTED or malformed state do not retry',()=>{
+ const r=runtime({props:{RT_STAGE_NOTIFY_ENABLED:'true',RT_STAGE_NOTIFY_TO:'arsenij.moshko@gmail.com',RT_STAGE_MAIL_PROBE_ENABLED:'true'},flags:{mailFail:true}});
+ assert.equal(r.probe().state,'EMAIL_UNKNOWN');assert.equal(r.mail.length,1);
+ assert.equal(r.probe().attempted,0);assert.equal(r.mail.length,1);
+ r.props.RT_STAGE_MAIL_PROBE_RECORD=JSON.stringify({reference:ID2,state:'EMAIL_ATTEMPTED'});
+ assert.equal(r.probe().attempted,0);assert.equal(r.mail.length,1);
+ r.props.RT_STAGE_MAIL_PROBE_RECORD='malformed';assert.throws(()=>r.probe(),/ISOLATED_STAGE_GUARD/);assert.equal(r.mail.length,1);
 });
