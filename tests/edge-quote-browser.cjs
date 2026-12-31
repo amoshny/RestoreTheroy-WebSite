@@ -6,13 +6,15 @@ const options=[
  {width:375,service:'essential',size:'mid-suv',price:264,consent:true},
  {width:390,service:'essential',size:'large-suv',price:289,consent:false},
  {width:430,service:'interior-only',size:'sedan',price:179,consent:true},
- {width:390,service:'interior-only',size:'large-suv',price:229,consent:null,wrongId:true}
+ {width:390,service:'interior-only',size:'large-suv',price:229,consent:true,wrongId:true}
 ];
 (async()=>{
  const b=await chromium.launch({headless:true});
  try{for(const cfg of options){
   const ctx=await b.newContext({viewport:{width:cfg.width,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const page=await ctx.newPage(),posts=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+  // This test may prepare an SMS draft; never launch or send a real text.
+  await page.addInitScript(()=>document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="sms:"]'))e.preventDefault();},true));
   if(cfg.consent!==null)await page.addInitScript(v=>localStorage.setItem('rt.ads-consent.v1',JSON.stringify({granted:v,at:Date.now()})),cfg.consent);
   await page.route('https://**/*',r=>r.abort());
   await page.route('**/integrations.js?*',r=>r.fulfill({contentType:'application/javascript',body:'window.restoreIntegrations={booking:{edge:{enabled:true,endpoint:'+JSON.stringify(endpoint)+',siteKey:"mock-public-sitekey"}}};'}));
@@ -39,7 +41,28 @@ const options=[
    if(cfg.consent===true){assert.equal(p.attribution_gclid,'MOCK_ONLY_1');assert.equal(p.attribution_gbraid,'MOCK_ONLY_2');assert.equal(p.attribution_wbraid,'MOCK_ONLY_3');assert.equal(p.attribution_utm_content,'mock');}
    else assert.ok(Object.keys(p).every(k=>!k.startsWith('attribution_')));
    const events=await page.evaluate(()=>window.dataLayer?.filter(x=>x.event==='booking_request_submitted')||[]);
-   if(cfg.wrongId){assert.equal(events.length,0);await page.locator('#rt-booking-submit').tap();assert.equal(posts.length,1);}
+   if(cfg.wrongId){
+    assert.equal(events.length,0);const originalId=p.requestId;
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('rt.delivery-uncertain.v1')),originalId);
+    await page.locator('#rt-step-back').tap();
+    const date=await page.locator('#quote-date').getAttribute('min');
+    await page.locator('#quote-date').fill(date);await page.locator('#quote-time').selectOption('Afternoon');
+    await page.locator('#rt-step-next').tap();
+    await page.locator('#rt-booking-submit').tap();assert.equal(posts.length,1);
+    await page.locator('button[value="sms"]').tap();
+    await page.waitForFunction(()=>!document.getElementById('rt-text-desktop-fallback').hidden);
+    const draft=await page.locator('#rt-text-summary').textContent();
+    const href=decodeURIComponent(await page.locator('#rt-quote-draft').getAttribute('href'));
+    assert.match(draft,/delivery wasn’t confirmed/);
+    assert.ok(draft.includes('Reference: '+originalId));
+    assert.ok(draft.includes('Preferred appointment: '+date+' · Afternoon'));
+    assert.ok(href.includes('Reference: '+originalId)&&href.includes(date+' · Afternoon'));
+    assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('rt.lead.v1')).requestId),originalId);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('rt.delivery-uncertain.v1')),originalId);
+    assert.equal(posts.length,1);
+    assert.deepEqual(await page.evaluate(()=>({attempts:window.dataLayer.filter(x=>x.event==='booking_submission_attempt').length,accepted:window.dataLayer.filter(x=>x.event==='booking_request_submitted').length})),{attempts:1,accepted:0});
+    console.log('Ambiguous A → edit date → SMS draft retains A and updated details; no second POST or accepted event PASS');
+   }
    else assert.equal(events.length,cfg.consent===true?1:0);
    assert.deepEqual(errors,[]);console.log('Mock edge UI',cfg.width,cfg.service,cfg.size,cfg.wrongId?'uncertain ACK guarded':'exact ACK accepted','PASS');
   }finally{await ctx.close();}

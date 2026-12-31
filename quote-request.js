@@ -319,7 +319,14 @@ quoteForm.addEventListener('submit', async event => {
     phase = 'preparing';
     fields.disabled = true;
     let identity;
-    try { identity = await window.rtLeadTracking.prepare(request); }
+    try {
+        // An ambiguous online request keeps its original reference, even if the
+        // customer updates details before sending a follow-up text. Do not mint
+        // another lead identity or imply that the original delivery succeeded.
+        identity = byText && uncertainRef
+            ? {requestId: uncertainRef, accepted: false}
+            : await window.rtLeadTracking.prepare(request);
+    }
     catch {
         unlock();
         status.textContent = 'Unable to prepare your request. Please retry or call Ace.';
@@ -336,7 +343,9 @@ quoteForm.addEventListener('submit', async event => {
         phase = 'editing';
         fields.disabled = false;
         const message = [
-            "Hi Ace, I’d like to request a mobile detail.",
+            uncertainRef
+                ? "Hi Ace, I tried to request a mobile detail online, but delivery wasn’t confirmed. Here are my current details."
+                : "Hi Ace, I’d like to request a mobile detail.",
             'Reference: ' + requestId,
             'Phone: ' + request.phone,
             'Vehicle size: ' + sizeName,
