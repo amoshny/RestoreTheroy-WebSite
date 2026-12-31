@@ -229,7 +229,7 @@ async function checkMobileNav(page, width) {
     await p.waitForURL(base+'/request-a-quote/?area='+area.slug);
     await p.locator('#rt-requested-area').waitFor({state:'visible'});
     assert.match(await p.locator('#rt-requested-area').innerText(),new RegExp(area.name));
-    assert.equal(await p.locator('#rt-quote-form [required]').count(),4);
+    assert.equal(await p.locator('#rt-quote-form [required]').count(),3);
     await p.goto(base+'/service-areas/');
    }
    assert.deepEqual(errors,[]);

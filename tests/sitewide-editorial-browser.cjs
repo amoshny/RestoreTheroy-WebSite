@@ -107,8 +107,7 @@ async function quote(browser){
  await page.goto(candidate+'/mobile-detailing-poway/');const link=page.locator('main header a[href^="/request-a-quote/"]').first();await link.tap();await page.waitForURL(u=>u.pathname==='/request-a-quote/'&&u.searchParams.get('area')==='poway');
  await page.goto(candidate+'/request-a-quote/?service=essential&size=large-suv&area=poway');
  assert.equal(await page.locator('#quote-size').inputValue(),'large-suv');assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$289');
- assert.equal(await page.locator('#rt-optional-details').evaluate(e=>e.open),false);await page.locator('#rt-optional-details summary').tap();assert.equal(await page.locator('#rt-optional-details').evaluate(e=>e.open),true);
- await page.locator('#quote-size').selectOption('mid-suv');assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$264');
+ assert.equal(await page.locator('[data-step="0"]').isVisible(),true);await page.locator('#quote-zip').fill('92131');await page.locator('#rt-step-next').tap();await page.locator('[data-size=mid-suv]').tap();assert.equal(await page.locator('#rt-estimate-amount').textContent(),'$264');
  assert.equal(await page.locator('script[src*="sitewide-motion"]').count(),0);
  console.log('Actual area CTA→quote area param, $289/$264 and disclosure PASS, no submission');
  }finally{await c.close();}

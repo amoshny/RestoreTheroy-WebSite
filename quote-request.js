@@ -55,11 +55,13 @@ const localDate = () => new Intl.DateTimeFormat('en-CA', {
 }).format(new Date());
 booking.date.min = localDate();
 submit.disabled = !endpoint;
-document.getElementById('rt-delivery-notice').textContent = endpoint
-    ? 'Send your request online. Ace will confirm the final quote and appointment with you.'
+const deliveryNotice = document.getElementById('rt-delivery-notice');
+deliveryNotice.hidden = Boolean(endpoint);
+deliveryNotice.textContent = endpoint
+    ? ''
     : 'Online requests are temporarily unavailable. You can send these details by text or call Ace.';
 document.getElementById('quote-delivery-help').textContent =
-    'Photos help with stains and heavy buildup. You can send them directly to Ace in your messaging app.';
+    'Ace will confirm your appointment and final price.';
 fields.disabled = false;
 
 function showEstimate() {
@@ -75,14 +77,132 @@ function showEstimate() {
         : 'Starting estimate. Ace confirms the final price before work begins.';
     const selectedVehicle = Object.hasOwn(rtPricing.vehicles, booking.size.value) ? rtPricing.vehicles[booking.size.value] : null;
     if (selectedVehicle) estimateDetail.textContent = selectedVehicle.name + '. ' + estimateDetail.textContent;
-    document.querySelector('#rt-optional-details summary').textContent = selectedVehicle
-        ? 'Change vehicle size or add appointment details (optional)'
-        : 'Add vehicle details or preferred appointment (optional)';
     const zip = booking.zip.value;
     coverageStatus.textContent = /^[0-9]{5}$/.test(zip)
         ? (zip === '92131' ? '92131 is listed for Scripps Ranch. Ace will confirm the exact service location.'
             : 'Ace will check coverage for this ZIP before confirming the appointment.') : '';
 }
+
+// All steps share the original form and delivery path; no external scheduling
+// widgets, paid map API, location permission, or new tracking dependency.
+const stepPanels = [...quoteForm.querySelectorAll('[data-step]')];
+const backButton = document.getElementById('rt-step-back');
+const nextButton = document.getElementById('rt-step-next');
+const stepCount = document.getElementById('rt-step-count');
+const stepProgress = document.getElementById('rt-step-progress');
+const wizardError = document.getElementById('rt-wizard-error');
+const wizardSummary = document.getElementById('rt-wizard-summary');
+const vehicleChoices = document.getElementById('rt-vehicle-choices');
+const serviceChoices = document.getElementById('rt-service-choices');
+let step = 0;
+quoteForm.noValidate = true;
+const primarySizes = ['sedan', 'mid-suv', 'large-suv'];
+const vehicleIcons = {
+    sedan:'M4 22h4l3-8 9-5h18l10 8 12 2 3 7H3v-4z M15 14h20l8 6H12z',
+    'mid-suv':'M4 24V13l8-5h32l10 10 7 4v5H3v-3z M13 13h14v9H10z M31 13h11l8 9H31z',
+    'large-suv':'M3 24V11l9-6h35l11 6 4 13v4H3z M10 11h16v11H10z M30 11h15l10 11H30z'
+};
+function buildVehicleCard(id) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.size = id;
+    button.setAttribute('aria-pressed', 'false');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 66 34'); svg.setAttribute('aria-hidden','true');
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',vehicleIcons[id] || vehicleIcons['large-suv']); svg.append(path);
+    for (const cx of [15,49]) {
+        const circle = document.createElementNS(svg.namespaceURI,'circle');
+        circle.setAttribute('cx',cx); circle.setAttribute('cy',27); circle.setAttribute('r',4);
+        circle.setAttribute('fill','#19291e'); svg.append(circle);
+    }
+    const label = document.createElement('strong');
+    label.textContent = {sedan:'Sedan / Coupe','mid-suv':'Midsize SUV','large-suv':'Large SUV'}[id] || rtPricing.vehicles[id].name;
+    button.append(svg,label);
+    button.addEventListener('click', () => {
+        booking.size.value=id;
+        booking.size.dispatchEvent(new Event('input',{bubbles:true}));
+        advance();
+    });
+    vehicleChoices.append(button);
+}
+for (const id of primarySizes) buildVehicleCard(id);
+// Previously supported links remain editable without advertising extra sizes.
+if (booking.size.value && !primarySizes.includes(booking.size.value)) buildVehicleCard(booking.size.value);
+for (const id of ['essential','interior-only']) {
+    const button=document.createElement('button');
+    button.type='button'; button.dataset.service=id; button.setAttribute('aria-pressed','false');
+    const img=document.createElement('img');
+    img.src=id==='essential'?'/images/areas/portfolio-poway.webp':'/images/areas/portfolio-university-city.webp';
+    img.alt=''; img.loading='eager'; img.decoding='async'; img.width=320; img.height=160;
+    const name=document.createElement('strong'); name.textContent=rtPricing.services[id].name;
+    const caption=document.createElement('span'); caption.className='rt-choice-sub'; caption.textContent=id==='essential'?'Inside & out':'Interior only';
+    const price=document.createElement('span'); price.className='rt-choice-price';
+    button.append(img,name,caption,price);
+    button.addEventListener('click',()=> {
+        booking.service.value=id; booking.service.dispatchEvent(new Event('input',{bubbles:true})); advance();
+    });
+    serviceChoices.append(button);
+}
+function syncWizard() {
+    for (const button of vehicleChoices.querySelectorAll('button')) button.setAttribute('aria-pressed',String(booking.size.value===button.dataset.size));
+    for (const button of serviceChoices.querySelectorAll('button')) {
+        const id=button.dataset.service;
+        button.setAttribute('aria-pressed',String(booking.service.value===id));
+        const price=booking.size.value?rtStartingPrice(id,booking.size.value):rtPricing.services[id].base;
+        button.querySelector('.rt-choice-price').textContent=price===null?'Quote required':'From $'+price;
+    }
+    const service=rtGetService(booking.service.value);
+    const vehicle=rtPricing.vehicles[booking.size.value];
+    const preference=[booking.date.value,booking.time.value].filter(Boolean).join(' · ') || 'Flexible appointment';
+    wizardSummary.textContent=[service?.name,vehicle?.name||'Vehicle size flexible',booking.zip.value?'ZIP '+booking.zip.value:'',preference].filter(Boolean).join(' · ');
+}
+function showStep(index,moveFocus=true) {
+    step=index; wizardError.textContent='';
+    stepPanels.forEach((panel,i)=>panel.hidden=i!==index);
+    stepCount.textContent='Step '+(index+1)+' of '+stepPanels.length;
+    stepProgress.value=index+1;
+    backButton.hidden=index===0;
+    nextButton.hidden=index===4;
+    syncWizard();
+    if (moveFocus) {
+        const heading=stepPanels[index].querySelector('h2');
+        heading.focus({preventScroll:true});
+        const rect=heading.getBoundingClientRect();
+        if(rect.top<75 || rect.bottom>window.innerHeight-120) heading.scrollIntoView({block:'start',behavior:'instant'});
+    }
+}
+function invalid(control,index,message) {
+    if (step!==index) showStep(index);
+    wizardError.textContent=message;
+    if (control && !control.hidden) { control.setCustomValidity(message); control.reportValidity(); }
+    return false;
+}
+function validateStep(index) {
+    if (index===0 && !/^[0-9]{5}$/.test(booking.zip.value)) return invalid(booking.zip,0,'Enter a 5-digit service ZIP code.');
+    if (index===2 && !rtGetService(booking.service.value)) return invalid(null,2,'Choose Full Detail or Interior Detail.');
+    if (index===3 && (booking.date.validity.badInput || (booking.date.value && booking.date.value<localDate()))) return invalid(booking.date,3,'Choose today or a future date.');
+    if (index===4 && !booking.phone.checkValidity()) return invalid(booking.phone,4,booking.phone.validationMessage||'Enter your phone number.');
+    return true;
+}
+function advance() {
+    if (phase!=='editing' || step>=4 || !validateStep(step)) return;
+    showStep(step+1);
+}
+function validateWizard() {
+    for (const index of [0,2,3,4]) if (!validateStep(index)) return false;
+    return true;
+}
+backButton.addEventListener('click',()=>{if(phase==='editing' && step>0) showStep(step-1);});
+nextButton.addEventListener('click',advance);
+quoteForm.querySelector('[data-skip-size]').addEventListener('click',()=>{
+    booking.size.value=''; booking.size.dispatchEvent(new Event('input',{bubbles:true}));advance();
+});
+quoteForm.querySelector('[data-skip-date]').addEventListener('click',()=>{
+    booking.date.value=''; booking.time.value=''; booking.date.dispatchEvent(new Event('input',{bubbles:true}));advance();
+});
+for(const control of [booking.zip,booking.date,booking.phone]) control.addEventListener('input',()=>{control.setCustomValidity('');wizardError.textContent='';});
+showStep(0,false);
 
 let phase = 'editing';
 let lastDraft = -Infinity;
@@ -124,6 +244,7 @@ quoteForm.addEventListener('input', event => {
     copyStatus.textContent = '';
     status.textContent = '';
     showEstimate();
+    syncWizard();
 });
 showEstimate();
 if (uncertainRef) showUncertain(uncertainRef);
@@ -131,26 +252,34 @@ if (uncertainRef) showUncertain(uncertainRef);
 quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (phase !== 'editing' || performance.now() - lastDraft < 1200) return;
+    if (step !== 4) { advance(); return; }
     if (booking.website.value) return;
     const byText = event.submitter?.value === 'sms';
     if (!byText && !endpoint) {
         status.textContent = 'Please use Text Details or call Ace. Online delivery is not connected yet.';
         return;
     }
-    if (!booking.customerName.value.trim()) booking.customerName.setCustomValidity('Please enter your first name.');
     const phone = booking.phone.value.trim();
     if (!/^\+?[0-9(). -]+$/.test(phone) || !/^1?[0-9]{10}$/.test(phone.replace(/\D/g, ''))) {
         booking.phone.setCustomValidity('Enter a 10-digit U.S. phone number, including the area code.');
     }
     booking.date.min = localDate();
-    if (!quoteForm.reportValidity()) return;
+    if (!validateWizard()) return;
     const request = Object.fromEntries([...new FormData(quoteForm)].map(([name, value]) => [name, value.trim()]));
+    // Existing CRM importer requires a nonempty customerName. This explicit
+    // missing-value marker is not an assumed or collected customer name.
+    request.customerName = 'Not provided';
     delete request.website;
     delete request.delivery;
     if (requestedAreaName) request.requestedArea = requestedAreaName;
     const selectedService = rtGetService(request.service);
     if (!selectedService || (request.size && !Object.hasOwn(rtPricing.vehicles, request.size))) return;
     const sizeName = rtPricing.vehicles[request.size]?.name || 'Not specified';
+    // Keep selected vehicle and preferred appointment visible in the existing CRM columns.
+    if (!request.vehicle && request.size) request.vehicle = sizeName;
+    const preferred = [request.date,request.time].filter(Boolean).join(' · ');
+    const originalNotes = request.notes;
+    request.notes = [originalNotes,preferred ? 'Preferred appointment: '+preferred : '',requestedAreaName ? 'Requested area: '+requestedAreaName : ''].filter(Boolean).join(' | ').slice(0,320);
 
     phase = 'preparing';
     fields.disabled = true;
@@ -174,7 +303,6 @@ quoteForm.addEventListener('submit', async event => {
         const message = [
             "Hi Ace, I’d like to request a mobile detail.",
             'Reference: ' + requestId,
-            'Name: ' + request.customerName,
             'Phone: ' + request.phone,
             'Vehicle size: ' + sizeName,
             'Service: ' + selectedService.name,
@@ -182,10 +310,10 @@ quoteForm.addEventListener('submit', async event => {
             'ZIP: ' + request.zip,
             'Preferred appointment: ' + (request.date || 'Date flexible') + ' · ' + (request.time || 'Time flexible'),
         ];
-        if (request.vehicle) message.push('Vehicle: ' + request.vehicle);
+        if (request.vehicle && request.vehicle !== sizeName) message.push('Vehicle: ' + request.vehicle);
         if (request.requestedArea) message.push('Requested area: ' + request.requestedArea);
         if (request.email) message.push('Email: ' + request.email);
-        if (request.notes) message.push('Notes: ' + request.notes);
+        if (originalNotes) message.push('Notes: ' + originalNotes);
         lastDraft = performance.now();
         const text = message.join('\n');
         draftLink.href = rtSmsHref(text);
@@ -297,6 +425,7 @@ quoteForm.addEventListener('submit', async event => {
     submit.textContent = 'Request Received';
     status.textContent = 'Request received! Ace will review your details and get back to you as soon as possible.';
     status.focus({preventScroll: true});
+    status.scrollIntoView({block:'nearest',behavior:'instant'});
     if (window.rtLeadTracking.accept(requestId)) {
         window.rtTrack?.('booking_request_submitted', {service: request.service, lead_id: requestId});
     }
