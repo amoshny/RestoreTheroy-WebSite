@@ -13,9 +13,17 @@ const coverageStatus = document.getElementById('rt-zip-status');
 const bookingConfig = window.restoreIntegrations?.booking || {};
 let endpoint;
 let provider = 'custom';
+const edgeConfig = bookingConfig.edge;
+let edgeToken = '', edgeWidget = null, edgeLoading = false;
+const EDGE_ENDPOINT='https://restore-theory-quote-prod.arsenij-moshko.workers.dev/v1/quote';
 try {
     let configured = bookingConfig.endpoint;
-    if (!configured && bookingConfig.formsubmit?.verified) {
+    if (edgeConfig?.enabled === true) {
+        provider = 'edge';
+        // Fail closed; never silently fall back to FormSubmit when the edge transport is selected.
+        configured = edgeConfig.endpoint === EDGE_ENDPOINT && /^[A-Za-z0-9_-]{10,100}$/.test(edgeConfig.siteKey || '') ? edgeConfig.endpoint : '';
+    }
+    if (provider !== 'edge' && !configured && bookingConfig.formsubmit?.verified) {
         configured = bookingConfig.formsubmit.endpoint;
         provider = 'formsubmit';
     }
@@ -157,6 +165,25 @@ function syncWizard() {
     const preference=[booking.date.value,booking.time.value].filter(Boolean).join(' · ') || 'Flexible appointment';
     wizardSummary.textContent=[service?.name,vehicle?.name||'Vehicle size flexible',booking.zip.value?'ZIP '+booking.zip.value:'',preference].filter(Boolean).join(' · ');
 }
+function startEdgeChallenge() {
+    if (provider!=='edge' || !endpoint || edgeLoading || edgeWidget!==null) return;
+    edgeLoading=true;
+    let container=document.getElementById('rt-edge-challenge');
+    if(!container){container=document.createElement('div');container.id='rt-edge-challenge';submit.parentElement.before(container);}
+    const render=()=>{
+        edgeLoading=false;
+        try { edgeWidget=window.turnstile.render(container,{sitekey:edgeConfig.siteKey,action:'quote_request',size:window.innerWidth<390?'compact':'flexible',appearance:'interaction-only','response-field':false,
+            callback:token=>{edgeToken=token;},'expired-callback':()=>{edgeToken='';},'error-callback':()=>{edgeToken='';},'timeout-callback':()=>{edgeToken='';}}); }
+        catch { edgeToken=''; }
+    };
+    if(window.turnstile?.render){render();return;}
+    const script=document.createElement('script');script.async=true;script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload=render;script.onerror=()=>{edgeLoading=false;edgeToken='';script.remove();};document.head.append(script);
+}
+function resetEdgeChallenge() {
+    if(provider!=='edge')return;edgeToken='';
+    try{if(edgeWidget!==null)window.turnstile.reset(edgeWidget);}catch{/* direct call/text remains available */}
+}
 function showStep(index,moveFocus=true) {
     step=index; wizardError.textContent='';
     stepPanels.forEach((panel,i)=>panel.hidden=i!==index);
@@ -165,6 +192,7 @@ function showStep(index,moveFocus=true) {
     backButton.hidden=index===0;
     nextButton.hidden=index===4;
     syncWizard();
+    if(index===4)startEdgeChallenge();
     if (moveFocus) {
         const heading=stepPanels[index].querySelector('h2');
         heading.focus({preventScroll:true});
@@ -221,9 +249,20 @@ function clearUncertain(id) {
     uncertainRef = '';
     try { sessionStorage.removeItem(uncertainKey); } catch { /* Storage is optional. */ }
 }
-function showUncertain(id) {
+// Keep delivery feedback in the viewport after a user-initiated action, even
+// on short mobile screens. Instant movement respects reduced-motion settings.
+function revealDeliveryStatus({focus = true} = {}) {
+    if (focus) status.focus({preventScroll: true});
+    const rect = status.getBoundingClientRect();
+    const top = window.visualViewport?.offsetTop || 0;
+    const bottom = top + (window.visualViewport?.height || window.innerHeight);
+    if (rect.top < top + 64 || rect.bottom > bottom - 64) {
+        status.scrollIntoView({block:'center',behavior:'instant'});
+    }
+}
+function showUncertain(id, reveal = true) {
     status.textContent = 'Your request may already have arrived. We could not verify delivery. To avoid sending it twice, please call or use Continue to Text and mention reference ' + id + '.';
-    status.focus({preventScroll: true});
+    if (reveal) revealDeliveryStatus();
 }
 const unlock = () => {
     phase = 'editing';
@@ -247,7 +286,7 @@ quoteForm.addEventListener('input', event => {
     syncWizard();
 });
 showEstimate();
-if (uncertainRef) showUncertain(uncertainRef);
+if (uncertainRef) showUncertain(uncertainRef, false);
 
 quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -257,6 +296,7 @@ quoteForm.addEventListener('submit', async event => {
     const byText = event.submitter?.value === 'sms';
     if (!byText && !endpoint) {
         status.textContent = 'Please use Text Details or call Ace. Online delivery is not connected yet.';
+        revealDeliveryStatus();
         return;
     }
     const phone = booking.phone.value.trim();
@@ -265,12 +305,19 @@ quoteForm.addEventListener('submit', async event => {
     }
     booking.date.min = localDate();
     if (!validateWizard()) return;
+    if(!byText&&uncertainRef){showUncertain(uncertainRef);return;}
+    if(!byText&&provider==='edge'&&!edgeToken){
+        startEdgeChallenge();
+        status.textContent='Please complete the quick security check or contact Ace directly by text or phone.';
+        revealDeliveryStatus();return;
+    }
     const request = Object.fromEntries([...new FormData(quoteForm)].map(([name, value]) => [name, value.trim()]));
     // Existing CRM importer requires a nonempty customerName. This explicit
     // missing-value marker is not an assumed or collected customer name.
     request.customerName = 'Not provided';
     delete request.website;
     delete request.delivery;
+    delete request['cf-turnstile-response'];
     if (requestedAreaName) request.requestedArea = requestedAreaName;
     const selectedService = rtGetService(request.service);
     if (!selectedService || (request.size && !Object.hasOwn(rtPricing.vehicles, request.size))) return;
@@ -284,10 +331,18 @@ quoteForm.addEventListener('submit', async event => {
     phase = 'preparing';
     fields.disabled = true;
     let identity;
-    try { identity = await window.rtLeadTracking.prepare(request); }
+    try {
+        // An ambiguous online request keeps its original reference, even if the
+        // customer updates details before sending a follow-up text. Do not mint
+        // another lead identity or imply that the original delivery succeeded.
+        identity = byText && uncertainRef
+            ? {requestId: uncertainRef, accepted: false}
+            : await window.rtLeadTracking.prepare(request);
+    }
     catch {
         unlock();
         status.textContent = 'Unable to prepare your request. Please retry or call Ace.';
+        revealDeliveryStatus();
         return;
     }
     requestId = identity.requestId;
@@ -295,13 +350,16 @@ quoteForm.addEventListener('submit', async event => {
         phase = 'accepted';
         fields.disabled = true;
         status.textContent = 'This request has already been received. Please call or text Ace for an update.';
+        revealDeliveryStatus();
         return;
     }
     if (byText) {
         phase = 'editing';
         fields.disabled = false;
         const message = [
-            "Hi Ace, I’d like to request a mobile detail.",
+            uncertainRef
+                ? "Hi Ace, I tried to request a mobile detail online, but delivery wasn’t confirmed. Here are my current details."
+                : "Hi Ace, I’d like to request a mobile detail.",
             'Reference: ' + requestId,
             'Phone: ' + request.phone,
             'Vehicle size: ' + sizeName,
@@ -340,13 +398,19 @@ quoteForm.addEventListener('submit', async event => {
     quoteForm.setAttribute('aria-busy', 'true');
     submit.textContent = 'Sending…';
     status.textContent = 'Sending your booking request… Please keep this page open until delivery is confirmed.';
+    revealDeliveryStatus();
     requestId ??= crypto.randomUUID();
     retryRequest = {...request, requestId, createdAt: identity.createdAt};
-    if (identity.attribution) {
+    const edgeMeasurement=provider==='edge' && window.rtLeadTracking.canMeasureExplicitly?.()===true;
+    if (identity.attribution && (provider!=='edge'||edgeMeasurement)) {
         for (const [key, value] of Object.entries(identity.attribution)) retryRequest['attribution_' + key] = value;
     }
     const amount = rtStartingPrice(request.service, request.size);
     let payload = retryRequest;
+    if(provider==='edge') {
+        payload={...retryRequest,version:1,measurementAllowed:edgeMeasurement,testLead:false,website:'',turnstileToken:edgeToken};
+        edgeToken='';
+    }
     if (provider === 'formsubmit') {
         payload = {
             ...retryRequest,
@@ -364,7 +428,7 @@ quoteForm.addEventListener('submit', async event => {
         };
     }
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 90000);
+    const timeout = setTimeout(() => controller.abort(), provider==='edge'?15000:90000);
     // The transport can take tens of seconds. Never imply success before acknowledgement
     // or offer a second submission while the first one is in flight.
     const slowNotice = setTimeout(() => {
@@ -400,12 +464,13 @@ quoteForm.addEventListener('submit', async event => {
         if (!accepted) {
             // A 5xx response may follow an accepted request, so do not let
             // its error body authorize an automatic resend.
-            if (response.status < 500 && (explicitRejection || activationRequired)) {
+            if (response.status < 500 && !(provider==='edge'&&response.status===409) && (explicitRejection || activationRequired)) {
                 clearUncertain(requestId);
+                resetEdgeChallenge();
                 unlock();
                 window.rtTrack?.('booking_submission_failed', {service: request.service, delivery_provider: provider});
                 status.textContent = 'Delivery could not be confirmed. The service did not accept the request. Please retry, text these details, or call Ace.';
-                status.focus({preventScroll: true});
+                revealDeliveryStatus();
                 return;
             }
             throw Error('Delivery outcome unknown');
@@ -424,9 +489,8 @@ quoteForm.addEventListener('submit', async event => {
     quoteForm.removeAttribute('aria-busy');
     submit.textContent = 'Request Received';
     status.textContent = 'Request received! Ace will review your details and get back to you as soon as possible.';
-    status.focus({preventScroll: true});
-    status.scrollIntoView({block:'nearest',behavior:'instant'});
-    if (window.rtLeadTracking.accept(requestId)) {
+    revealDeliveryStatus();
+    if (window.rtLeadTracking.accept(requestId) && (provider!=='edge'||edgeMeasurement)) {
         window.rtTrack?.('booking_request_submitted', {service: request.service, lead_id: requestId});
     }
 });

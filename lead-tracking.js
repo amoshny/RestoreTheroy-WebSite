@@ -80,6 +80,8 @@
         setConsent,
         consentState,
         canMeasure: () => allowed && !gpc(),
+        // Edge payload requires affirmative persisted consent, not legacy default-on measurement.
+        canMeasureExplicitly: () => allowed && !gpc() && validConsent() && savedConsent.granted === true,
         async prepare(request) {
             const bytes = new TextEncoder().encode(JSON.stringify(Object.keys(request).sort().map(key => [key, request[key]])));
             const digest = await crypto.subtle.digest('SHA-256', bytes);

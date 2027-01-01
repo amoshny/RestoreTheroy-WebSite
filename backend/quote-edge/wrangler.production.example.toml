@@ -1,0 +1,23 @@
+# Production candidate ONLY; DO NOT deploy until owner signs off.
+# Never apply this to the existing stage Worker or stage database.
+name = "restore-theory-quote-prod"
+main = "production-worker.mjs"
+compatibility_date = "2026-12-27"
+workers_dev = false
+[vars]
+MODE = "production"
+PRODUCTION_ENABLED = "false"
+PRODUCTION_ORIGIN = "https://restoretheory.net"
+PRODUCTION_WORKER_HOST = "restore-theory-quote-prod.arsenij-moshko.workers.dev"
+INTERNAL_TEST_ENABLED = "false"
+[[d1_databases]]
+binding = "DB"
+database_name = "restore-theory-quote-production"
+database_id = "REPLACE_WITH_NEW_PRODUCTION_D1_ID"
+[[ratelimits]]
+name = "QUOTE_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 5, period = 60 }
+# Separate owner-provisioned secrets: TURNSTILE_SECRET_KEY, OUTBOX_TOKEN,
+# IDEMPOTENCY_SECRET, PAYLOAD_ENCRYPTION_KEY (32 random bytes, base64),
+# INTERNAL_TEST_TOKEN (temporary, different from all other keys).
