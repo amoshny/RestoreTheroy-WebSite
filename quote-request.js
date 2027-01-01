@@ -249,9 +249,20 @@ function clearUncertain(id) {
     uncertainRef = '';
     try { sessionStorage.removeItem(uncertainKey); } catch { /* Storage is optional. */ }
 }
-function showUncertain(id) {
+// Keep delivery feedback in the viewport after a user-initiated action, even
+// on short mobile screens. Instant movement respects reduced-motion settings.
+function revealDeliveryStatus({focus = true} = {}) {
+    if (focus) status.focus({preventScroll: true});
+    const rect = status.getBoundingClientRect();
+    const top = window.visualViewport?.offsetTop || 0;
+    const bottom = top + (window.visualViewport?.height || window.innerHeight);
+    if (rect.top < top + 64 || rect.bottom > bottom - 64) {
+        status.scrollIntoView({block:'center',behavior:'instant'});
+    }
+}
+function showUncertain(id, reveal = true) {
     status.textContent = 'Your request may already have arrived. We could not verify delivery. To avoid sending it twice, please call or use Continue to Text and mention reference ' + id + '.';
-    status.focus({preventScroll: true});
+    if (reveal) revealDeliveryStatus();
 }
 const unlock = () => {
     phase = 'editing';
@@ -275,7 +286,7 @@ quoteForm.addEventListener('input', event => {
     syncWizard();
 });
 showEstimate();
-if (uncertainRef) showUncertain(uncertainRef);
+if (uncertainRef) showUncertain(uncertainRef, false);
 
 quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -285,6 +296,7 @@ quoteForm.addEventListener('submit', async event => {
     const byText = event.submitter?.value === 'sms';
     if (!byText && !endpoint) {
         status.textContent = 'Please use Text Details or call Ace. Online delivery is not connected yet.';
+        revealDeliveryStatus();
         return;
     }
     const phone = booking.phone.value.trim();
@@ -297,7 +309,7 @@ quoteForm.addEventListener('submit', async event => {
     if(!byText&&provider==='edge'&&!edgeToken){
         startEdgeChallenge();
         status.textContent='Please complete the quick security check or contact Ace directly by text or phone.';
-        status.focus({preventScroll:true});return;
+        revealDeliveryStatus();return;
     }
     const request = Object.fromEntries([...new FormData(quoteForm)].map(([name, value]) => [name, value.trim()]));
     // Existing CRM importer requires a nonempty customerName. This explicit
@@ -330,6 +342,7 @@ quoteForm.addEventListener('submit', async event => {
     catch {
         unlock();
         status.textContent = 'Unable to prepare your request. Please retry or call Ace.';
+        revealDeliveryStatus();
         return;
     }
     requestId = identity.requestId;
@@ -337,6 +350,7 @@ quoteForm.addEventListener('submit', async event => {
         phase = 'accepted';
         fields.disabled = true;
         status.textContent = 'This request has already been received. Please call or text Ace for an update.';
+        revealDeliveryStatus();
         return;
     }
     if (byText) {
@@ -384,6 +398,7 @@ quoteForm.addEventListener('submit', async event => {
     quoteForm.setAttribute('aria-busy', 'true');
     submit.textContent = 'Sending…';
     status.textContent = 'Sending your booking request… Please keep this page open until delivery is confirmed.';
+    revealDeliveryStatus();
     requestId ??= crypto.randomUUID();
     retryRequest = {...request, requestId, createdAt: identity.createdAt};
     const edgeMeasurement=provider==='edge' && window.rtLeadTracking.canMeasureExplicitly?.()===true;
@@ -455,7 +470,7 @@ quoteForm.addEventListener('submit', async event => {
                 unlock();
                 window.rtTrack?.('booking_submission_failed', {service: request.service, delivery_provider: provider});
                 status.textContent = 'Delivery could not be confirmed. The service did not accept the request. Please retry, text these details, or call Ace.';
-                status.focus({preventScroll: true});
+                revealDeliveryStatus();
                 return;
             }
             throw Error('Delivery outcome unknown');
@@ -474,8 +489,7 @@ quoteForm.addEventListener('submit', async event => {
     quoteForm.removeAttribute('aria-busy');
     submit.textContent = 'Request Received';
     status.textContent = 'Request received! Ace will review your details and get back to you as soon as possible.';
-    status.focus({preventScroll: true});
-    status.scrollIntoView({block:'nearest',behavior:'instant'});
+    revealDeliveryStatus();
     if (window.rtLeadTracking.accept(requestId) && (provider!=='edge'||edgeMeasurement)) {
         window.rtTrack?.('booking_request_submitted', {service: request.service, lead_id: requestId});
     }
